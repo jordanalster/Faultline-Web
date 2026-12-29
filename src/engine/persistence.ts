@@ -15,6 +15,7 @@ import {
   syncLegacyAmmoTotals,
 } from './combatSim';
 import {
+  ALL_ROMANCE_IDS,
   createDefaultRomance,
   createDefaultVice,
   createEmptyRomanceState,
@@ -29,12 +30,12 @@ import type {
   StakesMode,
 } from '../types/game';
 import type { ArmorSections, CombatLogEntry, PdatState, WingmanChip } from '../types/combat';
-import type { RomanceRecord, RomanceState, ViceState } from '../types/crew';
+import type { CrewId, PlayerSex, RomanceId, RomanceRecord, RomanceState, ViceState } from '../types/crew';
 import type { ClosingReplyId, SnapshotDebriefState } from '../types/debrief';
 import type { LedgerEntry, LoadoutConfig, RefillInvoice } from '../types/hangar';
 
 export const SAVE_STORAGE_KEY = 'faultline_web_saves_v1';
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 6;
 
 function emptyStore(): SaveStoreState {
   return {
@@ -358,6 +359,34 @@ function normalizeSnapshot(
     recentSquadActionKeys,
     deployedCompanionIds,
     buzzed: Boolean(s.buzzed),
+    pendingBonusCreditsCr:
+      typeof s.pendingBonusCreditsCr === 'number' && Number.isFinite(s.pendingBonusCreditsCr)
+        ? Math.max(0, Math.round(s.pendingBonusCreditsCr))
+        : 0,
+    pendingRespectDelta:
+      s.pendingRespectDelta && typeof s.pendingRespectDelta === 'object'
+        ? (Object.fromEntries(
+            Object.entries(s.pendingRespectDelta).filter(
+              (entry): entry is [CrewId, number] =>
+                typeof entry[1] === 'number' && Number.isFinite(entry[1])
+            )
+          ) as Partial<Record<CrewId, number>>)
+        : {},
+    pendingViceActions: Array.isArray(s.pendingViceActions)
+      ? s.pendingViceActions.filter((v): v is 'smoke' | 'drink' => v === 'smoke' || v === 'drink')
+      : [],
+    pendingRomanceGates: Array.isArray(s.pendingRomanceGates)
+      ? s.pendingRomanceGates.filter(
+          (g): g is { who: RomanceId; gate: 1 | 2 | 3 } =>
+            Boolean(
+              g &&
+                typeof g === 'object' &&
+                ALL_ROMANCE_IDS.includes(g.who as RomanceId) &&
+                (g.gate === 1 || g.gate === 2 || g.gate === 3)
+            )
+        )
+      : [],
+    opticsFlickerActive: Boolean(s.opticsFlickerActive),
   };
 }
 
@@ -382,7 +411,16 @@ function normalizeRomance(raw: unknown): RomanceRecord {
   return {
     teague: normalizeRomanceState(r.teague),
     priya: normalizeRomanceState(r.priya),
+    sato: normalizeRomanceState(r.sato),
+    droz: normalizeRomanceState(r.droz),
+    okafor: normalizeRomanceState(r.okafor),
+    rourke: normalizeRomanceState(r.rourke),
   };
+}
+
+function normalizePlayerSex(raw: unknown): PlayerSex | undefined {
+  if (raw === 'male' || raw === 'female') return raw;
+  return undefined;
 }
 
 function normalizeVice(raw: unknown): ViceState {
@@ -514,6 +552,7 @@ function normalizeCampaign(
       schemaVersion: CURRENT_SCHEMA_VERSION,
       slotId: typeof c.slotId === 'number' && c.slotId >= 0 && c.slotId <= 2 ? c.slotId : fallbackSlotId,
       callsign: c.callsign.trim().toUpperCase().slice(0, 18),
+      playerSex: normalizePlayerSex(c.playerSex),
       origin,
       motivation,
       chassis,

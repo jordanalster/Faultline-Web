@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ORIGINS } from '../data/catalog';
 import { PROLOGUE_SLIDES } from '../data/prologue';
 import { useGame } from '../store/gameStore';
 import { StoryViewportImage } from '../components/StoryViewportImage';
@@ -140,7 +141,9 @@ export function IntroPrologueScreen() {
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#343B32] pb-2">
               <span className="font-stencil text-[11px] font-semibold tracking-[0.14em] text-[#D69A3A]">
-                {slide.tag}
+                {slide.code === '04' && activeCampaign
+                  ? `PERSONNEL FILE // ${ORIGINS[activeCampaign.origin].label.toUpperCase()}`
+                  : slide.tag}
               </span>
               {slide.showCallsign && activeCampaign ? (
                 <span className="tabular-telemetry text-[11px] text-[#7DA36B]">

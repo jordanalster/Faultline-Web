@@ -3,6 +3,7 @@ export type CodexCategory =
   | 'COMBAT'
   | 'PILOTS & CREW'
   | 'FACTIONS & WORLD'
+  | 'FACTIONS & RIVALS'
   | 'ENEMIES'
   | 'OPERATIONS';
 
@@ -11,6 +12,7 @@ export const CODEX_CATEGORIES: CodexCategory[] = [
   'COMBAT',
   'PILOTS & CREW',
   'FACTIONS & WORLD',
+  'FACTIONS & RIVALS',
   'ENEMIES',
   'OPERATIONS',
 ];
@@ -243,6 +245,10 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
         heading: 'Off-Duty Choices',
         body: 'Small habits around the grate or the med-bay doorway—including smoking or drinking—are choices you can take or turn down. Some carry minor effects into your next sortie, without rewriting who you are on paper.',
       },
+      {
+        heading: 'Broker Note (2%)',
+        body: "Bay 2 carries your note. Gunther takes two percent a sortie. It's the friendliest rate in the Sinks, and it still bleeds you.",
+      },
     ],
   },
   {
@@ -361,6 +367,21 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
     ],
   },
   {
+    id: 'crew_okafor',
+    title: 'RUTH OKAFOR',
+    category: 'PILOTS & CREW',
+    keywords: ['ruth', 'okafor', 'rimline', 'union', 'organizer', 'sinks', 'rail'],
+    summary: 'Rimline rail-union organizer who still believes the Sinks can be saved.',
+    defaultUnlocked: false,
+    unlockFlags: ['okafor_met'],
+    sections: [
+      {
+        heading: 'Profile',
+        body: 'Runs Rimline freight-line bargaining committees off-base. Sharp on rail contracts, stubborn about keeping union crews alive, and unimpressed by corporate debt paper.',
+      },
+    ],
+  },
+  {
     id: 'rival_rourke',
     title: 'KAEL ROURKE (ASHHOUND)',
     category: 'PILOTS & CREW',
@@ -401,6 +422,28 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
       {
         heading: 'The Sinks & The Fracture',
         body: 'The Sinks are the soot-soaked industrial canyons and elevated rail spans beneath freezing sleet. Beyond them lies The Fracture—unstable ground where heavy rigs tread carefully.',
+      },
+    ],
+  },
+
+  // FACTIONS & RIVALS
+  {
+    id: 'rivet8_independents',
+    title: 'RIVET-8 & INDEPENDENT STABLES',
+    category: 'FACTIONS & RIVALS',
+    keywords: ['rivet-8', 'jules mercer', 'mercer', 'independent', 'stables', 'scrapyard', 'op-1b', 'subcontract'],
+    summary: 'Unaligned single-rig operators working corporate freight subcontracts outside Bay 2 and Bay 9.',
+    defaultUnlocked: false,
+    unlockFlags: ['1b_spared_rivet', '1b_executed_rivet'],
+    unlockContracts: ['act1_b_scrapyard'],
+    sections: [
+      {
+        heading: 'Independent Stables',
+        body: 'Not every walker in the Sinks wears West or Redline ink. Independent stables run lean single-rig garages, patching salvaged plate and taking cheap freight pickets just to keep rent paid on a dry gantry.',
+      },
+      {
+        heading: 'Jules Mercer (RIVET-8)',
+        body: 'Mercer drives RIVET-8, a scratched medium frame armed with an older belt-fed autocannon and heavy welded hip guards. He works K-Trust freight subcontracts for survival, not ideology.',
       },
     ],
   },

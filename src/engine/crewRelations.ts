@@ -4,6 +4,7 @@ import type {
   CrewId,
   CrewTalk,
   CrewTalkChoice,
+  PlayerSex,
   RelationshipLabel,
   RomanceId,
   RomanceRecord,
@@ -11,6 +12,63 @@ import type {
   ViceState,
 } from '../types/crew';
 import type { CampaignLedger } from '../types/game';
+
+export const ALL_ROMANCE_IDS: RomanceId[] = [
+  'teague',
+  'priya',
+  'sato',
+  'droz',
+  'okafor',
+  'rourke',
+];
+
+export const ROMANCE_ELIGIBILITY: Record<RomanceId, 'any' | PlayerSex> = {
+  teague: 'any',
+  rourke: 'any',
+  priya: 'male',
+  sato: 'male',
+  droz: 'female',
+  okafor: 'female',
+};
+
+export interface GateRule {
+  minAct: 1 | 2 | 3 | 4;
+  requiresFlags?: string[];
+  requiresAnyCompleted?: string[];
+}
+
+export const ROMANCE_GATE_RULES: Record<RomanceId, Record<1 | 2 | 3, GateRule>> = {
+  teague: {
+    1: { minAct: 1 },
+    2: { minAct: 1 },
+    3: { minAct: 1 },
+  },
+  priya: {
+    1: { minAct: 1 },
+    2: { minAct: 1 },
+    3: { minAct: 1 },
+  },
+  droz: {
+    1: { minAct: 1, requiresFlags: ['recruited_droz'] },
+    2: { minAct: 2 },
+    3: { minAct: 3 },
+  },
+  sato: {
+    1: { minAct: 1, requiresFlags: ['recruited_sato'] },
+    2: { minAct: 2 },
+    3: { minAct: 3 },
+  },
+  okafor: {
+    1: { minAct: 1, requiresFlags: ['okafor_met'] },
+    2: { minAct: 2 },
+    3: { minAct: 3 },
+  },
+  rourke: {
+    1: { minAct: 2, requiresFlags: ['op1f_reckoning_done'] },
+    2: { minAct: 3 },
+    3: { minAct: 4 },
+  },
+};
 
 export function createEmptyRomanceState(): RomanceState {
   return {
@@ -28,6 +86,10 @@ export function createDefaultRomance(): RomanceRecord {
   return {
     teague: createEmptyRomanceState(),
     priya: createEmptyRomanceState(),
+    sato: createEmptyRomanceState(),
+    droz: createEmptyRomanceState(),
+    okafor: createEmptyRomanceState(),
+    rourke: createEmptyRomanceState(),
   };
 }
 
@@ -43,10 +105,57 @@ export function isOp1aSettled(campaign: Pick<CampaignLedger, 'settledSortieKeys'
   return campaign.settledSortieKeys.some((key) => key.startsWith('OP_1A'));
 }
 
-export function crewIdToRomanceKey(crewId: CrewId): RomanceId | null {
-  if (crewId === 'tig') return 'teague';
+export function getCurrentAct(campaign: Pick<CampaignLedger, 'storyFlags'>): 1 | 2 | 3 | 4 {
+  const flags = campaign.storyFlags;
+  if (!flags.op1f_reckoning_done) return 1;
+  if (!flags.act2_done) return 2;
+  if (!flags.act3_done) return 3;
+  return 4;
+}
+
+export function crewIdToRomanceKey(crewId: CrewId | string): RomanceId | null {
+  if (crewId === 'tig' || crewId === 'teague') return 'teague';
   if (crewId === 'priya') return 'priya';
+  if (crewId === 'sato') return 'sato';
+  if (crewId === 'droz') return 'droz';
+  if (crewId === 'okafor') return 'okafor';
+  if (crewId === 'rourke') return 'rourke';
   return null;
+}
+
+export function isRomanceEligible(
+  campaign: Pick<CampaignLedger, 'playerSex'>,
+  who: RomanceId
+): boolean {
+  if (!campaign.playerSex) return false;
+  const rule = ROMANCE_ELIGIBILITY[who];
+  return rule === 'any' || rule === campaign.playerSex;
+}
+
+export function isPartnerLost(
+  campaign: Pick<CampaignLedger, 'storyFlags'>,
+  who: RomanceId
+): boolean {
+  return Boolean(campaign.storyFlags[`${who}_dead`]);
+}
+
+function isGateRuleMet(
+  campaign: Pick<CampaignLedger, 'storyFlags' | 'completedContractIds'>,
+  who: RomanceId,
+  gate: 1 | 2 | 3
+): boolean {
+  const rule = ROMANCE_GATE_RULES[who][gate];
+  if (getCurrentAct(campaign) < rule.minAct) return false;
+  if (rule.requiresFlags && !rule.requiresFlags.every((f) => Boolean(campaign.storyFlags[f]))) {
+    return false;
+  }
+  if (
+    rule.requiresAnyCompleted &&
+    !rule.requiresAnyCompleted.some((cid) => campaign.completedContractIds.includes(cid))
+  ) {
+    return false;
+  }
+  return true;
 }
 
 export function getAttitudeLabel(score: number): AttitudeLabel {
@@ -98,6 +207,34 @@ export function getAttitudeScore(
   if (flags.op1a_stealth_approach && crewId === 'priya') {
     score += 1;
   }
+  if (flags['1a_spared_kid'] && crewId === 'tig') {
+    score += 1;
+  }
+  if (flags['1a_turned_in_kid']) {
+    if (crewId === 'west') score += 1;
+    if (crewId === 'tig') score -= 1;
+  }
+  if (flags['1a_stripped_gyro'] && crewId === 'west') {
+    score += 2;
+  }
+  if (flags.side1_kept_helios_crate && crewId === 'priya') {
+    score += 2;
+  }
+  if (flags.side1_sold_crate_ktrust) {
+    if (crewId === 'west') score += 1;
+    if (crewId === 'priya') score -= 1;
+  }
+  if (flags['1b_siphoned_manifest'] && crewId === 'priya') {
+    score += 2;
+  }
+  if (flags['1b_spared_rivet'] && crewId === 'tig') {
+    score += 1;
+  }
+  if (flags['1b_executed_rivet']) {
+    if (crewId === 'rossi') score -= 1;
+    if (crewId === 'tig') score -= 2;
+    if (crewId === 'west') score += 1;
+  }
 
   // Persisted deltas from crew talks.
   const storedDelta = campaign.crewRespectDelta?.[crewId] ?? 0;
@@ -106,16 +243,12 @@ export function getAttitudeScore(
   return Math.max(0, Math.min(100, Math.round(score)));
 }
 
-export function getRelationshipLabel(
-  campaign: Pick<CampaignLedger, 'romance' | 'storyFlags'>,
-  crewId: CrewId
+export function getRelationshipLabelForRomanceId(
+  campaign: Pick<CampaignLedger, 'romance' | 'storyFlags' | 'playerSex'>,
+  who: RomanceId
 ): RelationshipLabel | null {
-  const who = crewIdToRomanceKey(crewId);
-  if (!who) return null;
-
-  if (who === 'priya' && campaign.storyFlags.priya_dead) {
-    return 'LOST';
-  }
+  if (!isRomanceEligible(campaign, who)) return null;
+  if (isPartnerLost(campaign, who)) return 'LOST';
 
   const rec = campaign.romance?.[who];
   if (!rec) return 'CREW';
@@ -126,52 +259,158 @@ export function getRelationshipLabel(
   return 'CREW';
 }
 
-type RomanceGateInput = Pick<CampaignLedger, 'romance' | 'storyFlags'>;
-
-function isPartnerUnavailable(state: RomanceGateInput, who: RomanceId): boolean {
-  return who === 'priya' && Boolean(state.storyFlags.priya_dead);
+export function getRelationshipLabel(
+  campaign: Pick<CampaignLedger, 'romance' | 'storyFlags' | 'playerSex'>,
+  crewId: CrewId
+): RelationshipLabel | null {
+  const who = crewIdToRomanceKey(crewId);
+  if (!who) return null;
+  return getRelationshipLabelForRomanceId(campaign, who);
 }
 
+type RomanceGateInput = Pick<
+  CampaignLedger,
+  'romance' | 'storyFlags' | 'playerSex' | 'completedContractIds'
+>;
+
 export function canOpenGate1(state: RomanceGateInput, who: RomanceId): boolean {
-  if (isPartnerUnavailable(state, who)) return false;
+  if (!isRomanceEligible(state, who)) return false;
+  if (isPartnerLost(state, who)) return false;
   const rec = state.romance?.[who];
-  if (!rec || rec.closed) return false;
-  return rec.interest && !rec.gate1;
+  if (!rec || rec.closed || rec.gate1) return false;
+  if (!isGateRuleMet(state, who, 1)) return false;
+  return rec.interest;
 }
 
 export function canOpenGate2(state: RomanceGateInput, who: RomanceId): boolean {
-  if (isPartnerUnavailable(state, who)) return false;
+  if (!isRomanceEligible(state, who)) return false;
+  if (isPartnerLost(state, who)) return false;
   const rec = state.romance?.[who];
-  if (!rec || rec.closed) return false;
-  return rec.gate1 && !rec.gate2;
+  if (!rec || rec.closed || rec.gate2) return false;
+  if (!isGateRuleMet(state, who, 2)) return false;
+  return rec.gate1;
+}
+
+export function canOpenGate3(state: RomanceGateInput, who: RomanceId): boolean {
+  if (!isRomanceEligible(state, who)) return false;
+  if (isPartnerLost(state, who)) return false;
+  const rec = state.romance?.[who];
+  if (!rec || rec.closed || rec.gate3) return false;
+  if (!isGateRuleMet(state, who, 3)) return false;
+  return rec.gate2;
 }
 
 export function canLockRomance(state: RomanceGateInput, who: RomanceId): boolean {
-  if (isPartnerUnavailable(state, who)) return false;
+  if (!isRomanceEligible(state, who)) return false;
+  if (isPartnerLost(state, who)) return false;
   const rec = state.romance?.[who];
   if (!rec || rec.closed || rec.locked) return false;
-  const other: RomanceId = who === 'teague' ? 'priya' : 'teague';
-  if (state.romance?.[other]?.locked) return false;
+  if (!isGateRuleMet(state, who, 3)) return false;
+  const anotherLocked = ALL_ROMANCE_IDS.some(
+    (other) => other !== who && Boolean(state.romance?.[other]?.locked)
+  );
+  if (anotherLocked) return false;
   return rec.gate2;
 }
 
 export function recordGate(
-  state: RomanceRecord,
+  campaign: CampaignLedger,
   who: RomanceId,
   gate: 1 | 2 | 3
-): RomanceRecord {
-  const current = state[who];
-  const next: RomanceState = { ...current };
-  if (gate === 1) next.gate1 = true;
-  if (gate === 2) next.gate2 = true;
-  if (gate === 3) {
-    next.gate3 = true;
-    next.locked = true;
+): CampaignLedger {
+  const current = campaign.romance?.[who];
+  if (!current || current.closed) return campaign;
+  if (!isRomanceEligible(campaign, who) || isPartnerLost(campaign, who)) return campaign;
+  if (!isGateRuleMet(campaign, who, gate)) return campaign;
+
+  if (gate === 1) {
+    if (current.gate1) return campaign;
+    return {
+      ...campaign,
+      romance: {
+        ...campaign.romance,
+        [who]: {
+          ...current,
+          interest: true,
+          gate1: true,
+        },
+      },
+    };
+  }
+
+  if (gate === 2) {
+    if (!current.gate1 || current.gate2) return campaign;
+    return {
+      ...campaign,
+      romance: {
+        ...campaign.romance,
+        [who]: {
+          ...current,
+          gate2: true,
+        },
+      },
+    };
+  }
+
+  // Gate 3: requires gate2, no other romance locked; closes all others.
+  if (!canLockRomance(campaign, who)) return campaign;
+  const nextRomance: RomanceRecord = { ...campaign.romance };
+  for (const id of ALL_ROMANCE_IDS) {
+    if (id === who) {
+      nextRomance[id] = {
+        ...nextRomance[id],
+        gate3: true,
+        locked: true,
+      };
+    } else {
+      nextRomance[id] = {
+        ...nextRomance[id],
+        locked: false,
+        closed: true,
+      };
+    }
   }
   return {
-    ...state,
-    [who]: next,
+    ...campaign,
+    romance: nextRomance,
   };
+}
+
+export function applyRomanceGateCosts(
+  campaign: CampaignLedger,
+  who: RomanceId,
+  gate: 1 | 2 | 3
+): CampaignLedger {
+  if (who === 'okafor') {
+    return {
+      ...campaign,
+      storyFlags: {
+        ...campaign.storyFlags,
+        [`okafor_political_cost_${gate}`]: true,
+      },
+    };
+  }
+
+  if (who === 'rourke') {
+    const nextRespect: Record<string, number> = { ...campaign.crewRespectDelta };
+    nextRespect.rossi = (nextRespect.rossi ?? 0) - 4;
+    nextRespect.tig = (nextRespect.tig ?? 0) - 2;
+    if (campaign.storyFlags.recruited_droz) {
+      nextRespect.droz = (nextRespect.droz ?? 0) - 2;
+    }
+    if (campaign.storyFlags.recruited_sato) {
+      nextRespect.sato = (nextRespect.sato ?? 0) - 2;
+    }
+    if (campaign.storyFlags.recruited_bram) {
+      nextRespect.bram = (nextRespect.bram ?? 0) - 2;
+    }
+    return {
+      ...campaign,
+      crewRespectDelta: nextRespect,
+    };
+  }
+
+  return campaign;
 }
 
 export function closeRomance(state: RomanceRecord, who: RomanceId): RomanceRecord {
@@ -189,7 +428,8 @@ export function getAvailableCrewTalks(
   campaign: Pick<CampaignLedger, 'settledSortieKeys' | 'storyFlags'>,
   crewId: CrewId
 ): CrewTalk[] {
-  if (crewId === 'priya' && campaign.storyFlags.priya_dead) {
+  const romKey = crewIdToRomanceKey(crewId);
+  if (romKey && isPartnerLost(campaign, romKey)) {
     return [];
   }
   const op1aDone = isOp1aSettled(campaign);
@@ -219,28 +459,31 @@ export function applyCrewTalkChoice(
     nextRespectDelta[talk.crewId] = (nextRespectDelta[talk.crewId] ?? 0) + choice.respectDelta;
   }
 
+  const interestWho = choice.romanceInterest;
+  const allowInterest = Boolean(
+    interestWho &&
+      !choice.flattery &&
+      isRomanceEligible(campaign, interestWho) &&
+      !isPartnerLost(campaign, interestWho) &&
+      !campaign.romance?.[interestWho]?.closed
+  );
+
   const nextFlags: Record<string, boolean> = { ...campaign.storyFlags };
   if (choice.setFlags) {
     for (const flag of choice.setFlags) {
+      if (interestWho && !allowInterest && flag === `rom_${interestWho}_interest`) {
+        continue;
+      }
       nextFlags[flag] = true;
     }
   }
 
-  let nextRomance: RomanceRecord = {
-    teague: { ...campaign.romance.teague },
-    priya: { ...campaign.romance.priya },
-  };
-  if (choice.romanceInterest) {
-    const who = choice.romanceInterest;
-    if (!(who === 'priya' && nextFlags.priya_dead) && !nextRomance[who].closed) {
-      nextRomance = {
-        ...nextRomance,
-        [who]: {
-          ...nextRomance[who],
-          interest: true,
-        },
-      };
-    }
+  const nextRomance: RomanceRecord = { ...campaign.romance };
+  if (interestWho && allowInterest) {
+    nextRomance[interestWho] = {
+      ...nextRomance[interestWho],
+      interest: true,
+    };
   }
 
   const nextVice: ViceState = { ...campaign.vice };

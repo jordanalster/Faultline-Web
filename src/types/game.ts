@@ -93,7 +93,7 @@ import type {
   WingmanChip,
 } from './combat';
 import type { SnapshotDebriefState } from './debrief';
-import type { RomanceRecord, ViceState } from './crew';
+import type { CrewId, PlayerSex, RomanceId, RomanceRecord, ViceState } from './crew';
 import type {
   LedgerEntry,
   LoadoutConfig,
@@ -149,12 +149,19 @@ export interface ActiveSortieSnapshot {
   deployedCompanionIds: string[];
   // Schema v5 vice effect snapshot
   buzzed?: boolean;
+  // Phase 1 Part A optional pending hooks
+  pendingBonusCreditsCr?: number;
+  pendingRespectDelta?: Partial<Record<CrewId, number>>;
+  pendingViceActions?: ('smoke' | 'drink')[];
+  pendingRomanceGates?: { who: RomanceId; gate: 1 | 2 | 3 }[];
+  opticsFlickerActive?: boolean;
 }
 
 export interface CampaignLedger {
-  schemaVersion: 5;
+  schemaVersion: 6;
   slotId: number;
   callsign: string;
+  playerSex?: PlayerSex;
   origin: OriginId;
   motivation: MotivationId;
   chassis: ChassisId;
@@ -190,7 +197,7 @@ export interface CampaignLedger {
 }
 
 export interface SaveStoreState {
-  schemaVersion: 5;
+  schemaVersion: 6;
   slots: [CampaignLedger | null, CampaignLedger | null, CampaignLedger | null];
   lastActiveSlotId: number | null;
 }

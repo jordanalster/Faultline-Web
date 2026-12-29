@@ -61,6 +61,18 @@ export const WEST_DEBRIEF_LINES: VariantSet = {
     'Frame stayed on the deck. Ironway sealed the span and pulled the ledger under Bay 2 bond.',
     'No pulse on the shear pod. We close the logbook and square the yard crew what we can.',
   ],
+  byFlag: {
+    '1b_executed_rivet':
+      'Four grand on the salvage slip and a dead independent in the yard. Bay 2 takes the coin, nobody frames it.',
+    '1b_spared_rivet':
+      'Letting an independent pilot crawl out of his hull costs us salvage steel. Keeps our name quieter on the freight bands, though.',
+    '1b_siphoned_manifest':
+      "Priya pulled something off K-Trust's manifest before we left. I don't want to read it until the freight check clears.",
+    '1a_turned_in_kid':
+      "Rail guards stamped the kid's receipt and credited the yard. Easy paper. Doesn't make the bay warmer.",
+    '1a_spared_kid':
+      'You let that kid walk off the viaduct. Soft math on a short ledger—just hope he remembers who held the trigger.',
+  },
 };
 
 export const PILOT_DEBRIEF_LINES: Record<CombatPilotId, VariantSet> = {
@@ -79,6 +91,16 @@ export const PILOT_DEBRIEF_LINES: Record<CombatPilotId, VariantSet> = {
       'Signal cut before I could pull his frame off the rail. Nothing else to add.',
     ],
     byFlag: {
+      '1b_executed_rivet':
+        'Jules Mercer was done fighting once his hatch blew. Putting rounds into a dead seat is not how I run a line.',
+      '1b_spared_rivet':
+        'Mercer gave us clean surrender. Walking away without burning extra brass was the right call.',
+      '1b_siphoned_manifest':
+        "Let Priya sit on whatever came off that freight terminal. Don't haul extra trouble across our span.",
+      '1a_turned_in_kid':
+        'Handing a panicked Burner to rail security closed the ticket. Just keep your eye on the line ahead.',
+      '1a_spared_kid':
+        'That kid had no business near live ordnance. Leaving him breathing beats dragging his hull back to Bay 2.',
       op1a_held_line:
         "You didn't flinch when Redline tested the deck. That buys us breathing room next time.",
       op1a_fired_at_rourke:
@@ -99,6 +121,16 @@ export const PILOT_DEBRIEF_LINES: Record<CombatPilotId, VariantSet> = {
       'Empty bay rack looks worse than the sleet. Pass the bottle.',
     ],
     byFlag: {
+      '1b_executed_rivet':
+        "Mercer was already out of the fight. I didn't sign on to finish downed pilots in their harnesses.",
+      '1b_spared_rivet':
+        'Good call leaving Mercer his ribs. Word travels fast through the independent bays—maybe too fast, or maybe it saves us a shot someday.',
+      '1b_siphoned_manifest':
+        'Priya practically hummed when that manifest hit the rack. Whatever K-Trust moved through Sector 04B, we have receipts now.',
+      '1a_turned_in_kid':
+        'Handing that kid to Ironway security? Cold play. Keep your distance if you want to brag about it.',
+      '1a_spared_kid':
+        "Leaving that kid his rig took nerve when Redline was watching. Didn't think you had the stomach for mercy.",
       op1a_fired_at_rourke:
         "You shot at him. He'll remember the angle you used.",
       op1a_held_cover:

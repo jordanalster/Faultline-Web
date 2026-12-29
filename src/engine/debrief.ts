@@ -10,8 +10,9 @@ import { getSortieScript } from '../data/ops';
 import { PILOT_META } from '../data/squadActions';
 import { PARTS } from '../data/parts';
 import { AMMO_REFILL_PRICES, PDAT_MOUNTS, WEAPONS, computeAmmoRefillCost } from '../data/weapons';
+import { applyRomanceGateCosts, recordGate } from './crewRelations';
 import { hashString } from './actionResolver';
-import { createLedgerEntry, prependLedgerEntry } from './hangarEconomy';
+import { computeBrokerInterest, createLedgerEntry, prependLedgerEntry } from './hangarEconomy';
 import { calculateSortieXp } from './leveling';
 import { buildLoadoutWeaponIds } from './loadoutStats';
 import type { ActiveSortieSnapshot, CampaignLedger } from '../types/game';
@@ -179,6 +180,8 @@ export function buildWarRoomDebrief(
 
   // 2. Contract settlement math
   const payoutCr = outcome === 'VICTORY' && script ? script.payoutCredits : 0;
+  const bonusCreditsCr =
+    outcome === 'VICTORY' ? Math.max(0, Math.round(snapshot.pendingBonusCreditsCr ?? 0)) : 0;
   const weaponIds = buildLoadoutWeaponIds(campaign.loadout);
   const pdatMounts = Math.min(PDAT_MOUNTS[campaign.chassis], campaign.loadout.pdatCount);
   const refillSummary = computeAmmoRefillCost(snapshot, {
@@ -215,7 +218,7 @@ export function buildWarRoomDebrief(
 
   const refillCostCr = refillSummary.totalCr;
   const totalCostsCr = repairCostCr + refillCostCr;
-  const netCr = payoutCr - totalCostsCr;
+  const netCr = payoutCr + bonusCreditsCr - totalCostsCr;
 
   const isAlreadySettled =
     campaign.settledSortieKeys.includes(settlementKey) ||
@@ -225,8 +228,9 @@ export function buildWarRoomDebrief(
   let creditsAfterCr = campaign.credits;
   let debtAddedCr = 0;
   let debtAfterCr = campaign.debt;
+  let brokerInterestCr = 0;
   if (!isAlreadySettled) {
-    const rawCredits = campaign.credits + payoutCr - totalCostsCr;
+    const rawCredits = campaign.credits + payoutCr + bonusCreditsCr - totalCostsCr;
     if (rawCredits < 0) {
       debtAddedCr = Math.abs(rawCredits);
       creditsAfterCr = 0;
@@ -234,6 +238,8 @@ export function buildWarRoomDebrief(
     } else {
       creditsAfterCr = rawCredits;
     }
+    brokerInterestCr = computeBrokerInterest(debtAfterCr);
+    debtAfterCr += brokerInterestCr;
   }
 
   // 3. Performance XP (reusing Prompt 03 calculateSortieXp unchanged)
@@ -259,6 +265,7 @@ export function buildWarRoomDebrief(
     emergencyTow,
     tableLines,
     payoutCr,
+    bonusCreditsCr,
     repairCostCr,
     refillCostCr,
     refillLines,
@@ -266,6 +273,7 @@ export function buildWarRoomDebrief(
     creditsAfterCr,
     debtAddedCr,
     debtAfterCr,
+    brokerInterestCr,
     guntherSummaryLine: pickVariant(GUNTHER_SUMMARY_LINES, `${settlementKey}_sum`),
     xpTotal: xpBreak.total,
     xpLines,
@@ -273,6 +281,132 @@ export function buildWarRoomDebrief(
     closingReplyId,
     closingReply,
     isAlreadySettled,
+  };
+}
+
+function applyPendingCrewHooks(
+  campaign: CampaignLedger,
+  snapshot: ActiveSortieSnapshot,
+  clearPriorBuzzed: boolean
+): Pick<CampaignLedger, 'crewRespectDelta' | 'vice' | 'romance' | 'storyFlags'> {
+  let working: CampaignLedger = {
+    ...campaign,
+    storyFlags: {
+      ...campaign.storyFlags,
+      ...snapshot.pendingFlags,
+    },
+    crewRespectDelta: { ...campaign.crewRespectDelta },
+    vice: {
+      ...campaign.vice,
+      buzzedNextSortie: clearPriorBuzzed ? false : campaign.vice.buzzedNextSortie,
+    },
+  };
+
+  if (snapshot.pendingRespectDelta) {
+    for (const [k, delta] of Object.entries(snapshot.pendingRespectDelta)) {
+      if (typeof delta === 'number' && delta !== 0) {
+        working.crewRespectDelta[k] = (working.crewRespectDelta[k] ?? 0) + delta;
+      }
+    }
+  }
+
+  if (snapshot.pendingViceActions) {
+    for (const action of snapshot.pendingViceActions) {
+      if (action === 'smoke') {
+        working.vice.smokedCount += 1;
+      } else if (action === 'drink') {
+        working.vice.drankCount += 1;
+        working.vice.buzzedNextSortie = true;
+      }
+    }
+  }
+
+  if (snapshot.pendingRomanceGates && snapshot.pendingRomanceGates.length > 0) {
+    for (const g of snapshot.pendingRomanceGates) {
+      const gated = recordGate(working, g.who, g.gate);
+      if (gated !== working) {
+        working = applyRomanceGateCosts(gated, g.who, g.gate);
+      } else {
+        // Gate was blocked (ineligible, timing, lost, closed, or already locked): strip gate flag if unrecorded.
+        const gateKey = g.gate === 1 ? 'gate1' : g.gate === 2 ? 'gate2' : 'gate3';
+        if (!working.romance[g.who]?.[gateKey]) {
+          delete working.storyFlags[`rom_${g.who}_gate${g.gate}`];
+        }
+      }
+    }
+  }
+
+  return {
+    crewRespectDelta: working.crewRespectDelta,
+    vice: working.vice,
+    romance: working.romance,
+    storyFlags: working.storyFlags,
+  };
+}
+
+export function settleCrewScene(
+  campaign: CampaignLedger,
+  snapshot: ActiveSortieSnapshot,
+  nowMs = Date.now()
+): CampaignLedger {
+  const script = getSortieScript(snapshot.contractId);
+  const key = getSettlementKey(snapshot);
+  const alreadyDone = campaign.settledSortieKeys.includes(key);
+
+  const nextFlags: Record<string, boolean> = {
+    ...campaign.storyFlags,
+    ...snapshot.pendingFlags,
+  };
+
+  const nextCompleted = campaign.completedContractIds.includes(snapshot.contractId)
+    ? campaign.completedContractIds
+    : [...campaign.completedContractIds, snapshot.contractId];
+
+  if (alreadyDone) {
+    return {
+      ...campaign,
+      storyFlags: nextFlags,
+      completedContractIds: nextCompleted,
+      updatedAtMs: nowMs,
+      lastSaveLabel: 'HANGAR',
+      activeSortie: null,
+    };
+  }
+
+  let nextCredits = campaign.credits;
+  let nextLedger = [...campaign.ledgerEntries];
+  const bonusCr = Math.max(0, Math.round(snapshot.pendingBonusCreditsCr ?? 0));
+  if (bonusCr > 0) {
+    nextCredits += bonusCr;
+    nextLedger = prependLedgerEntry(
+      nextLedger,
+      createLedgerEntry(
+        'PAYOUT',
+        `${script?.code ?? snapshot.contractId} · ${script?.title ?? 'SCENE'} BONUS`,
+        bonusCr,
+        nextCredits,
+        nowMs
+      )
+    );
+  }
+
+  // Crew scenes do not clear a buzz carried in from before; if the player drinks here, it buzzes the next sortie.
+  const hooks = applyPendingCrewHooks({ ...campaign, storyFlags: nextFlags }, snapshot, false);
+
+  return {
+    ...campaign,
+    credits: nextCredits,
+    ledgerEntries: nextLedger,
+    storyFlags: hooks.storyFlags,
+    completedContractIds: nextCompleted,
+    crewRespectDelta: hooks.crewRespectDelta,
+    vice: hooks.vice,
+    romance: hooks.romance,
+    settledSortieKeys: [...campaign.settledSortieKeys, key],
+    pendingInvoice: null,
+    updatedAtMs: nowMs,
+    lastSaveLabel: 'HANGAR',
+    activeSortie: null,
   };
 }
 
@@ -333,6 +467,15 @@ export function settleDebrief(
     );
   }
 
+  const bonusCr = debrief.bonusCreditsCr ?? 0;
+  if (bonusCr > 0) {
+    nextCredits += bonusCr;
+    nextLedger = prependLedgerEntry(
+      nextLedger,
+      createLedgerEntry('PAYOUT', `${debrief.contractCode} SALVAGE / BONUS`, bonusCr, nextCredits, nowMs + 0.5)
+    );
+  }
+
   if (debrief.repairCostCr > 0) {
     const rawAfterRepair = nextCredits - debrief.repairCostCr;
     const repairLabel = debrief.emergencyTow
@@ -376,21 +519,35 @@ export function settleDebrief(
     }
   }
 
+  const brokerInterestCr = computeBrokerInterest(nextDebt);
+  if (brokerInterestCr > 0) {
+    nextDebt += brokerInterestCr;
+    nextLedger = prependLedgerEntry(
+      nextLedger,
+      createLedgerEntry('DEBT', 'Broker interest (2%)', -brokerInterestCr, nextCredits, nowMs + 5)
+    );
+  }
+
   const nextStats =
     debrief.xpTotal > 0
       ? { ...campaign.stats, unspentXp: campaign.stats.unspentXp + debrief.xpTotal }
       : { ...campaign.stats };
+
+  const hooks = applyPendingCrewHooks({ ...campaign, storyFlags: nextFlags }, snapshot, true);
 
   return {
     ...campaign,
     credits: nextCredits,
     debt: nextDebt,
     stats: nextStats,
-    storyFlags: nextFlags,
+    storyFlags: hooks.storyFlags,
     completedContractIds: nextCompleted,
     permadied: nextPermadied,
     sortiesCompleted: nextSortiesCompleted,
     ledgerEntries: nextLedger,
+    crewRespectDelta: hooks.crewRespectDelta,
+    vice: hooks.vice,
+    romance: hooks.romance,
     xpAwardedKeys: campaign.xpAwardedKeys.includes(key)
       ? campaign.xpAwardedKeys
       : [...campaign.xpAwardedKeys, key],
@@ -405,6 +562,5 @@ export function settleDebrief(
     updatedAtMs: nowMs,
     lastSaveLabel: 'HANGAR',
     activeSortie: null,
-    vice: { ...campaign.vice, buzzedNextSortie: false },
   };
 }

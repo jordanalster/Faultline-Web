@@ -4,6 +4,7 @@ import { getSortieScript } from '../data/ops';
 import { previewChoiceOdds } from '../engine/actionResolver';
 import { buildDryWeaponOptions, getChoiceDisabledReason } from '../engine/combatSim';
 import { formatCredits } from '../engine/persistence';
+import { fillPlayerPronouns } from '../engine/pronouns';
 import { generateSquadActions } from '../engine/squadActionGenerator';
 import { getCurrentBeat } from '../engine/storyEngine';
 import { useGame } from '../store/gameStore';
@@ -40,6 +41,7 @@ export function SortieStoryScreen() {
     chooseOption,
     returnToHangarFromSortie,
     enterWarRoomDebrief,
+    completeCrewScene,
     markCodexSeen,
     setPauseOpen,
     setCodexOpen,
@@ -55,13 +57,18 @@ export function SortieStoryScreen() {
   const script = getSortieScript(snapshot.contractId);
   if (!script) return null;
 
+  const isCrewScene = Boolean(script.skipWarRoomDebrief);
   const beat = getCurrentBeat(script, snapshot);
   const isFinished = snapshot.phase === 'FINISHED';
-  const showCombatHud = !isFinished && beat.phase === 'COMBAT';
+  const showCombatHud = !isCrewScene && !isFinished && beat.phase === 'COMBAT';
   const squadActions = showCombatHud ? generateSquadActions(beat, snapshot) : [];
   const beatLabel = isFinished
-    ? 'COMPLETE'
-    : `BEAT ${snapshot.beatIndex + 1}/${snapshot.totalBeats}`;
+    ? isCrewScene
+      ? 'SCENE COMPLETE'
+      : 'COMPLETE'
+    : isCrewScene
+      ? `${script.code} ${snapshot.beatIndex + 1}/${snapshot.totalBeats}`
+      : `BEAT ${snapshot.beatIndex + 1}/${snapshot.totalBeats}`;
 
   const resolutionSpeakerKey = (snapshot.lastResolutionSpeaker ?? 'SYSTEM') as SpeakerId;
   const resolutionMeta = SPEAKER_META[resolutionSpeakerKey] ?? SPEAKER_META.SYSTEM;
@@ -81,7 +88,14 @@ export function SortieStoryScreen() {
       )
     : [];
 
-  const allChoices = [...beat.choices, ...dryWeaponChoices];
+  const filteredBeatChoices = beat.choices.filter(
+    (c) => !c.onlyChassis || c.onlyChassis.includes(activeCampaign.chassis)
+  );
+  const allChoices = [...filteredBeatChoices, ...dryWeaponChoices];
+  const combinedFlags: Record<string, boolean> = {
+    ...activeCampaign.storyFlags,
+    ...snapshot.pendingFlags,
+  };
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -124,10 +138,11 @@ export function SortieStoryScreen() {
               beatCode={`${script.code} · B${snapshot.beatIndex + 1}`}
               armorSections={snapshot.armorSections}
               contacts={beat.contacts}
-              headLost={snapshot.armorSections.head <= 0}
+              headLost={snapshot.armorSections.head <= 0 || Boolean(snapshot.opticsFlickerActive)}
             >
               <StoryViewportImage
                 src={beat.imageSrc}
+                fallbackSrc={beat.fallbackImageSrc}
                 alt={beat.imageAlt}
                 orientation={beat.imageOrientation}
                 heightClass={beat.imageOrientation === 'landscape' ? 'h-44 sm:h-52' : 'h-52 sm:h-60'}
@@ -144,9 +159,10 @@ export function SortieStoryScreen() {
         ) : (
           <StoryViewportImage
             src={beat.imageSrc}
+            fallbackSrc={beat.fallbackImageSrc}
             alt={beat.imageAlt}
             orientation={beat.imageOrientation}
-            badge={isFinished ? 'SORTIE COMPLETE' : beat.imageBadge}
+            badge={isFinished ? (isCrewScene ? 'BAY 2 SCENE' : 'SORTIE COMPLETE') : beat.imageBadge}
           />
         )}
 
@@ -159,7 +175,7 @@ export function SortieStoryScreen() {
               {resolutionMeta.label}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#D8D7C8]">
-              {snapshot.lastResolutionLine}
+              {fillPlayerPronouns(snapshot.lastResolutionLine, activeCampaign.playerSex)}
             </p>
             {snapshot.lastRollBreakdown ? (
               <p className="tabular-telemetry mt-1.5 border-t border-[#343B32] pt-1.5 text-[11px] text-[#A2A496]">
@@ -175,38 +191,55 @@ export function SortieStoryScreen() {
               {script.code} // {script.title}
             </p>
             <h1 className="font-stencil mt-1 text-2xl font-bold text-[#D8D7C8]">
-              {snapshot.victory ? 'SORTIE COMPLETE' : 'CORE BREACHED'}
+              {isCrewScene
+                ? script.title
+                : snapshot.victory
+                  ? 'SORTIE COMPLETE'
+                  : 'CORE BREACHED'}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#A2A496]">
-              {snapshot.victory
-                ? 'The west viaduct span is clear and Redline has withdrawn back into the sleet. Bay 2 logbook is ready for debrief.'
-                : 'Core armor failed on the viaduct deck. Sortie ended as a defeat; return to Bay 2 for recovery.'}
+              {isCrewScene
+                ? 'Lights step down to night amber in Bay 2. Your log is updated.'
+                : snapshot.victory
+                  ? 'The west viaduct span is clear and Redline has withdrawn back into the sleet. Bay 2 logbook is ready for debrief.'
+                  : 'Core armor failed on the viaduct deck. Sortie ended as a defeat; return to Bay 2 for recovery.'}
             </p>
 
-            <div className="tabular-telemetry mt-4 grid grid-cols-3 gap-2 border-t border-[#343B32] pt-3 text-xs">
-              <div className="rounded-sm border border-[#343B32] bg-[#1F251C] p-2">
-                <div className="text-[10px] text-[#8C9187]">HULL LEFT</div>
-                <div className="mt-0.5 font-semibold text-[#7DA36B]">
-                  {snapshot.hull}/{snapshot.maxHull}
+            {isCrewScene ? (
+              snapshot.pendingBonusCreditsCr && snapshot.pendingBonusCreditsCr > 0 ? (
+                <div className="tabular-telemetry mt-4 rounded-sm border border-[#7DA36B]/60 bg-[#1F251C] px-3 py-2 text-xs">
+                  <span className="text-[#A2A496]">CREDITS LOGGED: </span>
+                  <span className="font-semibold text-[#7DA36B]">
+                    +{formatCredits(snapshot.pendingBonusCreditsCr)}
+                  </span>
+                </div>
+              ) : null
+            ) : (
+              <div className="tabular-telemetry mt-4 grid grid-cols-3 gap-2 border-t border-[#343B32] pt-3 text-xs">
+                <div className="rounded-sm border border-[#343B32] bg-[#1F251C] p-2">
+                  <div className="text-[10px] text-[#8C9187]">HULL LEFT</div>
+                  <div className="mt-0.5 font-semibold text-[#7DA36B]">
+                    {snapshot.hull}/{snapshot.maxHull}
+                  </div>
+                </div>
+                <div className="rounded-sm border border-[#343B32] bg-[#1F251C] p-2">
+                  <div className="text-[10px] text-[#8C9187]">INTERCEPTS</div>
+                  <div className="mt-0.5 font-semibold text-[#D69A3A]">
+                    {snapshot.dronesIntercepted} DRONES
+                  </div>
+                </div>
+                <div className="rounded-sm border border-[#343B32] bg-[#1F251C] p-2">
+                  <div className="text-[10px] text-[#8C9187]">PAYOUT</div>
+                  <div className="mt-0.5 font-semibold text-[#D8D7C8]">
+                    {snapshot.victory && !alreadyCompleted
+                      ? formatCredits(script.payoutCredits)
+                      : alreadyCompleted
+                        ? 'LOGGED'
+                        : '0 CR'}
+                  </div>
                 </div>
               </div>
-              <div className="rounded-sm border border-[#343B32] bg-[#1F251C] p-2">
-                <div className="text-[10px] text-[#8C9187]">INTERCEPTS</div>
-                <div className="mt-0.5 font-semibold text-[#D69A3A]">
-                  {snapshot.dronesIntercepted} DRONES
-                </div>
-              </div>
-              <div className="rounded-sm border border-[#343B32] bg-[#1F251C] p-2">
-                <div className="text-[10px] text-[#8C9187]">PAYOUT</div>
-                <div className="mt-0.5 font-semibold text-[#D8D7C8]">
-                  {snapshot.victory && !alreadyCompleted
-                    ? formatCredits(script.payoutCredits)
-                    : alreadyCompleted
-                      ? 'LOGGED'
-                      : '0 CR'}
-                </div>
-              </div>
-            </div>
+            )}
 
             {earnedFlags.length > 0 ? (
               <div className="mt-3 border-t border-[#343B32] pt-3">
@@ -228,10 +261,10 @@ export function SortieStoryScreen() {
 
             <button
               type="button"
-              onClick={enterWarRoomDebrief}
+              onClick={isCrewScene ? completeCrewScene : enterWarRoomDebrief}
               className="mt-5 min-h-[50px] w-full rounded-sm border border-[#D69A3A] bg-[#D69A3A] px-4 font-stencil text-base font-bold tracking-[0.12em] text-[#0E110E] transition-opacity hover:opacity-90"
             >
-              ENTER WAR ROOM DEBRIEF
+              {isCrewScene ? 'RETURN TO BAY 2' : 'ENTER WAR ROOM DEBRIEF'}
             </button>
           </section>
         ) : (
@@ -244,7 +277,7 @@ export function SortieStoryScreen() {
               <div className="mt-2.5 space-y-2.5">
                 {beat.narration.map((para, idx) => (
                   <p key={idx} className="text-sm leading-relaxed text-[#D8D7C8]/90">
-                    {para}
+                    {fillPlayerPronouns(para, activeCampaign.playerSex)}
                   </p>
                 ))}
                 {beat.phase === 'PRE_SORTIE_BRIEFING' && snapshot.buzzed ? (
@@ -258,7 +291,18 @@ export function SortieStoryScreen() {
                 <div className="mt-4 space-y-2.5 border-t border-[#343B32] pt-3.5">
                   {beat.dialogue.map((line, idx) => {
                     const meta = SPEAKER_META[line.speaker] ?? SPEAKER_META.SYSTEM;
-                    const resolvedText = line.originText?.[activeCampaign.origin] ?? line.text;
+                    const sexLine = activeCampaign.playerSex
+                      ? line.sexText?.[activeCampaign.playerSex]
+                      : undefined;
+                    const flagMatch = line.flagText?.find((f) => Boolean(combinedFlags[f.flag]));
+                    const resolvedText = fillPlayerPronouns(
+                      sexLine ??
+                        flagMatch?.text ??
+                        line.motivationText?.[activeCampaign.motivation] ??
+                        line.originText?.[activeCampaign.origin] ??
+                        line.text,
+                      activeCampaign.playerSex
+                    );
                     return (
                       <div
                         key={`${line.speaker}-${idx}`}
@@ -359,10 +403,10 @@ export function SortieStoryScreen() {
                     </div>
 
                     <p className="mt-1.5 text-sm font-semibold leading-snug text-[#D8D7C8]">
-                      {choice.label}
+                      {fillPlayerPronouns(choice.label, activeCampaign.playerSex)}
                     </p>
                     <p className="mt-0.5 text-xs leading-snug text-[#A2A496]">
-                      {choice.subtext}
+                      {fillPlayerPronouns(choice.subtext, activeCampaign.playerSex)}
                     </p>
                   </button>
                 );
@@ -383,16 +427,22 @@ export function SortieStoryScreen() {
         onOpenCodex={() => setCodexOpen(true)}
         onCloseCodex={() => setCodexOpen(false)}
         onOpenCodexEntry={markCodexSeen}
-        returnLabel={isFinished ? 'GO TO WAR ROOM' : undefined}
+        returnLabel={isFinished ? (isCrewScene ? 'RETURN TO BAY 2' : 'GO TO WAR ROOM') : undefined}
         returnNote={
           isFinished
-            ? 'Opens the Bay 2 War Room debrief to settle payout, repairs, refill, and XP.'
+            ? isCrewScene
+              ? 'Records this Bay 2 scene and returns to the hangar.'
+              : 'Opens the Bay 2 War Room debrief to settle payout, repairs, refill, and XP.'
             : undefined
         }
         onReturnToHangar={() => {
           if (isFinished) {
             setPauseOpen(false);
-            enterWarRoomDebrief();
+            if (isCrewScene) {
+              completeCrewScene();
+            } else {
+              enterWarRoomDebrief();
+            }
           } else {
             returnToHangarFromSortie('ABANDON');
           }

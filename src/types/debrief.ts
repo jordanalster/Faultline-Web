@@ -48,6 +48,7 @@ export interface WarRoomDebrief {
   emergencyTow: boolean;
   tableLines: DebriefTableLine[];
   payoutCr: number;
+  bonusCreditsCr?: number;
   repairCostCr: number;
   refillCostCr: number;
   refillLines: RefillInvoiceLine[];
@@ -55,6 +56,7 @@ export interface WarRoomDebrief {
   creditsAfterCr: number;
   debtAddedCr: number;
   debtAfterCr: number;
+  brokerInterestCr?: number;
   guntherSummaryLine: string;
   xpTotal: number;
   xpLines: XpBreakdownLine[];

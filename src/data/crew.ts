@@ -1,6 +1,13 @@
 import type { CrewId, CrewMemberDef, CrewTalk, LockedCrewDef } from '../types/crew';
 
-export const ROMANCEABLE_CREW_IDS: CrewId[] = ['tig', 'priya'];
+export const ROMANCEABLE_CREW_IDS: (CrewId | 'sato' | 'droz' | 'okafor' | 'rourke')[] = [
+  'tig',
+  'priya',
+  'sato',
+  'droz',
+  'okafor',
+  'rourke',
+];
 
 export const ACTIVE_CREW_ORDER: CrewId[] = ['west', 'rossi', 'tig', 'priya', 'doc'];
 
@@ -125,12 +132,6 @@ export const LOCKED_CREW_DEFS: LockedCrewDef[] = [
     callsign: 'IRON-6',
     role: 'Assault · Heavy Escort',
     unlockFlag: 'recruited_bram',
-  },
-  {
-    id: 'niko',
-    name: 'Niko Orlov',
-    callsign: 'WELD-0',
-    role: 'Locked Dossier',
   },
 ];
 
@@ -344,6 +345,24 @@ export const CREW_TALKS: CrewTalk[] = [
       {
         speaker: 'Teague "Tig"',
         text: 'My calves still hum from those rail gaps. Redline always shows up right when the sleet turns sideways.',
+        flagText: [
+          {
+            flag: '1a_spared_kid',
+            text: 'My calves still hum from those rail gaps. Letting that kid walk off the span took guts—or soft wiring. Either way, Redline noticed.',
+          },
+          {
+            flag: '1a_turned_in_kid',
+            text: "My calves still hum from those rail gaps. Handing a half-cooked kid to Ironway's rail guards leaves a sour taste, even if it pads Gunther's ledger.",
+          },
+          {
+            flag: '1a_stripped_gyro',
+            text: "My calves still hum from those rail gaps. Pulling his gyro before cutting him loose—cold math, rookie. You'll last down here.",
+          },
+          {
+            flag: 'op1a_fired_at_rourke',
+            text: 'My calves still hum from those rail gaps. Shooting back at Ashhound through concrete dust? Crazy, yeah—but it kept him off my tail.',
+          },
+        ],
       },
     ],
     choices: [
@@ -400,6 +419,7 @@ export const CREW_TALKS: CrewTalk[] = [
         replySpeaker: 'Priya Nair',
         replyText:
           'Practice and bad coffee. Try keeping your own channel clear when you talk, please.',
+        flattery: true,
         respectDelta: 0,
       },
       {
@@ -424,6 +444,20 @@ export const CREW_TALKS: CrewTalk[] = [
       {
         speaker: 'Priya Nair',
         text: "I saved the viaduct strip before the tape looped. Three spool spikes before the brick wall swallowed your return.",
+        flagText: [
+          {
+            flag: '1a_logged_rourke_baffle',
+            text: "I pulled Rourke's thermal baffle profile off the viaduct strip before the tape looped. Clean military harmonics—Bay 9 isn't buying surplus.",
+          },
+          {
+            flag: 'op1a_stealth_approach',
+            text: 'Saved the viaduct strip before it looped. Killing your thrusters past the culvert gave me four extra seconds on those fiber spools.',
+          },
+          {
+            flag: '1a_shielded_kid',
+            text: "Saved the viaduct strip before it looped. Putting your torso in front of Rourke's dart for a Burner kid wasn't on the contract sheet.",
+          },
+        ],
       },
     ],
     choices: [

@@ -1,5 +1,6 @@
 import type { SectionDamageProfile } from './combat';
-import type { OriginId, StatKey } from './game';
+import type { CrewId, PlayerSex, RomanceId } from './crew';
+import type { ChassisId, MotivationId, OriginId, StatKey } from './game';
 
 export type BeatPhase = 'PRE_SORTIE_BRIEFING' | 'COMBAT' | 'POST_SORTIE';
 
@@ -12,6 +13,7 @@ export type SpeakerId =
   | 'DOC'
   | 'STATIC'
   | 'ASHHOUND'
+  | 'RIVET_8'
   | 'SYSTEM';
 
 export type OddsTier = 'LIKELY' | 'RISKY' | 'LONG SHOT';
@@ -48,7 +50,10 @@ export interface DialogueLine {
   name: string;
   callsign?: string;
   text: string;
+  sexText?: Partial<Record<PlayerSex, string>>;
   originText?: Partial<Record<OriginId, string>>;
+  motivationText?: Partial<Record<MotivationId, string>>;
+  flagText?: { flag: string; text: string }[];
 }
 
 export interface ChoiceDeltas {
@@ -108,6 +113,13 @@ export interface ChoiceOption {
   nextBeatId: string | null;
   finishesSortie?: boolean;
   victoryOnFinish?: boolean;
+  onlyChassis?: ChassisId[];
+  bonusCredits?: number;
+  respectDelta?: Partial<Record<CrewId, number>>;
+  viceAction?: 'smoke' | 'drink';
+  romanceInterest?: RomanceId;
+  flattery?: boolean;
+  romanceGate?: { who: RomanceId; gate: 1 | 2 | 3 };
 }
 
 export interface SortieBeat {
@@ -117,9 +129,11 @@ export interface SortieBeat {
   location: string;
   title: string;
   imageSrc: string;
+  fallbackImageSrc?: string;
   imageAlt: string;
   imageOrientation: ImageOrientation;
   imageBadge?: string;
+  headOpticsFlicker?: boolean;
   contacts?: string[];
   incomingDrones?: number;
   entryLogSource?: 'RIG' | 'ROSSI-02' | 'TIG-09' | 'STATIC-4' | 'PDAT';
@@ -128,6 +142,8 @@ export interface SortieBeat {
   dialogue: DialogueLine[];
   choices: ChoiceOption[];
 }
+
+export type SortieScriptKind = 'MAIN_OP' | 'SIDE_CONTRACT' | 'CREW_SCENE';
 
 export interface SortieScript {
   contractId: string;
@@ -138,4 +154,8 @@ export interface SortieScript {
   enemyMix: string[];
   briefingSummary: string;
   beats: SortieBeat[];
+  kind?: SortieScriptKind;
+  requiresCompleted?: string[];
+  skipWarRoomDebrief?: boolean;
+  order?: number;
 }

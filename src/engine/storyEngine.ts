@@ -2,9 +2,11 @@ import { CHASSIS } from '../data/catalog';
 import { getSortieScript } from '../data/ops';
 import { WEAPONS } from '../data/weapons';
 import type { CombatLogEntry, SectionDamageProfile } from '../types/combat';
+import type { CrewId, RomanceId } from '../types/crew';
 import type { ActiveSortieSnapshot, CampaignLedger, StakesMode } from '../types/game';
 import type { ChoiceDeltas, ChoiceOption, SortieBeat, SortieScript } from '../types/story';
 import { createSortieSeed, resolveChoiceRoll } from './actionResolver';
+import { isPartnerLost, isRomanceEligible } from './crewRelations';
 import {
   addResupplyRounds,
   applyStability,
@@ -102,6 +104,11 @@ export function startSortie(ledger: CampaignLedger, contractId: string, nowMs = 
     recentSquadActionKeys: {},
     deployedCompanionIds: ['rossi', 'teague'],
     buzzed: Boolean(ledger.vice?.buzzedNextSortie),
+    pendingBonusCreditsCr: 0,
+    pendingRespectDelta: {},
+    pendingViceActions: [],
+    pendingRomanceGates: [],
+    opticsFlickerActive: Boolean(firstBeat.headOpticsFlicker),
   };
 }
 
@@ -423,8 +430,25 @@ export function applyChoice(
 
   // 6. Check flags & ammo cache/wreck resupply.
   const nextFlags: Record<string, boolean> = { ...snapshot.pendingFlags };
+  if (currentBeat.id === 'op1a_b0b_sealin' && ledger.origin === 'CASHIERED_REGULAR') {
+    nextFlags.cr_breadcrumb_1 = true;
+  }
+  const interestWho = choice.romanceInterest;
+  const allowStoryInterest = Boolean(
+    interestWho &&
+      !choice.flattery &&
+      isRomanceEligible(ledger, interestWho) &&
+      !isPartnerLost({ storyFlags: { ...ledger.storyFlags, ...nextFlags } }, interestWho) &&
+      !ledger.romance?.[interestWho]?.closed
+  );
   if (choice.setFlags) {
     for (const flag of choice.setFlags) {
+      if (interestWho && !allowStoryInterest && flag === `rom_${interestWho}_interest`) {
+        continue;
+      }
+      if (choice.flattery && flag.startsWith('rom_')) {
+        continue;
+      }
       nextFlags[flag] = true;
       if (flag === 'AMMO_CACHE' || flag === 'AMMO_WRECK') {
         const resupply = addResupplyRounds(nextRounds, snapshot.weaponRoundsMax, ledger.chassis, flag);
@@ -460,6 +484,7 @@ export function applyChoice(
   let nextBeatId = snapshot.currentBeatId;
   let phase: 'SORTIE' | 'FINISHED' = 'SORTIE';
   let victory = false;
+  let nextOpticsFlicker = false;
 
   if (finishes) {
     phase = 'FINISHED';
@@ -470,6 +495,7 @@ export function applyChoice(
       const targetBeat = script.beats[targetIdx];
       nextBeatIndex = targetIdx;
       nextBeatId = targetBeat.id;
+      nextOpticsFlicker = Boolean(targetBeat.headOpticsFlicker);
       if (targetBeat.entryLogLine && targetBeat.entryLogSource) {
         newLogs.push({
           beatIndex: targetBeat.index,
@@ -482,6 +508,33 @@ export function applyChoice(
       victory = !coreDestroyed;
     }
   }
+
+  // Accumulate optional Phase 1 Part A choice hooks
+  const nextBonusCredits =
+    (snapshot.pendingBonusCreditsCr ?? 0) +
+    (typeof choice.bonusCredits === 'number' && choice.bonusCredits > 0 ? Math.round(choice.bonusCredits) : 0);
+
+  const nextPendingRespect: Partial<Record<CrewId, number>> = {
+    ...(snapshot.pendingRespectDelta ?? {}),
+  };
+  if (choice.respectDelta) {
+    for (const [k, delta] of Object.entries(choice.respectDelta)) {
+      const crewKey = k as CrewId;
+      if (typeof delta === 'number' && delta !== 0) {
+        nextPendingRespect[crewKey] = (nextPendingRespect[crewKey] ?? 0) + delta;
+      }
+    }
+  }
+
+  const nextPendingVice: ('smoke' | 'drink')[] = [
+    ...(snapshot.pendingViceActions ?? []),
+    ...(choice.viceAction ? [choice.viceAction] : []),
+  ];
+
+  const nextPendingGates: { who: RomanceId; gate: 1 | 2 | 3 }[] = [
+    ...(snapshot.pendingRomanceGates ?? []),
+    ...(choice.romanceGate && !choice.flattery ? [choice.romanceGate] : []),
+  ];
 
   // Wingman heat drift + squad action thruster heat deltas during combat
   workingWingmen = workingWingmen.map((w) => {
@@ -537,6 +590,11 @@ export function applyChoice(
     combatLog: pushCombatLog(snapshot.combatLog, newLogs),
     critCount,
     recentSquadActionKeys: nextRecentSquadActionKeys,
+    pendingBonusCreditsCr: nextBonusCredits,
+    pendingRespectDelta: nextPendingRespect,
+    pendingViceActions: nextPendingVice,
+    pendingRomanceGates: nextPendingGates,
+    opticsFlickerActive: nextOpticsFlicker,
   };
 
   const decision = getCheckpointDecision(ledger.stakesMode, snapshot, nextSnapshot);

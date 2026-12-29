@@ -1,4 +1,5 @@
 import { GameProvider, useGame } from './store/gameStore';
+import { PlayerSexPrompt } from './components/PlayerSexPrompt';
 import { StartMenuScreen } from './screens/StartMenuScreen';
 import { NewCampaignScreen } from './screens/NewCampaignScreen';
 import { IntroPrologueScreen } from './screens/IntroPrologueScreen';
@@ -6,7 +7,13 @@ import { HangarScreen } from './screens/HangarScreen';
 import { SortieStoryScreen } from './screens/SortieStoryScreen';
 
 function FaultlineShell() {
-  const { state } = useGame();
+  const { state, activeCampaign, setPlayerSex } = useGame();
+  const showSexPrompt = Boolean(
+    activeCampaign &&
+      !activeCampaign.playerSex &&
+      state.screen !== 'START_MENU' &&
+      state.screen !== 'NEW_CAMPAIGN'
+  );
 
   return (
     <div className="min-h-dvh w-full bg-[#0E110E] text-[#D8D7C8]">
@@ -17,6 +24,7 @@ function FaultlineShell() {
         {state.screen === 'HANGAR' ? <HangarScreen /> : null}
         {state.screen === 'SORTIE' ? <SortieStoryScreen /> : null}
       </div>
+      {showSexPrompt ? <PlayerSexPrompt onConfirm={setPlayerSex} /> : null}
     </div>
   );
 }

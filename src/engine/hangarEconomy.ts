@@ -12,6 +12,11 @@ import type {
 import { buildLoadoutWeaponIds } from './loadoutStats';
 
 const MAX_LEDGER_ENTRIES = 60;
+export const DEBT_INTEREST_RATE = 0.02;
+
+export function computeBrokerInterest(debtCr: number): number {
+  return debtCr > 0 ? Math.ceil((debtCr * DEBT_INTEREST_RATE) / 10) * 10 : 0;
+}
 
 export function createLedgerEntry(
   kind: LedgerEntryKind,
@@ -227,3 +232,33 @@ export function buildSortieRefillInvoice(
 export function getStarterLoadoutSafe(chassisId: ChassisId): LoadoutConfig {
   return createStarterLoadout(chassisId);
 }
+
+export function payDownDebt(
+  campaign: CampaignLedger,
+  amountCr: number,
+  nowMs = Date.now()
+): CampaignLedger {
+  const requested = Math.max(0, Math.floor(amountCr));
+  const paid = Math.min(requested, Math.max(0, campaign.credits), Math.max(0, campaign.debt));
+  if (paid <= 0) return campaign;
+
+  const nextCredits = Math.max(0, campaign.credits - paid);
+  const nextDebt = Math.max(0, campaign.debt - paid);
+  const entry = createLedgerEntry(
+    'DEBT',
+    'DEBT PAYMENT · BAY 2 LEDGER',
+    -paid,
+    nextCredits,
+    nowMs
+  );
+
+  return {
+    ...campaign,
+    credits: nextCredits,
+    debt: nextDebt,
+    ledgerEntries: prependLedgerEntry(campaign.ledgerEntries, entry),
+    updatedAtMs: nowMs,
+    lastSaveLabel: 'HANGAR',
+  };
+}
+

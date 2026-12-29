@@ -4,6 +4,7 @@ import type { ImageOrientation } from '../types/story';
 
 interface StoryViewportImageProps {
   src: string;
+  fallbackSrc?: string;
   alt: string;
   orientation: ImageOrientation;
   heightClass?: string;
@@ -14,6 +15,7 @@ interface StoryViewportImageProps {
 
 export function StoryViewportImage({
   src,
+  fallbackSrc,
   alt,
   orientation,
   heightClass,
@@ -21,11 +23,21 @@ export function StoryViewportImage({
   className = '',
   drift = false,
 }: StoryViewportImageProps) {
+  const [activeSrc, setActiveSrc] = useState(src);
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
+    setActiveSrc(src);
     setHasError(false);
-  }, [src]);
+  }, [src, fallbackSrc]);
+
+  const handleImageError = () => {
+    if (fallbackSrc && activeSrc !== fallbackSrc) {
+      setActiveSrc(fallbackSrc);
+      return;
+    }
+    setHasError(true);
+  };
 
   const resolvedHeight =
     heightClass ??
@@ -35,7 +47,7 @@ export function StoryViewportImage({
         ? 'h-60 sm:h-64'
         : 'h-56 sm:h-64');
 
-  const filename = src.split('/').pop() || src;
+  const filename = activeSrc.split('/').pop() || activeSrc;
 
   if (hasError) {
     return (
@@ -74,17 +86,17 @@ export function StoryViewportImage({
     >
       {/* Decorative blurred backdrop keeps full subject uncropped on portrait phones */}
       <img
-        src={src}
+        src={activeSrc}
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
         className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-md brightness-[0.32]"
       />
       <img
-        src={src}
+        src={activeSrc}
         alt={alt}
         referrerPolicy="no-referrer"
-        onError={() => setHasError(true)}
+        onError={handleImageError}
         className={`relative z-10 h-full w-full object-contain ${drift ? 'prologue-drift' : ''}`}
       />
       {badge ? (

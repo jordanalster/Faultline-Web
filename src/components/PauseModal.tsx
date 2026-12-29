@@ -39,6 +39,8 @@ export function PauseModal({
         storyFlags={campaign.storyFlags}
         completedContractIds={campaign.completedContractIds}
         seenIds={campaign.codexSeenIds}
+        romance={campaign.romance}
+        playerSex={campaign.playerSex}
         onOpenEntry={(entryId) => onOpenCodexEntry?.(entryId)}
         backLabel="PAUSE"
         onBack={onCloseCodex}

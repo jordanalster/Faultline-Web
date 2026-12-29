@@ -11,6 +11,7 @@ import {
 import { formatCredits, getFirstOpenSlotId } from '../engine/persistence';
 import { useGame } from '../store/gameStore';
 import { StoryViewportImage } from '../components/StoryViewportImage';
+import type { PlayerSex } from '../types/crew';
 import type { ChassisId, MotivationId, OriginId, StakesMode, StatKey } from '../types/game';
 
 const STAT_KEYS: StatKey[] = ['gunnery', 'reflexes', 'thermalDiscipline', 'nerve'];
@@ -19,6 +20,7 @@ export function NewCampaignScreen() {
   const { state, createCampaign, goToStartMenu } = useGame();
   const [callsign, setCallsign] = useState('BURNER-7');
   const [origin, setOrigin] = useState<OriginId>('LEASE_BOUND');
+  const [playerSex, setPlayerSex] = useState<PlayerSex | null>(null);
   const [motivation, setMotivation] = useState<MotivationId>('mot_sinks_ledger');
   const [chassis, setChassis] = useState<ChassisId>('ASSAULT');
   const [stakesMode, setStakesMode] = useState<StakesMode>('CONTRACTOR');
@@ -32,9 +34,11 @@ export function NewCampaignScreen() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!playerSex) return;
     createCampaign({
       slotId: targetSlot,
       callsign,
+      playerSex,
       origin,
       motivation,
       chassis,
@@ -151,7 +155,36 @@ export function NewCampaignScreen() {
 
         <section>
           <h2 className="font-stencil text-sm font-semibold tracking-[0.12em] text-[#D69A3A]">
-            03. Motivation
+            03. Pilot
+          </h2>
+          <div className="mt-2 grid grid-cols-2 gap-2.5">
+            {(['male', 'female'] as const).map((option) => {
+              const active = playerSex === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setPlayerSex(option)}
+                  className={`min-h-[52px] rounded-sm border px-3 font-stencil text-base font-bold tracking-[0.1em] transition-colors ${
+                    active
+                      ? 'border-[#D69A3A] bg-[#2D3628] text-[#D69A3A]'
+                      : 'border-[#343B32] bg-[#151914] text-[#D8D7C8] hover:border-[#4E5B45]'
+                  }`}
+                >
+                  {option === 'male' ? 'MALE' : 'FEMALE'}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 text-xs text-[#8C9187]">
+            Sets how the crew refers to you. No effect on stats.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-stencil text-sm font-semibold tracking-[0.12em] text-[#D69A3A]">
+            04. Motivation
           </h2>
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {MOTIVATION_LIST.map((item) => {
@@ -181,7 +214,7 @@ export function NewCampaignScreen() {
 
         <section>
           <h2 className="font-stencil text-sm font-semibold tracking-[0.12em] text-[#D69A3A]">
-            04. Starting Chassis
+            05. Starting Chassis
           </h2>
           <div className="mt-2 space-y-3">
             {CHASSIS_LIST.map((rig) => {
@@ -237,7 +270,7 @@ export function NewCampaignScreen() {
 
         <section>
           <h2 className="font-stencil text-sm font-semibold tracking-[0.12em] text-[#D69A3A]">
-            05. Stakes Mode
+            06. Stakes Mode
           </h2>
           <div className="mt-2 space-y-2">
             {STAKES_MODE_LIST.map((mode) => {
@@ -293,12 +326,24 @@ export function NewCampaignScreen() {
           </p>
         </div>
 
-        <button
-          type="submit"
-          className="min-h-[52px] w-full rounded-sm border border-[#D69A3A] bg-[#D69A3A] px-4 font-stencil text-lg font-bold tracking-[0.12em] text-[#0E110E] transition-opacity hover:opacity-90"
-        >
-          DEPLOY TO BAY 2
-        </button>
+        <div className="space-y-1.5">
+          {!playerSex ? (
+            <p className="text-center text-xs text-[#D69A3A]">
+              Choose MALE or FEMALE to continue.
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            disabled={!playerSex}
+            className={`min-h-[52px] w-full rounded-sm border px-4 font-stencil text-lg font-bold tracking-[0.12em] transition-opacity ${
+              playerSex
+                ? 'border-[#D69A3A] bg-[#D69A3A] text-[#0E110E] hover:opacity-90'
+                : 'cursor-not-allowed border-[#343B32] bg-[#1F251C] text-[#8C9187] opacity-65'
+            }`}
+          >
+            BEGIN
+          </button>
+        </div>
       </form>
     </main>
   );

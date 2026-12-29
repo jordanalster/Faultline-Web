@@ -48,14 +48,21 @@ export function HangarScreen() {
     markCodexSeen,
     answerCrewTalk,
     openPrologueReplay,
+    payDownDebt,
   } = useGame();
 
   if (!activeCampaign) return null;
 
   const chassis = CHASSIS[activeCampaign.chassis];
   const origin = ORIGINS[activeCampaign.origin];
-  const primaryOp = OPS_LIST[0];
-  const completedOp = activeCampaign.completedContractIds.includes(primaryOp.contractId);
+  const unlockedOps = OPS_LIST.filter(
+    (op) =>
+      !op.requiresCompleted ||
+      op.requiresCompleted.every((req) => activeCampaign.completedContractIds.includes(req))
+  ).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+  const completedCount = unlockedOps.filter((op) =>
+    activeCampaign.completedContractIds.includes(op.contractId)
+  ).length;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -133,52 +140,98 @@ export function HangarScreen() {
                   CONTRACT BOARD
                 </h2>
                 <span className="tabular-telemetry text-[11px] text-[#8C9187]">
-                  {completedOp ? '1 LOGGED' : '1 ACTIVE'}
+                  {completedCount}/{unlockedOps.length} LOGGED
                 </span>
               </div>
 
-              <article className="rounded-sm border border-[#4E5B45] bg-[#1F251C] p-4">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="tabular-telemetry text-[11px] text-[#A2A496]">
-                    {primaryOp.location}
-                  </span>
-                  <span className="tabular-telemetry text-sm font-semibold text-[#D69A3A]">
-                    {formatCredits(primaryOp.payoutCredits)}
-                  </span>
-                </div>
+              {unlockedOps.map((op) => {
+                const kind = op.kind ?? 'MAIN_OP';
+                const isScene = kind === 'CREW_SCENE';
+                const isCompleted = activeCampaign.completedContractIds.includes(op.contractId);
+                const isLockedOut = isScene && isCompleted;
 
-                <h3 className="font-stencil mt-1.5 text-xl font-bold tracking-[0.06em] text-[#D8D7C8]">
-                  {primaryOp.code} // {primaryOp.title}
-                </h3>
+                const pillStyle =
+                  kind === 'MAIN_OP'
+                    ? 'border-[#D69A3A]/80 bg-[#D69A3A]/15 text-[#D69A3A]'
+                    : kind === 'SIDE_CONTRACT'
+                      ? 'border-[#7DA36B]/80 bg-[#7DA36B]/15 text-[#7DA36B]'
+                      : 'border-[#4E5B45] bg-[#151914] text-[#A2A496]';
+                const pillLabel =
+                  kind === 'MAIN_OP'
+                    ? 'MAIN OP'
+                    : kind === 'SIDE_CONTRACT'
+                      ? 'SIDE CONTRACT'
+                      : 'BAY 2 SCENE';
 
-                <p className="mt-2 text-xs leading-relaxed text-[#D8D7C8]/85">
-                  {primaryOp.briefingSummary}
-                </p>
-
-                <p className="mt-2.5 border-t border-[#343B32] pt-2 text-xs text-[#A2A496]">
-                  {primaryOp.enemyMix.join(' · ')}
-                </p>
-
-                {completedOp ? (
-                  <p className="tabular-telemetry mt-2 text-[11px] text-[#7DA36B]">
-                    SORTIE COMPLETE · REPLAYABLE SAMPLE
-                  </p>
-                ) : null}
-
-                {activeCampaign.permadied ? (
-                  <div className="mt-3 rounded-sm border border-[#B84537]/70 bg-[#151914] p-3 text-xs text-[#D46B5E]">
-                    This Ironman chassis suffered catastrophic hull loss. Start a new campaign to deploy again.
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => launchSortie(primaryOp.contractId)}
-                    className="mt-3.5 min-h-[48px] w-full rounded-sm border border-[#D69A3A] bg-[#D69A3A] px-4 font-stencil text-base font-bold tracking-[0.12em] text-[#0E110E] transition-opacity hover:opacity-90"
+                return (
+                  <article
+                    key={op.contractId}
+                    className={`rounded-sm border p-4 ${
+                      isScene
+                        ? 'border-[#4E5B45] bg-[#151914]'
+                        : 'border-[#4E5B45] bg-[#1F251C]'
+                    }`}
                   >
-                    LAUNCH SORTIE
-                  </button>
-                )}
-              </article>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 min-w-0">
+                        <span
+                          className={`font-stencil shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] font-bold tracking-[0.08em] ${pillStyle}`}
+                        >
+                          {pillLabel}
+                        </span>
+                        <span className="tabular-telemetry truncate text-[11px] text-[#A2A496]">
+                          {op.location}
+                        </span>
+                      </div>
+                      <span
+                        className={`tabular-telemetry shrink-0 text-sm font-semibold ${
+                          isScene ? 'text-[#A2A496]' : 'text-[#D69A3A]'
+                        }`}
+                      >
+                        {isScene ? 'DOWNTIME' : formatCredits(op.payoutCredits)}
+                      </span>
+                    </div>
+
+                    <h3 className="font-stencil mt-1.5 text-xl font-bold tracking-[0.06em] text-[#D8D7C8]">
+                      {op.code} // {op.title}
+                    </h3>
+
+                    <p className="mt-2 text-xs leading-relaxed text-[#D8D7C8]/85">
+                      {op.briefingSummary}
+                    </p>
+
+                    {op.enemyMix.length > 0 ? (
+                      <p className="mt-2.5 border-t border-[#343B32] pt-2 text-xs text-[#A2A496]">
+                        {op.enemyMix.join(' · ')}
+                      </p>
+                    ) : null}
+
+                    {isCompleted ? (
+                      <p className="tabular-telemetry mt-2 text-[11px] text-[#7DA36B]">
+                        {isScene ? 'LOGGED · SCENE COMPLETE' : 'COMPLETED · REPLAYABLE'}
+                      </p>
+                    ) : null}
+
+                    {isLockedOut ? null : activeCampaign.permadied && !isScene ? (
+                      <div className="mt-3 rounded-sm border border-[#B84537]/70 bg-[#151914] p-3 text-xs text-[#D46B5E]">
+                        This Ironman chassis suffered catastrophic hull loss. Start a new campaign to deploy again.
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => launchSortie(op.contractId)}
+                        className={`mt-3.5 min-h-[48px] w-full rounded-sm border px-4 font-stencil text-base font-bold tracking-[0.12em] transition-opacity hover:opacity-90 ${
+                          isScene
+                            ? 'border-[#4E5B45] bg-[#2D3628] text-[#D8D7C8] hover:border-[#D69A3A]'
+                            : 'border-[#D69A3A] bg-[#D69A3A] text-[#0E110E]'
+                        }`}
+                      >
+                        {isScene ? 'ENTER SCENE' : 'LAUNCH SORTIE'}
+                      </button>
+                    )}
+                  </article>
+                );
+              })}
             </section>
           ) : null}
 
@@ -210,7 +263,7 @@ export function HangarScreen() {
           ) : null}
 
           {state.hangarTab === 'LEDGER' ? (
-            <LedgerTab campaign={activeCampaign} />
+            <LedgerTab campaign={activeCampaign} onPayDebt={payDownDebt} />
           ) : null}
         </div>
       </main>
@@ -248,6 +301,8 @@ export function HangarScreen() {
           storyFlags={activeCampaign.storyFlags}
           completedContractIds={activeCampaign.completedContractIds}
           seenIds={activeCampaign.codexSeenIds}
+          romance={activeCampaign.romance}
+          playerSex={activeCampaign.playerSex}
           onOpenEntry={markCodexSeen}
           onClose={() => setCodexOpen(false)}
         />

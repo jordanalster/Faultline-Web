@@ -7,11 +7,23 @@ import {
   type CodexCategory,
   type FullCodexEntry,
 } from '../data/codex';
+import { getRelationshipLabelForRomanceId } from '../engine/crewRelations';
+import { fillPlayerPronouns } from '../engine/pronouns';
+import type { PlayerSex, RomanceId, RomanceRecord } from '../types/crew';
+
+const CODEX_ROMANCE_MAP: Record<string, { who: RomanceId; requireFlag?: string }> = {
+  crew_droz: { who: 'droz', requireFlag: 'recruited_droz' },
+  crew_sato: { who: 'sato', requireFlag: 'recruited_sato' },
+  crew_okafor: { who: 'okafor' },
+  rival_rourke: { who: 'rourke' },
+};
 
 interface FieldCodexProps {
   storyFlags: Record<string, boolean>;
   completedContractIds: string[];
   seenIds: string[];
+  romance?: RomanceRecord;
+  playerSex?: PlayerSex;
   onOpenEntry: (entryId: string) => void;
   onClose: () => void;
   backLabel?: string;
@@ -22,6 +34,8 @@ export function FieldCodex({
   storyFlags,
   completedContractIds,
   seenIds,
+  romance,
+  playerSex,
   onOpenEntry,
   onClose,
   backLabel,
@@ -128,7 +142,7 @@ export function FieldCodex({
               {activeEntry.title}
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-[#A2A496]">
-              {activeEntry.summary}
+              {fillPlayerPronouns(activeEntry.summary, playerSex)}
             </p>
 
             <div className="mt-4 space-y-3 border-t border-[#343B32] pt-4">
@@ -138,13 +152,30 @@ export function FieldCodex({
                   className="rounded-sm border border-[#343B32] bg-[#1F251C] p-3"
                 >
                   <h3 className="font-stencil text-sm font-semibold text-[#D69A3A]">
-                    {section.heading}
+                    {fillPlayerPronouns(section.heading, playerSex)}
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-[#D8D7C8]/90">
-                    {section.body}
+                    {fillPlayerPronouns(section.body, playerSex)}
                   </p>
                 </div>
               ))}
+              {(() => {
+                const map = CODEX_ROMANCE_MAP[activeEntry.id];
+                if (!map || !romance) return null;
+                if (map.requireFlag && !storyFlags[map.requireFlag]) return null;
+                const label = getRelationshipLabelForRomanceId(
+                  { romance, storyFlags, playerSex },
+                  map.who
+                );
+                if (!label) return null;
+                return (
+                  <div className="rounded-sm border border-[#4E5B45] bg-[#1F251C] p-3">
+                    <h3 className="font-stencil text-sm font-semibold text-[#D69A3A]">
+                      Standing: {label}
+                    </h3>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         ) : (
@@ -248,7 +279,7 @@ export function FieldCodex({
                         {entry.title}
                       </p>
                       <p className="mt-0.5 text-xs leading-snug text-[#A2A496]">
-                        {entry.summary}
+                        {fillPlayerPronouns(entry.summary, playerSex)}
                       </p>
                     </button>
                   );

@@ -2,6 +2,7 @@ import { Pause } from 'lucide-react';
 import { CLOSING_REPLIES } from '../data/debriefLines';
 import { buildWarRoomDebrief } from '../engine/debrief';
 import { formatCredits } from '../engine/persistence';
+import { fillPlayerPronouns } from '../engine/pronouns';
 import { useGame } from '../store/gameStore';
 import { PauseModal } from '../components/PauseModal';
 import { StoryViewportImage } from '../components/StoryViewportImage';
@@ -122,7 +123,7 @@ export function WarRoomDebriefScreen() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[#D8D7C8]">
-                  {line.text}
+                  {fillPlayerPronouns(line.text, activeCampaign.playerSex)}
                 </p>
               </div>
             ))}
@@ -156,6 +157,15 @@ export function WarRoomDebriefScreen() {
                 {debrief.payoutCr > 0 ? `+${formatCredits(debrief.payoutCr)}` : formatCredits(0)}
               </span>
             </div>
+
+            {debrief.bonusCreditsCr && debrief.bonusCreditsCr > 0 ? (
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[#D8D7C8]">Salvage / Bonus</span>
+                <span className="font-semibold text-[#7DA36B]">
+                  +{formatCredits(debrief.bonusCreditsCr)}
+                </span>
+              </div>
+            ) : null}
 
             <div className="border-t border-[#343B32]/80 pt-2">
               <div className="flex items-baseline justify-between gap-2">
@@ -201,6 +211,22 @@ export function WarRoomDebriefScreen() {
               )}
             </div>
 
+            {debrief.brokerInterestCr && debrief.brokerInterestCr > 0 ? (
+              <div className="border-t border-[#343B32]/80 pt-2">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-stencil text-[11px] tracking-[0.06em] text-[#E08A7E]">
+                    BROKER INTEREST
+                  </span>
+                  <span className="font-semibold text-[#E08A7E]">
+                    +{formatCredits(debrief.brokerInterestCr)}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[10px] text-[#8C9187]">
+                  2% sortie interest added to debt principal.
+                </p>
+              </div>
+            ) : null}
+
             <div className="mt-2 space-y-1.5 border-t border-[#4E5B45] pt-2.5">
               <div className="flex items-baseline justify-between gap-2 text-sm font-semibold">
                 <span className="font-stencil tracking-[0.08em] text-[#D8D7C8]">NET</span>
@@ -239,11 +265,17 @@ export function WarRoomDebriefScreen() {
                   </span>
                 </div>
               ) : null}
+
+              {debrief.debtAfterCr > 0 ? (
+                <p className="pt-1 font-sans text-[11px] text-[#8C9187]">
+                  Pay down principal anytime in Hangar → LEDGER.
+                </p>
+              ) : null}
             </div>
           </div>
 
           <p className="mt-3 border-t border-[#343B32] pt-2.5 text-xs italic text-[#A2A496]">
-            {debrief.guntherSummaryLine}
+            {fillPlayerPronouns(debrief.guntherSummaryLine, activeCampaign.playerSex)}
           </p>
         </section>
 
@@ -323,7 +355,7 @@ export function WarRoomDebriefScreen() {
                     {option.label}
                   </div>
                   <p className="mt-0.5 text-xs leading-snug text-[#D8D7C8]">
-                    {option.playerLine}
+                    {fillPlayerPronouns(option.playerLine, activeCampaign.playerSex)}
                   </p>
                 </button>
               );
@@ -341,7 +373,7 @@ export function WarRoomDebriefScreen() {
                 </span>
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#D8D7C8]">
-                {pickedReply.replyText}
+                {fillPlayerPronouns(pickedReply.replyText, activeCampaign.playerSex)}
               </p>
             </div>
           ) : null}

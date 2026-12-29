@@ -248,6 +248,12 @@ export const SPEAKER_META: Record<
     badgeBg: 'bg-[#B84537]/20 text-[#E08A7E]',
     label: 'REDLINE · ASHHOUND',
   },
+  RIVET_8: {
+    accentBorder: 'border-[#B84537]/60',
+    accentText: 'text-[#E08A7E]',
+    badgeBg: 'bg-[#B84537]/20 text-[#E08A7E]',
+    label: 'INDEPENDENT · RIVET-8',
+  },
   SYSTEM: {
     accentBorder: 'border-[#4E5B45]',
     accentText: 'text-[#A2A496]',

@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Lock, MessageSquare } from 'lucide-react';
 import { ACTIVE_CREW_ORDER, CREW_DEFS, LOCKED_CREW_DEFS } from '../../data/crew';
 import {
+  crewIdToRomanceKey,
   getAttitudeLabel,
   getAttitudeScore,
   getAvailableCrewTalks,
   getRelationshipLabel,
+  isPartnerLost,
 } from '../../engine/crewRelations';
+import { fillPlayerPronouns } from '../../engine/pronouns';
 import { CrewPortrait } from '../../components/CrewPortrait';
 import type {
   AttitudeLabel,
@@ -68,7 +71,8 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
     const score = getAttitudeScore(campaign, selectedCrewId);
     const attitudeLabel = getAttitudeLabel(score);
     const relationshipLabel = getRelationshipLabel(campaign, selectedCrewId);
-    const isLost = selectedCrewId === 'priya' && Boolean(campaign.storyFlags.priya_dead);
+    const romKey = crewIdToRomanceKey(selectedCrewId);
+    const isLost = romKey ? isPartnerLost(campaign, romKey) : false;
     const talks = getAvailableCrewTalks(campaign, selectedCrewId);
     const activeTalk = activeTalkId
       ? talks.find((t) => t.id === activeTalkId) ?? null
@@ -183,8 +187,10 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
               const isOpen = activeTalk?.id === talk.id;
 
               if (isDone && chosen) {
-                const replyText =
-                  chosen.originReplyText?.[campaign.origin] ?? chosen.replyText;
+                const replyText = fillPlayerPronouns(
+                  chosen.originReplyText?.[campaign.origin] ?? chosen.replyText,
+                  campaign.playerSex
+                );
                 return (
                   <div
                     key={talk.id}
@@ -199,7 +205,8 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
                       </span>
                     </div>
                     <p className="mt-2 text-xs text-[#A2A496]">
-                      <span className="text-[#8C9187]">You:</span> {chosen.label}
+                      <span className="text-[#8C9187]">You:</span>{' '}
+                      {fillPlayerPronouns(chosen.label, campaign.playerSex)}
                     </p>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#D8D7C8]/90">
                       <span className="text-[#D69A3A]">{chosen.replySpeaker}:</span>{' '}
@@ -234,8 +241,17 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
                     <div className="space-y-3 border-t border-[#343B32] bg-[#0E110E] p-3">
                       <div className="space-y-2">
                         {talk.openingLines.map((line, idx) => {
-                          const text =
-                            line.originText?.[campaign.origin] ?? line.text;
+                          const sexLine = campaign.playerSex
+                            ? line.sexText?.[campaign.playerSex]
+                            : undefined;
+                          const flagMatch = line.flagText?.find((f) => Boolean(campaign.storyFlags[f.flag]));
+                          const text = fillPlayerPronouns(
+                            sexLine ??
+                              flagMatch?.text ??
+                              line.originText?.[campaign.origin] ??
+                              line.text,
+                            campaign.playerSex
+                          );
                           return (
                             <p key={idx} className="text-xs leading-relaxed text-[#D8D7C8]">
                               <span className={`font-semibold ${accentTextClass(def.accent)}`}>
@@ -256,11 +272,11 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
                             className="min-h-[48px] w-full rounded-sm border border-[#4E5B45] bg-[#2D3628] px-3 py-2.5 text-left transition-colors hover:border-[#D69A3A] hover:bg-[#354030]"
                           >
                             <p className="text-xs font-semibold text-[#D8D7C8]">
-                              {choice.label}
+                              {fillPlayerPronouns(choice.label, campaign.playerSex)}
                             </p>
                             {choice.playerLine ? (
                               <p className="mt-0.5 text-[11px] leading-snug text-[#A2A496]">
-                                {choice.playerLine}
+                                {fillPlayerPronouns(choice.playerLine, campaign.playerSex)}
                               </p>
                             ) : null}
                           </button>
@@ -292,9 +308,11 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
       <div className="space-y-2">
         {ACTIVE_CREW_ORDER.map((crewId) => {
           const def = CREW_DEFS[crewId];
-          const isLost = crewId === 'priya' && Boolean(campaign.storyFlags.priya_dead);
+          const romKey = crewIdToRomanceKey(crewId);
+          const isLost = romKey ? isPartnerLost(campaign, romKey) : false;
           const score = getAttitudeScore(campaign, crewId);
           const attitudeLabel = getAttitudeLabel(score);
+          const relationshipLabel = getRelationshipLabel(campaign, crewId);
           const availableTalks = getAvailableCrewTalks(campaign, crewId);
           const unplayedCount = availableTalks.filter(
             (t) => !campaign.crewTalksDone.includes(t.id)
@@ -341,6 +359,14 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
                       {attitudeLabel}
                     </span>
                   )}
+
+                  {relationshipLabel && !isLost ? (
+                    <span
+                      className={`font-stencil rounded-sm border px-1.5 py-0.5 text-[10px] font-bold tracking-[0.08em] ${relationshipBadgeClass(relationshipLabel)}`}
+                    >
+                      {relationshipLabel}
+                    </span>
+                  ) : null}
 
                   {def.nonCombat ? (
                     <span className="font-stencil rounded-sm border border-[#4E5B45] bg-[#1F251C] px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-[#A2A496]">

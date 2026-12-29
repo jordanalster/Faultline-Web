@@ -1,15 +1,32 @@
+import { useState } from 'react';
 import { MOTIVATIONS, ORIGINS, STAKES_MODES } from '../../data/catalog';
+import { computeBrokerInterest } from '../../engine/hangarEconomy';
 import { formatCredits, formatSavedTime24 } from '../../engine/persistence';
 import type { CampaignLedger } from '../../types/game';
 
 interface LedgerTabProps {
   campaign: CampaignLedger;
+  onPayDebt: (amountCr: number) => void;
 }
 
-export function LedgerTab({ campaign }: LedgerTabProps) {
+const PRESET_PAYMENTS = [1000, 5000, 10000];
+
+export function LedgerTab({ campaign, onPayDebt }: LedgerTabProps) {
   const origin = ORIGINS[campaign.origin];
   const motivation = MOTIVATIONS[campaign.motivation];
   const stakes = STAKES_MODES[campaign.stakesMode];
+  const [pendingAmount, setPendingAmount] = useState<number | null>(null);
+
+  const maxPayable = Math.min(Math.max(0, campaign.credits), Math.max(0, campaign.debt));
+  const canPayFull = campaign.credits >= campaign.debt && campaign.debt > 0;
+
+  const confirmAmount =
+    pendingAmount !== null
+      ? Math.min(pendingAmount, Math.max(0, campaign.credits), Math.max(0, campaign.debt))
+      : null;
+
+  const projectedCredits = confirmAmount !== null ? Math.max(0, campaign.credits - confirmAmount) : 0;
+  const projectedDebt = confirmAmount !== null ? Math.max(0, campaign.debt - confirmAmount) : 0;
 
   return (
     <section className="space-y-3">
@@ -37,6 +54,125 @@ export function LedgerTab({ campaign }: LedgerTabProps) {
             {formatCredits(campaign.debt)}
           </p>
         </div>
+      </div>
+
+      {/* PAY DOWN DEBT card */}
+      <div className="rounded-sm border border-[#4E5B45] bg-[#151914] p-3.5">
+        <div className="flex items-center justify-between gap-2 border-b border-[#343B32] pb-1.5">
+          <h3 className="font-stencil text-xs font-semibold tracking-[0.12em] text-[#D69A3A]">
+            PAY DOWN DEBT
+          </h3>
+          {campaign.debt <= 0 ? (
+            <span className="font-stencil rounded-sm border border-[#7DA36B]/80 bg-[#7DA36B]/15 px-2 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[#7DA36B]">
+              PRINCIPAL CLEARED · 0 CR OWED
+            </span>
+          ) : (
+            <span className="tabular-telemetry text-[10px] text-[#A2A496]">
+              MAX {formatCredits(maxPayable)}
+            </span>
+          )}
+        </div>
+
+        {campaign.debt > 0 ? (
+          <div className="mt-3 space-y-2.5">
+            <div className="grid grid-cols-2 gap-2">
+              {PRESET_PAYMENTS.map((amt) => {
+                const disabled = campaign.credits < amt;
+                const cappedAmt = Math.min(amt, campaign.debt);
+                return (
+                  <button
+                    key={amt}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => setPendingAmount(cappedAmt)}
+                    className={`min-h-[44px] rounded-sm border px-2 font-stencil text-xs font-bold tracking-[0.08em] transition-colors ${
+                      disabled
+                        ? 'cursor-not-allowed border-[#343B32] bg-[#0E110E] text-[#6F756C]'
+                        : pendingAmount === cappedAmt
+                          ? 'border-[#D69A3A] bg-[#2D3628] text-[#D69A3A]'
+                          : 'border-[#4E5B45] bg-[#1F251C] text-[#D8D7C8] hover:border-[#D69A3A]'
+                    }`}
+                  >
+                    {formatCredits(amt)}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                disabled={maxPayable <= 0}
+                onClick={() => setPendingAmount(maxPayable)}
+                className={`min-h-[44px] rounded-sm border px-2 font-stencil text-xs font-bold tracking-[0.08em] transition-colors ${
+                  maxPayable <= 0
+                    ? 'cursor-not-allowed border-[#343B32] bg-[#0E110E] text-[#6F756C]'
+                    : pendingAmount === maxPayable
+                      ? 'border-[#D69A3A] bg-[#2D3628] text-[#D69A3A]'
+                      : 'border-[#D69A3A]/80 bg-[#1F251C] text-[#D69A3A] hover:border-[#D69A3A]'
+                }`}
+              >
+                {canPayFull ? 'PAY IN FULL' : 'PAY MAX'}
+              </button>
+            </div>
+
+            {confirmAmount !== null && confirmAmount > 0 ? (
+              <div className="rounded-sm border border-[#D69A3A]/80 bg-[#0E110E] p-3">
+                <p className="font-stencil text-xs font-bold tracking-[0.1em] text-[#D69A3A]">
+                  PAY {formatCredits(confirmAmount)} TOWARD DEBT?
+                </p>
+                <div className="tabular-telemetry mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                  <div>
+                    <span className="text-[#8C9187]">CREDITS AFTER</span>
+                    <p className="font-semibold text-[#7DA36B]">
+                      {formatCredits(projectedCredits)}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[#8C9187]">DEBT AFTER</span>
+                    <p className="font-semibold text-[#E08A7E]">
+                      {formatCredits(projectedDebt)}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2.5 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPayDebt(confirmAmount);
+                      setPendingAmount(null);
+                    }}
+                    className="min-h-[44px] flex-1 rounded-sm border border-[#D69A3A] bg-[#D69A3A] px-3 font-stencil text-xs font-bold tracking-[0.1em] text-[#0E110E] transition-opacity hover:opacity-90"
+                  >
+                    CONFIRM PAYMENT
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingAmount(null)}
+                    className="min-h-[44px] rounded-sm border border-[#4E5B45] bg-[#1F251C] px-3 font-stencil text-xs font-semibold tracking-[0.1em] text-[#D8D7C8] transition-colors hover:border-[#D69A3A]"
+                  >
+                    CANCEL
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-t border-[#343B32] pt-2 text-[10px] tabular-telemetry">
+              <span className="font-stencil tracking-[0.08em] text-[#A2A496]">
+                INTEREST 2% PER SORTIE
+              </span>
+              <span className="font-semibold text-[#E08A7E]">
+                NEXT INTEREST ~{formatCredits(computeBrokerInterest(campaign.debt))}
+              </span>
+            </div>
+
+            <p className="text-[11px] leading-snug text-[#8C9187]">
+              Reduces principal directly. Broker interest posts each settled sortie.
+            </p>
+          </div>
+        ) : (
+          <p className="mt-2 text-xs text-[#A2A496]">
+            Bay 2 principal balance is clear. Keep your ledger clean.
+          </p>
+        )}
       </div>
 
       {/* Account details */}

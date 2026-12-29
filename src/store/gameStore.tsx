@@ -16,6 +16,7 @@ import {
   applySellPart,
   buildSortieRefillInvoice,
   createLedgerEntry,
+  payDownDebt as payDownDebtEngine,
   prependLedgerEntry,
 } from '../engine/hangarEconomy';
 import { calculateSortieXp, canUpgradeStat, upgradeCost } from '../engine/leveling';
@@ -27,13 +28,13 @@ import {
   saveCampaignToSlot,
 } from '../engine/persistence';
 import { applyChoice, startSortie } from '../engine/storyEngine';
-import { settleDebrief } from '../engine/debrief';
+import { settleCrewScene, settleDebrief } from '../engine/debrief';
 import {
   applyCrewTalkChoice,
   createDefaultRomance,
   createDefaultVice,
 } from '../engine/crewRelations';
-import type { CrewTalk, CrewTalkChoice } from '../types/crew';
+import type { CrewTalk, CrewTalkChoice, PlayerSex } from '../types/crew';
 import type { ClosingReplyId } from '../types/debrief';
 import type {
   ActiveSortieSnapshot,
@@ -54,6 +55,7 @@ import type { ChoiceOption } from '../types/story';
 interface CreateCampaignInput {
   slotId?: number;
   callsign: string;
+  playerSex: PlayerSex;
   origin: OriginId;
   motivation: MotivationId;
   chassis: ChassisId;
@@ -264,9 +266,12 @@ interface GameContextValue {
   sellPart: (partId: string) => void;
   upgradePilotStat: (stat: StatKey) => void;
   dismissInvoice: () => void;
+  payDownDebt: (amountCr: number) => void;
+  completeCrewScene: () => void;
   finishPrologue: () => void;
   openPrologueReplay: () => void;
   answerCrewTalk: (talk: CrewTalk, choice: CrewTalkChoice) => void;
+  setPlayerSex: (sex: PlayerSex) => void;
 }
 
 const GameContext = createContext<GameContextValue | null>(null);
@@ -309,9 +314,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const cleanCallsign = input.callsign.trim().toUpperCase().slice(0, 18) || 'BURNER-7';
 
     const campaign: CampaignLedger = {
-      schemaVersion: 5,
+      schemaVersion: 6,
       slotId: targetSlot,
       callsign: cleanCallsign,
+      playerSex: input.playerSex,
       origin: input.origin,
       motivation: input.motivation,
       chassis: input.chassis,
@@ -821,6 +827,39 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'EXIT_SORTIE_TO_HANGAR', saveStore: nextStore });
   }, [state.activeSlotId, state.liveSortie]);
 
+  const completeCrewScene = useCallback(() => {
+    if (state.activeSlotId === null) return;
+    const campaign = storeRef.current.slots[state.activeSlotId];
+    if (!campaign) return;
+
+    const live = state.liveSortie ?? campaign.activeSortie;
+    const nowMs = Date.now();
+    const updatedCampaign: CampaignLedger = live
+      ? settleCrewScene(campaign, live, nowMs)
+      : {
+          ...campaign,
+          activeSortie: null,
+          updatedAtMs: nowMs,
+          lastSaveLabel: 'HANGAR',
+        };
+
+    const nextStore = saveCampaignToSlot(storeRef.current, updatedCampaign, true);
+    storeRef.current = nextStore;
+    dispatch({ type: 'EXIT_SORTIE_TO_HANGAR', saveStore: nextStore });
+  }, [state.activeSlotId, state.liveSortie]);
+
+  const payDownDebt = useCallback(
+    (amountCr: number) => {
+      if (state.activeSlotId === null) return;
+      const campaign = storeRef.current.slots[state.activeSlotId];
+      if (!campaign) return;
+      const updated = payDownDebtEngine(campaign, amountCr, Date.now());
+      if (updated === campaign) return;
+      commitCampaign(updated, 'DEBT PAID');
+    },
+    [state.activeSlotId, commitCampaign]
+  );
+
   const markCodexSeen = useCallback(
     (entryId: string) => {
       if (state.activeSlotId === null) return;
@@ -886,6 +925,23 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     [state.activeSlotId, commitCampaign]
   );
 
+  const setPlayerSex = useCallback(
+    (sex: PlayerSex) => {
+      if (state.activeSlotId === null) return;
+      const campaign = storeRef.current.slots[state.activeSlotId];
+      if (!campaign || campaign.playerSex) return;
+      commitCampaign(
+        {
+          ...campaign,
+          playerSex: sex,
+          updatedAtMs: Date.now(),
+        },
+        'SAVED'
+      );
+    },
+    [state.activeSlotId, commitCampaign]
+  );
+
   const value = useMemo<GameContextValue>(
     () => ({
       state,
@@ -913,9 +969,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       sellPart,
       upgradePilotStat,
       dismissInvoice,
+      payDownDebt,
+      completeCrewScene,
       finishPrologue,
       openPrologueReplay,
       answerCrewTalk,
+      setPlayerSex,
     }),
     [
       state,
@@ -943,9 +1002,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       sellPart,
       upgradePilotStat,
       dismissInvoice,
+      payDownDebt,
+      completeCrewScene,
       finishPrologue,
       openPrologueReplay,
       answerCrewTalk,
+      setPlayerSex,
     ]
   );
 

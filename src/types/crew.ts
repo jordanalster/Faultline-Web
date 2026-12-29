@@ -2,9 +2,11 @@ import type { OriginId } from './game';
 
 export type CrewId = 'west' | 'rossi' | 'tig' | 'priya' | 'doc';
 
-export type LockedCrewId = 'droz' | 'sato' | 'bram' | 'niko';
+export type LockedCrewId = 'droz' | 'sato' | 'bram';
 
-export type RomanceId = 'teague' | 'priya';
+export type PlayerSex = 'male' | 'female';
+
+export type RomanceId = 'teague' | 'priya' | 'sato' | 'droz' | 'okafor' | 'rourke';
 
 export type AttitudeLabel = 'COLD' | 'WARY' | 'STEADY' | 'WARM' | 'TRUSTED';
 
@@ -25,10 +27,7 @@ export interface RomanceState {
   closed: boolean;
 }
 
-export interface RomanceRecord {
-  teague: RomanceState;
-  priya: RomanceState;
-}
+export type RomanceRecord = Record<RomanceId, RomanceState>;
 
 export interface ViceState {
   smokedCount: number;
@@ -46,13 +45,16 @@ export interface CrewTalkChoice {
   respectDelta?: number;
   setFlags?: string[];
   romanceInterest?: RomanceId;
+  flattery?: boolean;
   viceAction?: 'smoke' | 'decline_smoke' | 'drink' | 'decline_drink';
 }
 
 export interface CrewTalkOpeningLine {
   speaker: string;
   text: string;
+  sexText?: Partial<Record<PlayerSex, string>>;
   originText?: Partial<Record<OriginId, string>>;
+  flagText?: { flag: string; text: string }[];
 }
 
 export interface CrewTalk {
