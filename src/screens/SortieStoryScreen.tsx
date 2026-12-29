@@ -201,8 +201,14 @@ export function SortieStoryScreen() {
               {isCrewScene
                 ? 'Lights step down to night amber in Bay 2. Your log is updated.'
                 : snapshot.victory
-                  ? 'The west viaduct span is clear and Redline has withdrawn back into the sleet. Bay 2 logbook is ready for debrief.'
-                  : 'Core armor failed on the viaduct deck. Sortie ended as a defeat; return to Bay 2 for recovery.'}
+                  ? script.completionText?.victory ??
+                    (script.contractId === 'OP_1A'
+                      ? 'The west viaduct span is clear and Redline has withdrawn back into the sleet. Bay 2 logbook is ready for debrief.'
+                      : 'Sortie complete. Bay 2 logbook is ready for debrief.')
+                  : script.completionText?.defeat ??
+                    (script.contractId === 'OP_1A'
+                      ? 'Core armor failed on the viaduct deck. Sortie ended as a defeat; return to Bay 2 for recovery.'
+                      : 'Core armor failed. Sortie ended as a defeat; return to Bay 2 for recovery.')}
             </p>
 
             {isCrewScene ? (

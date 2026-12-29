@@ -11,6 +11,11 @@ export const OP_1A_SAMPLE: SortieScript = {
   enemyMix: ['Tethered Drones', 'Burner Salvagers', 'APC', 'Rival Appraisal'],
   briefingSummary:
     'Walk thirty tons of iron across Ironway’s sleet-slick west viaduct, clear unlicensed salvage crews blocking the ore span, and confirm why the switchhouse weather buoy went flat.',
+  completionText: {
+    victory:
+      'The west viaduct span is clear and Redline has withdrawn back into the sleet. Bay 2 logbook is ready for debrief.',
+    defeat: 'Core armor failed on the viaduct deck. Sortie ended as a defeat; return to Bay 2 for recovery.',
+  },
   beats: [
     // B0 — PRE_SORTIE_BRIEFING
     {
@@ -295,7 +300,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           setFlags: ['op1a_thruster_crossed'],
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: "Orange flame and soot roar as you skid-hop clean across, leaving the fiber lane empty.",
+            CRIT: "Orange flame and soot roar as you burst clean across, leaving the fiber lane empty.",
             SUCCESS: "Boots slam the far deck in sparks and soot; cab heat spikes, but you beat the sweep.",
             PARTIAL: "You clear the ties rattling your molars; the orange plume draws the APC's turret.",
             FAIL: "The kick clips the rail lip, slamming your straps as a seeker shreds your baffle.",
@@ -942,7 +947,7 @@ export const OP_1A_SAMPLE: SortieScript = {
       imageBadge: 'RAILGUN TEST',
       contacts: ['ASHHOUND', 'TIG-09'],
       narration: [
-        "Rourke's railgun cracks once—a clean muzzle flash, no beam, just a tungsten dart that vaporizes a concrete bollard two feet from your left boot. The shockwave slaps your hull so hard the optic feeds jitter; gray powder coats the lenses until the wipers drag it into wet mud, and your ears ring in one long high thread.",
+        "Rourke's railgun cracks once—a clean muzzle flash, no beam, just a tungsten dart that shatters a concrete bollard two feet from your left boot. The shockwave slaps your hull so hard the optic feeds jitter; gray powder coats the lenses until the wipers drag it into wet mud, and your ears ring in one long high thread.",
         "Your jaw is clenched so tight your molars ache. Behind the settling dust, the downed Burner's chest hatch blows open with a weak pop, and a kid in a soaked, oversized parka crawls out onto the wet concrete on hands and knees, vomiting gray bile from reactor fumes.",
       ],
       dialogue: [

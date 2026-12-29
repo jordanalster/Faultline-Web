@@ -8,6 +8,8 @@ import {
   STAKES_MODE_LIST,
   STAT_LABELS,
 } from '../data/catalog';
+import { createStarterLoadout } from '../data/parts';
+import { deriveMechStats } from '../engine/loadoutStats';
 import { formatCredits, getFirstOpenSlotId } from '../engine/persistence';
 import { useGame } from '../store/gameStore';
 import { StoryViewportImage } from '../components/StoryViewportImage';
@@ -155,7 +157,7 @@ export function NewCampaignScreen() {
 
         <section>
           <h2 className="font-stencil text-sm font-semibold tracking-[0.12em] text-[#D69A3A]">
-            03. Pilot
+            03. Player
           </h2>
           <div className="mt-2 grid grid-cols-2 gap-2.5">
             {(['male', 'female'] as const).map((option) => {
@@ -219,6 +221,8 @@ export function NewCampaignScreen() {
           <div className="mt-2 space-y-3">
             {CHASSIS_LIST.map((rig) => {
               const active = rig.id === chassis;
+              const starterGross =
+                deriveMechStats(createStarterLoadout(rig.id), {}, rig.id).grossTons ?? rig.tonnage;
               return (
                 <button
                   key={rig.id}
@@ -243,7 +247,7 @@ export function NewCampaignScreen() {
                         {rig.designation}
                       </span>
                       <span className="tabular-telemetry text-xs text-[#D69A3A]">
-                        {rig.tonnage}T
+                        {starterGross.toFixed(1)}T
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-[#A2A496]">

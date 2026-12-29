@@ -91,14 +91,19 @@ export function LoadoutTab({
           </div>
         </div>
 
-        <div className="tabular-telemetry mt-2 flex items-center justify-between border-t border-[#343B32] pt-2 text-xs">
-          <span
-            className={`font-semibold ${
-              derived.isOverweight ? 'text-[#D69A3A]' : 'text-[#D8D7C8]'
-            }`}
-          >
-            MASS {derived.massTons.toFixed(1)} / {derived.weightLimitTons.toFixed(1)}T
-          </span>
+        <div className="tabular-telemetry mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#343B32] pt-2 text-xs">
+          <div className="flex items-center gap-3">
+            <span
+              className={`font-semibold ${
+                derived.isOverweight ? 'text-[#D69A3A]' : 'text-[#D8D7C8]'
+              }`}
+            >
+              MASS {derived.massTons.toFixed(1)} / {derived.weightLimitTons.toFixed(1)}T
+            </span>
+            <span className="text-[#A2A496]">
+              GROSS {derived.grossTons.toFixed(1)}T
+            </span>
+          </div>
           {derived.isOverweight ? (
             <span className="text-[11px] font-semibold text-[#D69A3A]">
               +{derived.overweightTons.toFixed(1)}T OVERWEIGHT

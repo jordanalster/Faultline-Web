@@ -113,6 +113,7 @@ export interface DerivedMechStats {
   cooling: number;
   sensorRating: number;
   massTons: number;
+  grossTons: number;
   extraRackTons: number;
   weightLimitTons: number;
   overweightTons: number;

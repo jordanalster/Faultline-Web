@@ -158,4 +158,5 @@ export interface SortieScript {
   requiresCompleted?: string[];
   skipWarRoomDebrief?: boolean;
   order?: number;
+  completionText?: { victory: string; defeat: string };
 }

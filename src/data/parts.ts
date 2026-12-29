@@ -675,6 +675,13 @@ export const FRAME_BASE_ARMOR: Record<ChassisId, number> = {
   HEAVY_QUAD: 68,
 };
 
+export const FRAME_BARE_WEIGHT_TONS: Record<ChassisId, number> = {
+  SCOUT: 9.0,
+  ASSAULT: 13.0,
+  HEAVY_BIPED: 23.9,
+  HEAVY_QUAD: 23.9,
+};
+
 export const LEGACY_TORSO_MIGRATION_MAP: Record<string, string> = {
   core_frame_std: 'torso_bay2_std',
   core_braced: 'torso_braced',

@@ -179,9 +179,12 @@ export function buildWarRoomDebrief(
   }
 
   // 2. Contract settlement math
-  const payoutCr = outcome === 'VICTORY' && script ? script.payoutCredits : 0;
+  const isReplay = campaign.completedContractIds.includes(snapshot.contractId);
+  const payoutCr = outcome === 'VICTORY' && script && !isReplay ? script.payoutCredits : 0;
   const bonusCreditsCr =
-    outcome === 'VICTORY' ? Math.max(0, Math.round(snapshot.pendingBonusCreditsCr ?? 0)) : 0;
+    outcome === 'VICTORY' && !isReplay
+      ? Math.max(0, Math.round(snapshot.pendingBonusCreditsCr ?? 0))
+      : 0;
   const weaponIds = buildLoadoutWeaponIds(campaign.loadout);
   const pdatMounts = Math.min(PDAT_MOUNTS[campaign.chassis], campaign.loadout.pdatCount);
   const refillSummary = computeAmmoRefillCost(snapshot, {

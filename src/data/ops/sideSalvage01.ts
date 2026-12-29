@@ -17,6 +17,11 @@ export const SIDE_SALVAGE_01: SortieScript = {
   enemyMix: ['2 Automated Helios Patrol Walkers', 'Fixed Automated Turrets'],
   briefingSummary:
     'K-Trust salvage recovery ticket inside a flooded Sector 02 sorting basin. Pull the stranded survey relay crate before Helios patrols sweep the north levee.',
+  completionText: {
+    victory:
+      'The switchyard salvage is aboard and the basin is behind you. Bay 2 logbook is ready for debrief.',
+    defeat: 'Core armor failed. Sortie ended as a defeat; return to Bay 2 for recovery.',
+  },
   beats: [
     // B0 — BRIEFING
     {
@@ -32,8 +37,8 @@ export const SIDE_SALVAGE_01: SortieScript = {
       entryLogSource: 'PDAT',
       entryLogLine: 'K-TRUST SALVAGE TICKET · SECTOR 02 BASIN · 14,000 CR',
       narration: [
-        'Gunther West pins a damp blue freight stub to the steel table. A K-Trust haul cart tipped into Sector 02 during last month’s thaw and nobody bothered fishing out the sealed relay crate.',
-        'Two automated Helios patrol walkers still circle the dry causeway on a flat loop. No live pilots, just cheap sensors and welded twin autocannons bolted above knee-deep runoff.',
+        "Gunther West pins a damp blue freight stub to the steel drafting table with an ink-stained thumb. Last month's thaw tipped a K-Trust haul cart into the flooded Sector 02 sorting basin, and nobody upstairs cared enough to fish out the sealed relay crate.",
+        "Two automated Helios patrol walkers still pace the dry causeway on a flat ninety-second loop. No live pilots inside—just cheap optical drums and welded twin 25mm autocannons bolted above knee-deep runoff.",
       ],
       dialogue: [
         {
@@ -73,7 +78,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Rossi nods once. "Good. Wet gravel eats footstep noise if nobody rushes."',
+            "Rossi gives one clipped nod over the wet chart. “Good. Submerged gravel eats footstep noise if nobody panics.”",
           nextBeatId: 'side1_b1_approach',
         },
         {
@@ -92,7 +97,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Rossi taps the causeway map. "Forty-meter spacing across the concrete lip. Short bursts only."',
+            "Rossi taps the causeway lip with a scarred knuckle. “Forty-meter spacing across the concrete. Short bursts only.”",
           nextBeatId: 'side1_b1_approach',
         },
       ],
@@ -114,8 +119,8 @@ export const SIDE_SALVAGE_01: SortieScript = {
       entryLogSource: 'TIG-09',
       entryLogLine: 'BASIN DEPTH 1.4M · SILTED RAIL TIES',
       narration: [
-        'Rust-brown runoff laps halfway up the sunken boxcar roofs. Overhead cables sag low across the basin while freezing sleet ticks against the head optic housing.',
-        'Across the yard, a twin-legged Helios security walker pauses beside a signal shed, rotating its boxy sensor hood in mechanical thirty-degree notches.',
+        "Sealed inside the armored torso, freezing water seeps around your lower leg actuators until the bilge pump starts a thin, steady whine under your seat pan. The cab intake pulls in the sour smell of wet rust and dead battery acid as sleet streaks sideways across the forward optic feed.",
+        "Rust-brown runoff laps halfway up sunken boxcar roofs under sagging power lines. Across Track 3, a boxy Helios patrol walker pauses beside a concrete signal shed, rotating its sensor hood in dead, mechanical thirty-degree notches.",
       ],
       dialogue: [
         {
@@ -151,10 +156,10 @@ export const SIDE_SALVAGE_01: SortieScript = {
           setFlags: ['side1_quiet_approach'],
           resolutionSpeaker: 'STATIC',
           resolutionLines: {
-            CRIT: 'Clean blind passage. Neither walker registered your radiator plume through the sleet wall.',
-            SUCCESS: 'You slip past the signal shed knee-deep in dark water before the turret pans back.',
-            PARTIAL: 'Gravel shifts beneath your heel—the gantry turret snaps two warning bursts off your shoulder guard.',
-            FAIL: 'An ankle servo whines on a submerged tie and the west turret rakes your flank before Rossi suppresses it.',
+            CRIT: "You bleed heat to a whisper and wade through dark water; neither walker's sensor drum pauses on your plume.",
+            SUCCESS: "Silt muffles your heels as you slip past the signal shed before the gantry turret swings back.",
+            PARTIAL: "Submerged ballast shifts under your boot—the west turret snaps two 25mm bursts off your shoulder guard.",
+            FAIL: "An ankle servo whines on a sunken rail tie; the gantry mount rakes your flank before Rossi pins it down.",
           },
           nextBeatId: 'side1_b2_turrets',
         },
@@ -174,10 +179,10 @@ export const SIDE_SALVAGE_01: SortieScript = {
           failDeltas: { hull: -12, heat: 16, stability: -6 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'First burst shears the actuator pin clean. The walker folds sideways into the basin without firing a round.',
-            SUCCESS: 'Solid string across the pelvis block stalls the lead machine in a fountain of oily spray.',
-            PARTIAL: 'You chew up its upper baffle, taking return autocannon chatter across your chest plate.',
-            FAIL: 'Sleet ruins the deflection. Both units lock onto your muzzle flash and trade heavy rounds across the water.',
+            CRIT: "The cannon thuds through your floorboards and shears the hip pin clean; the walker folds into the basin without firing.",
+            SUCCESS: "A tight ballistic string punches the pelvis block and stalls the machine in a plume of black hydraulic oil.",
+            PARTIAL: "Your rounds chew up its upper baffle, but return 25mm chatter hammers hard across your chest plate.",
+            FAIL: "Sleet smears the optic feed and ruins your lead; both units lock onto your muzzle flash across the water.",
           },
           nextBeatId: 'side1_b2_turrets',
         },
@@ -200,8 +205,8 @@ export const SIDE_SALVAGE_01: SortieScript = {
       entryLogSource: 'STATIC-4',
       entryLogLine: 'THERMAL SPIKE · WEST CATWALK GUN NEST',
       narration: [
-        'Two bolted sentry pods wake inside the overhead gantry frame, chewing strips of concrete off the switching bridge with rapid ballistic bursts.',
-        'The stranded haul cart sits thirty meters past the pillar line—its yellow beacon dead beneath inches of black silt.',
+        "Two bolted sentry pods wake inside the overhead gantry frame, chewing wet strips of concrete off the switching bridge with rapid dashed tracers. Ricochets ping sharp and metallic against your armored torso hatch while your frostbite-numb fingers tighten on the cold stick.",
+        "Thirty meters past the pillar line sits the derailed haul cart, canted sideways in the flood with its yellow beacon dead under three inches of black silt.",
       ],
       dialogue: [
         {
@@ -214,7 +219,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
           speaker: 'TIG',
           name: 'Teague "Tig"',
           callsign: 'TIG-09',
-          text: 'Drawing the east mount now. Shoot straight, slowpoke.',
+          text: 'Drawing the east mount now. Keep your shots tight.',
         },
       ],
       choices: [
@@ -234,10 +239,10 @@ export const SIDE_SALVAGE_01: SortieScript = {
           failDeltas: { hull: -14, heat: 14, stability: -8 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'Clean twin bursts snap the turret feed chute and kick the whole pod dead on its mount.',
-            SUCCESS: 'Concrete dust blooms across the catwalk as the west gun goes silent.',
-            PARTIAL: 'You silence one barrel while ricochets rattle hard off your head housing.',
-            FAIL: 'Turret bursts stitch your braced legs before your sight picture settles.',
+            CRIT: "Harness webbing bites your collarbone as you brace; twin bursts snap the feed chute and leave the pod hanging dead.",
+            SUCCESS: "Wet concrete dust blooms along the catwalk as your controlled burst silences the west gun mount.",
+            PARTIAL: "You kill one barrel, though stinging shrapnel rattles hard across your head-optic housing.",
+            FAIL: "Sentry bursts stitch your braced shins through the spray before your sight picture settles.",
           },
           nextBeatId: 'side1_b3_second_walker',
         },
@@ -257,10 +262,10 @@ export const SIDE_SALVAGE_01: SortieScript = {
           failDeltas: { hull: -12, heat: 20, thrusterConditionPct: -14, stability: -10 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: 'Skim-clean slide behind the concrete pier with zero fresh dents on the plate.',
-            SUCCESS: 'Soot tears across the basin water and you plant behind cover just as sparks chase your heels.',
-            PARTIAL: 'You make the pier, though radiators climb fast from the hard sideways kick.',
-            FAIL: 'Rear heel clips a loose rail spike—you skid crooked into the pillar while rounds hammer your arm.',
+            CRIT: "Thrusters hiss low over the flooded curb; you slide behind the concrete pier without taking a scratch.",
+            SUCCESS: "Exhaust soot tears across the basin water and you plant behind the abutment as sparks chase your heels.",
+            PARTIAL: "You reach the pier, but the sideways kick sends your chest radiators climbing fast.",
+            FAIL: "Your rear heel clips a loose rail spike, skidding you crooked into the concrete while rounds chew your arm.",
           },
           nextBeatId: 'side1_b3_second_walker',
         },
@@ -283,8 +288,8 @@ export const SIDE_SALVAGE_01: SortieScript = {
       entryLogSource: 'ROSSI-02',
       entryLogLine: 'TARGET CLOSING · 35M EAST',
       narration: [
-        'The remaining Helios walker lumbers straight through the shallow end, twin barrels panning blindly across steam rising off your cooling vents.',
-        'Its programming never hesitates—no fear, no flank instinct, just steady tungsten fire aimed at whatever moves near the haul cart.',
+        "The remaining Helios walker lumbers straight through the shallow end, twin barrels panning blindly across the white steam hissing off your hot leg servos. Inside the cab, cordite and damp iron coat the back of your tongue.",
+        "Its script has no fear and no flank instinct—just steady, patient tungsten fire aimed at anything that moves beside the tilted cart.",
       ],
       dialogue: [
         {
@@ -311,10 +316,10 @@ export const SIDE_SALVAGE_01: SortieScript = {
           failDeltas: { hull: -12, heat: 12, stability: -6 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'Clean grouping cracks the sensor drum wide open. The machine freezes mid-stride and powers down.',
-            SUCCESS: 'Two controlled taps blind the unit and leave its torso smoking against the rail guard.',
-            PARTIAL: 'You ruin its secondary camera, though it clips your shoulder housing on the return swing.',
-            FAIL: 'It catches you mid-aim and forces a bruising burst across your lower chest.',
+            CRIT: "Three controlled rounds crack the optical drum wide open; the walker freezes mid-stride and goes dark.",
+            SUCCESS: "Two crisp taps blind its targeting hood and leave the torso smoking against the sunken rail guard.",
+            PARTIAL: "You smash its secondary camera, taking a bruising burst across your shoulder housing on its blind swing.",
+            FAIL: "It catches you mid-aim; heavy autocannon rounds slam your lower chest and rock the seat harness.",
           },
           nextBeatId: 'side1_b4_crate',
         },
@@ -332,10 +337,10 @@ export const SIDE_SALVAGE_01: SortieScript = {
           failDeltas: { hull: -15, heat: 10, stability: -12 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: 'Dead-center shoulder check topples the patrol straight into two meters of dark water. Zero shells spent.',
-            SUCCESS: 'Metal screams against metal as the walker pitches sideways off the sunken rail tie.',
-            PARTIAL: 'You shove it into the basin but take a heavy barrel slap across your arm actuator.',
-            FAIL: 'Wet ties betray your footing—you trade hard scrapes before Rossi finishes its hip joint.',
+            CRIT: "You drive your armored shoulder square into its knee joint and topple it into two meters of dark water—zero brass spent.",
+            SUCCESS: "Wet iron screams against iron as your shove pitches the patrol unit sideways off the rail tie.",
+            PARTIAL: "You force it into the sump, paying for it with a heavy barrel slap across your forearm actuator.",
+            FAIL: "Slick ties betray your footing; you trade grinding scrapes before Rossi's burst shears its hip.",
           },
           nextBeatId: 'side1_b4_crate',
         },
@@ -346,7 +351,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
     {
       id: 'side1_b4_crate',
       index: 4,
-      phase: 'COMBAT',
+      phase: 'POST_SORTIE',
       location: 'SECTOR 02 // DERAILED HAUL CART',
       title: 'SEALED HELIOS RELAY',
       imageSrc: SWITCHYARD_IMG,
@@ -357,8 +362,8 @@ export const SIDE_SALVAGE_01: SortieScript = {
       entryLogSource: 'STATIC-4',
       entryLogLine: 'UNLISTED SEAL · HELIOS GEOTHERMAL',
       narration: [
-        'Your manipulator clamps haul a waist-high olive case free of the silt. Under chipped K-Trust paint, stamped Helios Geothermal lettering catches the faint amber bay light.',
-        'The wax seal is untouched. Inside sits a cold-line relay core carrying survey telemetry far heavier than any routine freight manifest admits.',
+        "Your manipulator clamps haul a waist-high olive case out of the black silt, muddy water streaming off its corner latches. Beneath chipped K-Trust paint, stamped Helios Geothermal lettering catches the dull amber glow of your work lights.",
+        "The wax seal is untouched. Whatever cold-line seismic relay sits inside this housing, it carries survey telemetry far heavier than any routine salvage stub admits.",
       ],
       dialogue: [
         {
@@ -391,7 +396,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Priya lets out a quiet breath on comms. "Stow it dry under your torso rack. Thank you—really."',
+            "Priya lets out a quiet breath over the static. “Stow it dry under your torso rack. Thank you—really.”",
           nextBeatId: 'side1_b5_siren',
         },
         {
@@ -411,7 +416,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Gunther stamps the digital receipt. "Eight grand intact bonus locked to your sheet. Smart business, even if Priya hates it."',
+            "Gunther's stylus clicks on the digital receipt. “Eight grand intact bonus locked to your sheet. Smart business, even if Priya hates it.”",
           nextBeatId: 'side1_b5_siren',
         },
       ],
@@ -432,8 +437,8 @@ export const SIDE_SALVAGE_01: SortieScript = {
       entryLogSource: 'PDAT',
       entryLogLine: 'ALERT · HELIOS PERIMETER HORN ACTIVE',
       narration: [
-        'A flat red strobe flickers alive atop the north pump tower as an automated perimeter horn barks across the flooded concrete basin.',
-        'Far behind the sleet wall, heavy footfalls answer the call. Time on the floor just ran dry.',
+        "A flat red strobe snaps alive atop the north pump tower as an automated perimeter horn barks across the flooded concrete. Your knee brushes the metal click of the eject guard while the bilge pump whines harder beneath your heels.",
+        "Somewhere behind the sleet wall, heavy mechanical footfalls answer the siren. Time on the basin floor just ran dry.",
       ],
       dialogue: [
         {
@@ -463,10 +468,10 @@ export const SIDE_SALVAGE_01: SortieScript = {
           failDeltas: { hull: -6, heat: 8, stability: -6 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'Clean formation straight up the concrete ramp before the first distant searchlight reaches Track 4.',
-            SUCCESS: 'You haul the crate under the blast curtain with cooling fins ticking quietly.',
-            PARTIAL: 'A loose cable snags one ankle shield, scuffing paint before you break clear.',
-            FAIL: 'Siren echoes rattle your pace; heavy spray and hard vibration beat your legs up the exit grade.',
+            CRIT: "Clean formation straight up the wet concrete ramp before the first distant searchlight reaches Track 4.",
+            SUCCESS: "You haul the crate under the blast curtain with cooling fins ticking quiet against the sleet.",
+            PARTIAL: "A drowned cable snags your ankle shield, stripping paint before you wrench clear onto the ramp.",
+            FAIL: "The perimeter horn rattles your pace; freezing spray and hard vibration hammer your leg servos up the grade.",
           },
           nextBeatId: 'side1_b6_extract',
         },
@@ -485,10 +490,10 @@ export const SIDE_SALVAGE_01: SortieScript = {
           failDeltas: { hull: -8, heat: 16, thrusterConditionPct: -12 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: 'Fastest pullout of the week—steel shutters slam down behind your rear vent wash.',
-            SUCCESS: 'You clear the south gate ahead of the searchlight cone.',
-            PARTIAL: 'Out clean, though your rear pack smells distinctly like scorched grease.',
-            FAIL: 'You clip the drainage curb on exit, wrenching both knees just shy of the blast curtain.',
+            CRIT: "Thrusters roar along the dry shoulder—steel shutters slam down right behind your hot exhaust wash.",
+            SUCCESS: "You clear the south drain gate ahead of the sweeping searchlight cone.",
+            PARTIAL: "Out clean, though scorched grease smoke curls faintly through your rear cab vents.",
+            FAIL: "You clip the drainage curb on exit, wrenching both knees just shy of the blast curtain.",
           },
           nextBeatId: 'side1_b6_extract',
         },
@@ -509,8 +514,8 @@ export const SIDE_SALVAGE_01: SortieScript = {
       entryLogSource: 'RIG',
       entryLogLine: 'SEALED BAY DOOR · WATERLINE DRAIN COMPLETE',
       narration: [
-        'Brown runoff pools beneath your heels on the Bay 2 wash grate as hydraulic clamps lock the frame steady.',
-        'Gunther West stands beside the hoist rail with his damp blue clipboard, already calculating what stayed whole and what stayed hidden.',
+        "Brown runoff drains off your boots through the Bay 2 wash grate as hydraulic clamps lock the chassis still with a dull iron thud. The bilge pump finally cuts out, leaving only the faint hiss of cooling servos and the ache across your collarbone where the harness bit in.",
+        "Gunther West waits beside the hoist rail with his damp blue clipboard, already running the math on what came back whole and what stayed off the manifest.",
       ],
       dialogue: [
         {
@@ -535,7 +540,8 @@ export const SIDE_SALVAGE_01: SortieScript = {
             PARTIAL: '',
             FAIL: '',
           },
-          nonRiskyResolutionLine: 'Clamps lock home. Sleet hammers the corrugated roof overhead.',
+          nonRiskyResolutionLine:
+            "Clamps lock home. Sleet hammers the corrugated roof overhead as the bay door seals shut.",
           nextBeatId: null,
           finishesSortie: true,
           victoryOnFinish: true,

@@ -1,5 +1,6 @@
 import { CHASSIS } from '../data/catalog';
 import {
+  FRAME_BARE_WEIGHT_TONS,
   FRAME_BASE_ARMOR,
   FRAME_BASE_SPEED,
   PARTS,
@@ -136,6 +137,7 @@ export function deriveMechStats(
   }
 
   massTons = round1(massTons + extraRackTons);
+  const grossTons = round1(FRAME_BARE_WEIGHT_TONS[effectiveChassis] + massTons);
   extraRackTons = round1(extraRackTons);
   weightLimitTons = round1(weightLimitTons);
 
@@ -153,6 +155,7 @@ export function deriveMechStats(
     cooling: Math.max(0, Math.round(cooling)),
     sensorRating: Math.max(0, Math.round(sensorRating)),
     massTons,
+    grossTons,
     extraRackTons,
     weightLimitTons,
     overweightTons,

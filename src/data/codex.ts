@@ -59,7 +59,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
     sections: [
       {
         heading: 'Frame Tonnage vs Load Limit',
-        body: 'Chassis tonnage is the frame class label: Scout 26T, Assault 38T, Heavy 54T. The load limit comes from the fitted legs (plus small bonuses from other parts), and heavier legs carry more but slow the rig.',
+        body: 'Gross weight is the bare frame plus everything bolted to it, so it changes with every part. Starter rigs run about 26T (Scout), 38T (Assault), 54T (braced Heavy) and 55T (quad Heavy). The load limit comes from the fitted legs; MASS counts the parts against it.',
       },
       {
         heading: 'Scout Lightweight Parts & Overweight Penalty',
@@ -247,7 +247,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
       },
       {
         heading: 'Broker Note (2%)',
-        body: "Bay 2 carries your note. Gunther takes two percent a sortie. It's the friendliest rate in the Sinks, and it still bleeds you.",
+        body: "Bay 2 carries your note. Gunther takes two percent of what you still owe, each settled sortie. It's the friendliest rate in the Sinks, and it still bleeds you.",
       },
     ],
   },
@@ -454,7 +454,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
     title: 'OP-1A // VIADUCT CLEARANCE',
     category: 'OPERATIONS',
     keywords: ['op-1a', 'viaduct', 'ironway', 'switchhouse', 'ore crawler'],
-    summary: 'Ironway contract to clear the west viaduct ore span before dawn consist passage.',
+    summary: 'Ironway contract to clear the west viaduct ore span before the 18:00 ore railer.',
     defaultUnlocked: true,
     sections: [
       {

@@ -25,6 +25,10 @@ export const OP_1B_SCRAPYARD: SortieScript = {
   ],
   briefingSummary:
     'Sweep the K-Trust freight annex behind Sector 04B. Expect roof-launched fiber-optic drones, yard turrets, and a hired independent walker holding the south exit.',
+  completionText: {
+    victory: 'The K-Trust freight yard is clear and the squad is back in Bay 2. Bay 2 logbook is ready for debrief.',
+    defeat: 'Core armor failed. Sortie ended as a defeat; return to Bay 2 for recovery.',
+  },
   beats: [
     // B0 — BRIEFING
     {
@@ -76,7 +80,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           speaker: 'TIG',
           name: 'Teague "Tig"',
           callsign: 'TIG-09',
-          text: 'Narrow lanes, tall iron, loud guns. My kind of party. Just stay off my exhaust wash.',
+          text: 'Narrow lanes, tall iron, loud guns. Watch the roof line. Just stay off my exhaust wash.',
         },
       ],
       choices: [
@@ -421,7 +425,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Mercer clicks his safety off. "Wish I could, Pilot. K-Trust holds the lien on my bay roof. Square up."',
+            'Mercer clicks his safety off. "Wish I could, rookie. K-Trust holds the lien on my bay roof. Square up."',
           nextBeatId: 'op1b_b5_rivet_clash',
         },
         {
@@ -584,7 +588,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           speaker: 'GUNTHER_WEST',
           name: 'Gunther West',
           callsign: 'BAY 2 BROKER',
-          text: 'Salvage sheet pays four grand extra for a confirmed dead unit and stripped core. Your seat, Pilot.',
+          text: 'Salvage sheet pays four grand extra for a confirmed dead unit and stripped torso. Your seat, Burner.',
         },
       ],
       choices: [
@@ -724,7 +728,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           flagText: [
             {
               flag: '1b_executed_rivet',
-              text: 'Four grand extra salvage logged on the slip. You play colder than most newcomers, Pilot.',
+              text: 'Four grand extra salvage logged on the slip. You play colder than most newcomers, Burner.',
             },
             {
               flag: '1b_spared_rivet',
@@ -984,7 +988,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'She taps her knuckles once against the wall. "Fair deal, Pilot. See you at the table."',
+            'She taps her knuckles once against the wall. "Fair deal, rookie. See you at the table."',
           nextBeatId: null,
           finishesSortie: true,
           victoryOnFinish: true,
