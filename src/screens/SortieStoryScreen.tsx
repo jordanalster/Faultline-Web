@@ -378,7 +378,20 @@ export function SortieStoryScreen() {
         onOpenCodex={() => setCodexOpen(true)}
         onCloseCodex={() => setCodexOpen(false)}
         onOpenCodexEntry={markCodexSeen}
-        onReturnToHangar={() => returnToHangarFromSortie('ABANDON')}
+        returnLabel={isFinished ? 'GO TO WAR ROOM' : undefined}
+        returnNote={
+          isFinished
+            ? 'Opens the Bay 2 War Room debrief to settle payout, repairs, refill, and XP.'
+            : undefined
+        }
+        onReturnToHangar={() => {
+          if (isFinished) {
+            setPauseOpen(false);
+            enterWarRoomDebrief();
+          } else {
+            returnToHangarFromSortie('ABANDON');
+          }
+        }}
       />
     </div>
   );

@@ -4,6 +4,7 @@ interface PartCompareBarsProps {
   candidateName: string;
   current: DerivedMechStats;
   candidate: DerivedMechStats;
+  showLoadLimit?: boolean;
   canFit: boolean;
   blockReason?: string;
   onFit: () => void;
@@ -33,13 +34,15 @@ function CompareRow({
   const isBetter = lowerIsBetter ? delta < 0 : delta > 0;
   const isWorse = lowerIsBetter ? delta > 0 : delta < 0;
 
+  const fmt = (v: number) => (unit === 'T' ? v.toFixed(1) : String(v));
+
   return (
     <div>
       <div className="mb-0.5 flex items-center justify-between text-[11px]">
         <span className="font-stencil tracking-[0.08em] text-[#A2A496]">{label}</span>
         <span className="tabular-telemetry flex items-center gap-1.5 text-[#D8D7C8]">
           <span>
-            {curVal} → {candVal}
+            {fmt(curVal)} → {fmt(candVal)}
             {unit}
           </span>
           {delta !== 0 ? (
@@ -52,7 +55,7 @@ function CompareRow({
                     : 'text-[#A2A496]'
               }
             >
-              ({delta > 0 ? `+${delta}` : delta})
+              ({delta > 0 ? `+${fmt(delta)}` : fmt(delta)})
             </span>
           ) : null}
         </span>
@@ -79,11 +82,14 @@ export function PartCompareBars({
   candidateName,
   current,
   candidate,
+  showLoadLimit = false,
   canFit,
   blockReason,
   onFit,
   onCancel,
 }: PartCompareBarsProps) {
+  const showLoadRow = showLoadLimit || current.weightLimitTons !== candidate.weightLimitTons;
+
   return (
     <div className="mt-2.5 rounded-sm border border-[#D69A3A]/70 bg-[#1F251C] p-3">
       <div className="flex items-baseline justify-between gap-2 border-b border-[#343B32] pb-2">
@@ -100,6 +106,15 @@ export function PartCompareBars({
         <CompareRow label="ARMOR" curVal={current.armor} candVal={candidate.armor} maxScale={120} />
         <CompareRow label="SPEED" curVal={current.speed} candVal={candidate.speed} maxScale={110} />
         <CompareRow label="HEAT CAP" curVal={current.heatCap} candVal={candidate.heatCap} maxScale={150} />
+        {showLoadRow ? (
+          <CompareRow
+            label="LOAD"
+            curVal={current.weightLimitTons}
+            candVal={candidate.weightLimitTons}
+            maxScale={Math.max(current.weightLimitTons, candidate.weightLimitTons, 45) * 1.1}
+            unit="T"
+          />
+        ) : null}
         <CompareRow
           label={`MASS / ${candidate.weightLimitTons.toFixed(1)}T`}
           curVal={current.massTons}

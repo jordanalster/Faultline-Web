@@ -23,7 +23,6 @@ export function WarRoomDebriefScreen() {
     activeCampaign,
     submitClosingReply,
     completeDebriefToHangar,
-    returnToHangarFromSortie,
     setPauseOpen,
     setCodexOpen,
     markCodexSeen,
@@ -371,7 +370,12 @@ export function WarRoomDebriefScreen() {
         onOpenCodex={() => setCodexOpen(true)}
         onCloseCodex={() => setCodexOpen(false)}
         onOpenCodexEntry={markCodexSeen}
-        onReturnToHangar={() => returnToHangarFromSortie('ABANDON')}
+        returnLabel="RETURN TO BAY 2 HANGAR"
+        returnNote="Settles this sortie through Bay 2 once and returns to the hangar."
+        onReturnToHangar={() => {
+          setPauseOpen(false);
+          completeDebriefToHangar();
+        }}
       />
     </div>
   );

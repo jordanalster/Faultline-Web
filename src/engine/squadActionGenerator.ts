@@ -148,8 +148,25 @@ export function generateSquadActions(
     const unused = notConsecutive.filter((a) => !recent.includes(a.id));
     const eligible = unused.length > 0 ? unused : notConsecutive.length > 0 ? notConsecutive : pool;
 
-    // 2. Score candidates by tag specificity, flag hooks, and last-choice reaction.
-    const scored = eligible.map((action) => {
+    // 2. Treat "_gen_" actions as fallbacks; use them only when no non-fallback action is eligible.
+    const nonFallbacks = eligible.filter((a) => !a.id.includes('_gen_'));
+    const fallbacks = eligible.filter((a) => a.id.includes('_gen_'));
+
+    const matchingNonFallbacks = nonFallbacks.filter(
+      (a) => a.tags.includes(primaryTag) || a.tags.some((t) => tags.includes(t))
+    );
+
+    const candidatePool =
+      matchingNonFallbacks.length > 0
+        ? matchingNonFallbacks
+        : nonFallbacks.length > 0
+          ? nonFallbacks
+          : fallbacks.length > 0
+            ? fallbacks
+            : eligible;
+
+    // 3. Score candidates by tag specificity, flag hooks, and last-choice reaction.
+    const scored = candidatePool.map((action) => {
       let score = 0;
       if (action.tags.includes(primaryTag)) score += 6;
       for (const t of tags) {
@@ -172,12 +189,15 @@ export function generateSquadActions(
     const maxScore = Math.max(...scored.map((s) => s.score));
     const topCandidates = scored.filter((s) => s.score === maxScore).map((s) => s.action);
 
-    // 3. Deterministic hash selection (stable across renders and reloads).
+    // 4. Deterministic hash selection (stable across renders and reloads).
     const seedKey = `${snapshot.contractId}|${beat.id}|${pilotId}|${snapshot.choiceHistory.join(',')}`;
     const chosen = topCandidates[hashString(seedKey) % topCandidates.length] ?? pool[0];
 
     const chip = snapshot.wingmen.find(
-      (w) => w.companionId === pilotId || w.callsign === meta.callsign
+      (w) =>
+        w.companionId === pilotId ||
+        w.callsign === meta.callsign ||
+        (pilotId === 'teague' && w.companionId === 'tig')
     );
     const projectedHeat = (chip?.heatPct ?? 15) + (chosen.heatDelta ?? 0);
     const isHot = projectedHeat >= 75 || chip?.status === 'HOT';

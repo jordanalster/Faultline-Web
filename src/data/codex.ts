@@ -57,11 +57,11 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
     sections: [
       {
         heading: 'Frame Tonnage vs Load Limit',
-        body: 'Chassis tonnage is the frame label: Scout 26T, Assault 38T, Heavy 54T. Load limit caps fitted parts before leg modifiers: Scout 21.0T, Assault 30.0T, Heavy 36.5T.',
+        body: 'Chassis tonnage is the frame class label: Scout 26T, Assault 38T, Heavy 54T. The load limit comes from the fitted legs (plus small bonuses from other parts), and heavier legs carry more but slow the rig.',
       },
       {
         heading: 'Scout Lightweight Parts & Overweight Penalty',
-        body: 'Scout rigs issue lightweight starter parts (17.0T total against a 21.0T limit) to leave room for swaps and ammo racks. Extra ammo racks add tonnage. Each ton over the frame load limit cuts movement speed by 4% and hurts dodge and flank rolls.',
+        body: 'Scout rigs issue lightweight starter parts (17.0T total against the RJ-22 21.0T leg limit) to leave room for swaps and ammo racks. Extra ammo racks add tonnage. Each ton over the fitted leg load limit cuts movement speed by 4% and hurts dodge and flank rolls.',
       },
     ],
   },
@@ -332,7 +332,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
     title: 'BRAM (IRON-6)',
     category: 'PILOTS & CREW',
     keywords: ['bram', 'iron-6', 'assault', 'escort', 'shield'],
-    summary: 'Heavy escort pilot carrying slab plating. Steps into incoming fire to screen squadmates and cover retreats.',
+    summary: 'Assault pilot and heavy escort carrying slab plating. Steps into incoming fire to screen squadmates and cover retreats.',
     defaultUnlocked: false,
     unlockFlags: ['recruited_bram'],
     sections: [

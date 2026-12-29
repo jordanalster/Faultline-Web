@@ -140,6 +140,16 @@ export function ShopTab({ campaign, onBuyPart, onSellPart }: ShopTabProps) {
                       ·
                     </span>
                     <span className="tabular-telemetry">{part.weightTons.toFixed(1)}T</span>
+                    {part.slot === 'LEGS' && typeof part.loadLimitTons === 'number' ? (
+                      <>
+                        <span className="mx-1.5" aria-hidden="true">
+                          ·
+                        </span>
+                        <span className="tabular-telemetry font-semibold text-[#7DA36B]">
+                          LOAD {part.loadLimitTons.toFixed(1)}T
+                        </span>
+                      </>
+                    ) : null}
                     <span className="mx-1.5" aria-hidden="true">
                       ·
                     </span>

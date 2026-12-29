@@ -205,6 +205,20 @@ export const PARTS: Record<string, PartDef> = {
   },
 
   // LEGS
+  leg_rj_feather: {
+    id: 'leg_rj_feather',
+    name: 'RJ-18 Featherstep Reverse-Joint',
+    shortName: 'RJ-18 Legs',
+    slot: 'LEGS',
+    frames: ['SCOUT'],
+    priceCr: 21000,
+    weightTons: 1.6,
+    loadLimitTons: 19.0,
+    provenance: { source: 'K-Trust repo lot', maker: 'Kestrel Yards', condition: 'SALVAGED' },
+    stock: 1,
+    bonuses: bonus({ hull: 0, armor: 1, speed: 16 }),
+    setsChassis: 'SCOUT',
+  },
   leg_rj_kestrel: {
     id: 'leg_rj_kestrel',
     name: 'RJ-22 Reverse-Joint Sprinters',
@@ -213,9 +227,10 @@ export const PARTS: Record<string, PartDef> = {
     frames: ['SCOUT'],
     priceCr: 16500,
     weightTons: 3.0,
+    loadLimitTons: 21.0,
     provenance: { source: 'K-Trust repo lot', maker: 'Kestrel Yards', condition: 'REFIT' },
     stock: 1,
-    bonuses: bonus({ hull: 0, armor: 2, speed: 12, weightLimitTons: -1.5 }),
+    bonuses: bonus({ hull: 0, armor: 2, speed: 12 }),
     setsChassis: 'SCOUT',
   },
   leg_rj_kestrel_lt: {
@@ -226,10 +241,25 @@ export const PARTS: Record<string, PartDef> = {
     frames: ['SCOUT'],
     priceCr: 16500,
     weightTons: 2.2,
+    loadLimitTons: 21.0,
     provenance: { source: 'K-Trust repo lot', maker: 'Kestrel Yards', condition: 'REFIT' },
     stock: 0,
-    bonuses: bonus({ hull: 0, armor: 2, speed: 12, weightLimitTons: -1.5 }),
+    bonuses: bonus({ hull: 0, armor: 2, speed: 12 }),
     setsChassis: 'SCOUT',
+  },
+  leg_bipe_light: {
+    id: 'leg_bipe_light',
+    name: 'B-11 Light Striders',
+    shortName: 'B-11 Legs',
+    slot: 'LEGS',
+    frames: ['ASSAULT'],
+    priceCr: 9500,
+    weightTons: 3.0,
+    loadLimitTons: 27.0,
+    provenance: { source: 'Helios stores', maker: 'Helios Foundry', condition: 'REFIT' },
+    stock: 1,
+    bonuses: bonus({ hull: 2, armor: 3, speed: 8 }),
+    setsChassis: 'ASSAULT',
   },
   leg_bipe_std: {
     id: 'leg_bipe_std',
@@ -239,9 +269,24 @@ export const PARTS: Record<string, PartDef> = {
     frames: ['ASSAULT'],
     priceCr: 8500,
     weightTons: 3.6,
+    loadLimitTons: 30.0,
     provenance: { source: 'Helios stores', maker: 'Helios Foundry', condition: 'REFIT' },
     stock: 2,
-    bonuses: bonus({ hull: 4, armor: 5, speed: 4, weightLimitTons: 0 }),
+    bonuses: bonus({ hull: 4, armor: 5, speed: 4 }),
+    setsChassis: 'ASSAULT',
+  },
+  leg_bipe_load: {
+    id: 'leg_bipe_load',
+    name: 'B-20 Ironway Load Striders',
+    shortName: 'B-20 Legs',
+    slot: 'LEGS',
+    frames: ['ASSAULT'],
+    priceCr: 14000,
+    weightTons: 4.4,
+    loadLimitTons: 33.0,
+    provenance: { source: 'Ironway freight', maker: 'Ironway Forge', condition: 'FACTORY' },
+    stock: 1,
+    bonuses: bonus({ hull: 6, armor: 7, speed: 0 }),
     setsChassis: 'ASSAULT',
   },
   leg_bipe_hvy: {
@@ -252,9 +297,10 @@ export const PARTS: Record<string, PartDef> = {
     frames: HEAVY_FRAMES,
     priceCr: 18000,
     weightTons: 5.0,
+    loadLimitTons: 40.0,
     provenance: { source: 'Ironway freight', maker: 'Ironway Forge', condition: 'FACTORY' },
     stock: 1,
-    bonuses: bonus({ hull: 8, armor: 10, speed: -4, weightLimitTons: 3.5 }),
+    bonuses: bonus({ hull: 8, armor: 10, speed: -4 }),
     setsChassis: 'HEAVY_BIPED',
   },
   leg_quad_anvil: {
@@ -265,9 +311,10 @@ export const PARTS: Record<string, PartDef> = {
     frames: HEAVY_FRAMES,
     priceCr: 24500,
     weightTons: 6.4,
+    loadLimitTons: 43.5,
     provenance: { source: 'Ironway freight', maker: 'Ironway Forge', condition: 'FACTORY' },
     stock: 1,
-    bonuses: bonus({ hull: 18, armor: 16, speed: -10, weightLimitTons: 7.0 }),
+    bonuses: bonus({ hull: 18, armor: 16, speed: -10 }),
     setsChassis: 'HEAVY_QUAD',
   },
 
@@ -613,13 +660,6 @@ export const PART_SLOTS_ORDER: { slot: PartSlot; label: string }[] = [
   { slot: 'SHOULDER_R', label: 'SHOULDER R' },
   { slot: 'PDAT', label: 'PDAT' },
 ];
-
-export const FRAME_BASE_WEIGHT_LIMIT: Record<ChassisId, number> = {
-  SCOUT: 22.5,
-  ASSAULT: 30.0,
-  HEAVY_BIPED: 36.5,
-  HEAVY_QUAD: 36.5,
-};
 
 export const FRAME_BASE_SPEED: Record<ChassisId, number> = {
   SCOUT: 76,

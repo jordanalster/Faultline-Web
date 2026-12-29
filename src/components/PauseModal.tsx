@@ -14,6 +14,8 @@ interface PauseModalProps {
   onCloseCodex: () => void;
   onOpenCodexEntry?: (entryId: string) => void;
   onReturnToHangar: () => void;
+  returnLabel?: string;
+  returnNote?: string;
 }
 
 export function PauseModal({
@@ -26,6 +28,8 @@ export function PauseModal({
   onCloseCodex,
   onOpenCodexEntry,
   onReturnToHangar,
+  returnLabel = 'RETURN TO HANGAR',
+  returnNote = 'Returning early abandons this active sortie and restores Bay 2.',
 }: PauseModalProps) {
   if (!isOpen) return null;
 
@@ -111,11 +115,11 @@ export function PauseModal({
               className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-sm border border-[#B84537]/60 bg-[#1F251C] px-4 font-stencil text-sm font-semibold tracking-[0.1em] text-[#D46B5E] transition-colors hover:border-[#B84537] hover:bg-[#B84537]/15"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span>RETURN TO HANGAR</span>
+              <span>{returnLabel}</span>
             </button>
           </div>
           <p className="text-center text-[11px] text-[#8C9187]">
-            Returning early abandons this active sortie and restores Bay 2.
+            {returnNote}
           </p>
         </div>
       </div>

@@ -46,6 +46,7 @@ export interface PartDef {
   isWeapon?: boolean;
   requiresHeavyArms?: boolean;
   setsChassis?: ChassisId;
+  loadLimitTons?: number;
   description?: string;
 }
 

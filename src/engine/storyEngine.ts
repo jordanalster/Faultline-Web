@@ -485,7 +485,9 @@ export function applyChoice(
   // Wingman heat drift + squad action thruster heat deltas during combat
   workingWingmen = workingWingmen.map((w) => {
     const drift = currentBeat.phase === 'COMBAT' ? 6 : 0;
-    const actionHeat = squadHeatByPilot[w.companionId] ?? 0;
+    const pilotKey =
+      w.companionId === 'tig' || w.callsign === 'TIG-09' ? 'teague' : w.companionId;
+    const actionHeat = squadHeatByPilot[pilotKey] ?? 0;
     const nextHeat = clamp(w.heatPct + drift + actionHeat, 10, 95);
     const nextStatus =
       w.hullPct <= 0

@@ -127,8 +127,8 @@ function normalizeLog(raw: unknown): CombatLogEntry[] {
     }));
 }
 
-function mapLegacyPartId(id: string, chassisId: ChassisId): string {
-  if (chassisId === 'SCOUT' && id in SCOUT_STARTER_MIGRATION_MAP) {
+function mapLegacyPartId(id: string, chassisId: ChassisId, allowScoutMigration: boolean): string {
+  if (allowScoutMigration && chassisId === 'SCOUT' && id in SCOUT_STARTER_MIGRATION_MAP) {
     return SCOUT_STARTER_MIGRATION_MAP[id];
   }
   if (id in LEGACY_TORSO_MIGRATION_MAP) {
@@ -137,15 +137,20 @@ function mapLegacyPartId(id: string, chassisId: ChassisId): string {
   return id;
 }
 
-function normalizeLoadout(raw: unknown, chassisId: ChassisId): { loadout: LoadoutConfig; migrated: boolean } {
+function normalizeLoadout(
+  raw: unknown,
+  chassisId: ChassisId,
+  schemaBelowV4: boolean
+): { loadout: LoadoutConfig; migrated: boolean; hasLegacyTorsoFields: boolean } {
   const starter = createStarterLoadout(chassisId);
-  if (!raw || typeof raw !== 'object') return { loadout: starter, migrated: false };
+  if (!raw || typeof raw !== 'object') {
+    return { loadout: starter, migrated: false, hasLegacyTorsoFields: false };
+  }
   const l = raw as Partial<LoadoutConfig> & { coreId?: unknown; cockpitId?: unknown };
 
-  let migrated = false;
-  if ('coreId' in l || 'cockpitId' in l) {
-    migrated = true;
-  }
+  const hasLegacyTorsoFields = 'coreId' in l || 'cockpitId' in l;
+  const allowScoutMigration = schemaBelowV4 || hasLegacyTorsoFields;
+  let migrated = hasLegacyTorsoFields;
 
   let rawTorsoId: string | null = null;
   if (typeof l.torsoId === 'string' && l.torsoId) {
@@ -157,15 +162,17 @@ function normalizeLoadout(raw: unknown, chassisId: ChassisId): { loadout: Loadou
     } else if (l.coreId === 'core_frame_lt' && (l.cockpitId === 'ck_cage_lt' || !l.cockpitId)) {
       rawTorsoId = 'torso_scout_lt';
     } else {
-      rawTorsoId = mapLegacyPartId(l.coreId, chassisId);
+      rawTorsoId = mapLegacyPartId(l.coreId, chassisId, allowScoutMigration);
     }
     migrated = true;
   } else if (typeof l.cockpitId === 'string' && l.cockpitId) {
-    rawTorsoId = mapLegacyPartId(l.cockpitId, chassisId);
+    rawTorsoId = mapLegacyPartId(l.cockpitId, chassisId, allowScoutMigration);
     migrated = true;
   }
 
-  const mappedTorso = rawTorsoId ? mapLegacyPartId(rawTorsoId, chassisId) : starter.torsoId;
+  const mappedTorso = rawTorsoId
+    ? mapLegacyPartId(rawTorsoId, chassisId, allowScoutMigration)
+    : starter.torsoId;
   const torsoId = PARTS[mappedTorso]?.slot === 'TORSO' ? mappedTorso : starter.torsoId;
   if (rawTorsoId !== torsoId) {
     migrated = true;
@@ -173,6 +180,7 @@ function normalizeLoadout(raw: unknown, chassisId: ChassisId): { loadout: Loadou
 
   return {
     migrated,
+    hasLegacyTorsoFields,
     loadout: {
       headId: typeof l.headId === 'string' ? l.headId : starter.headId,
       torsoId,
@@ -370,12 +378,13 @@ function normalizeCampaign(
     ? c.completedContractIds.filter((id): id is string => typeof id === 'string')
     : [];
 
-  const normalizedLoadoutResult = normalizeLoadout(c.loadout, chassis);
+  const normalizedLoadoutResult = normalizeLoadout(c.loadout, chassis, migrated);
   let loadout = normalizedLoadoutResult.loadout;
   let partMigrated = normalizedLoadoutResult.migrated;
+  const allowScoutMigration = migrated || normalizedLoadoutResult.hasLegacyTorsoFields;
 
   const mapSlotId = (id: string): string => {
-    const next = mapLegacyPartId(id, chassis);
+    const next = mapLegacyPartId(id, chassis, allowScoutMigration);
     if (next !== id) partMigrated = true;
     return next;
   };
@@ -405,7 +414,7 @@ function normalizeCampaign(
   if (Array.isArray(c.ownedPartIds)) {
     for (const id of c.ownedPartIds) {
       if (typeof id !== 'string') continue;
-      const mapped = mapLegacyPartId(id, chassis);
+      const mapped = mapLegacyPartId(id, chassis, allowScoutMigration);
       if (mapped !== id) {
         partMigrated = true;
       }

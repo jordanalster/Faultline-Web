@@ -2,7 +2,6 @@ import { CHASSIS } from '../data/catalog';
 import {
   FRAME_BASE_ARMOR,
   FRAME_BASE_SPEED,
-  FRAME_BASE_WEIGHT_LIMIT,
   PARTS,
   isHeavyFrame,
   isPartCompatibleWithFrame,
@@ -78,7 +77,7 @@ export function deriveMechStats(
   let heatCap = frame.heatCap;
   let cooling = 0;
   let sensorRating = 0;
-  let weightLimitTons = FRAME_BASE_WEIGHT_LIMIT[effectiveChassis];
+  let weightLimitTons = 0;
   let massTons = 0;
 
   const partIds: (string | null)[] = [
@@ -106,7 +105,11 @@ export function deriveMechStats(
     heatCap += part.bonuses.heatCap;
     cooling += part.bonuses.cooling;
     sensorRating += part.bonuses.sensorRating;
-    weightLimitTons += part.bonuses.weightLimitTons;
+    if (part.slot === 'LEGS') {
+      weightLimitTons += part.loadLimitTons ?? 0;
+    } else {
+      weightLimitTons += part.bonuses.weightLimitTons;
+    }
     massTons += part.weightTons;
 
     if (part.weaponId && WEAPONS[part.weaponId]?.ammoClass !== 'NONE') {
@@ -186,7 +189,8 @@ export function validateLoadout(
 
   // Scout: reverse-joint legs only, 0 PDAT.
   if (chassis === 'SCOUT') {
-    if (loadout.legsId !== 'leg_rj_kestrel' && loadout.legsId !== 'leg_rj_kestrel_lt') {
+    const legPart = PARTS[loadout.legsId];
+    if (!legPart || legPart.slot !== 'LEGS' || legPart.setsChassis !== 'SCOUT') {
       issues.push('Scout requires reverse-joint legs.');
     }
     if (loadout.pdatCount > 0) {
@@ -196,7 +200,8 @@ export function validateLoadout(
 
   // Assault: biped legs, max 2 PDAT.
   if (chassis === 'ASSAULT') {
-    if (loadout.legsId !== 'leg_bipe_std') {
+    const legPart = PARTS[loadout.legsId];
+    if (!legPart || legPart.slot !== 'LEGS' || legPart.setsChassis !== 'ASSAULT') {
       issues.push('Assault requires bipedal legs.');
     }
     if (loadout.pdatCount > PDAT_MOUNTS.ASSAULT) {

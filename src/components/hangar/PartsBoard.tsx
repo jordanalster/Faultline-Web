@@ -120,9 +120,16 @@ export function PartsBoard({
 
               <div className="flex shrink-0 items-center gap-2">
                 {slot !== 'PDAT' && equippedPart ? (
-                  <span className="tabular-telemetry text-[11px] text-[#A2A496]">
-                    {equippedPart.weightTons.toFixed(1)}T
-                  </span>
+                  <div className="flex items-center gap-1.5 text-right">
+                    {slot === 'LEGS' && typeof equippedPart.loadLimitTons === 'number' ? (
+                      <span className="tabular-telemetry text-[11px] font-semibold text-[#7DA36B]">
+                        LOAD {equippedPart.loadLimitTons.toFixed(1)}T
+                      </span>
+                    ) : null}
+                    <span className="tabular-telemetry text-[11px] text-[#A2A496]">
+                      {equippedPart.weightTons.toFixed(1)}T
+                    </span>
+                  </div>
                 ) : slot === 'PDAT' && campaign.loadout.pdatCount > 0 ? (
                   <span className="tabular-telemetry text-[11px] text-[#A2A496]">
                     {(campaign.loadout.pdatCount * PARTS.pd_mg.weightTons).toFixed(1)}T
@@ -190,6 +197,12 @@ export function PartsBoard({
                       compatibleOwned.map((part) => {
                         const isEquipped = equippedId === part.id;
                         const isSelected = candidateId === part.id;
+                        const loadDelta =
+                          slot === 'LEGS' &&
+                          typeof part.loadLimitTons === 'number' &&
+                          typeof equippedPart?.loadLimitTons === 'number'
+                            ? Math.round((part.loadLimitTons - equippedPart.loadLimitTons) * 10) / 10
+                            : 0;
                         return (
                           <button
                             key={part.id}
@@ -207,6 +220,25 @@ export function PartsBoard({
                             <div className="min-w-0">
                               <p className="truncate font-semibold">{part.name}</p>
                               <p className="text-[10px] text-[#8C9187]">
+                                {slot === 'LEGS' && typeof part.loadLimitTons === 'number' ? (
+                                  <>
+                                    <span className="tabular-telemetry text-[#A2A496]">
+                                      LOAD {part.loadLimitTons.toFixed(1)}T
+                                    </span>
+                                    {!isEquipped && loadDelta !== 0 ? (
+                                      <span
+                                        className={`ml-1 tabular-telemetry font-semibold ${
+                                          loadDelta > 0 ? 'text-[#7DA36B]' : 'text-[#E08A7E]'
+                                        }`}
+                                      >
+                                        ({loadDelta > 0 ? `+${loadDelta.toFixed(1)}` : loadDelta.toFixed(1)}T)
+                                      </span>
+                                    ) : null}
+                                    <span className="mx-1" aria-hidden="true">
+                                      ·
+                                    </span>
+                                  </>
+                                ) : null}
                                 {part.provenance.source} · {part.provenance.condition}
                               </p>
                             </div>
@@ -240,6 +272,7 @@ export function PartsBoard({
                           campaign.extraAmmoRacks,
                           campaign.chassis
                         )}
+                        showLoadLimit={slot === 'LEGS'}
                         canFit={candidateValidation.ok}
                         blockReason={candidateValidation.reason}
                         onFit={() => {
