@@ -1,0 +1,6 @@
+{
+  "name": "FAULTLINE",
+  "description": "Mobile-first industrial narrative mech-operations game set in the Sinks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

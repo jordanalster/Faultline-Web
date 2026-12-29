@@ -1,0 +1,141 @@
+import type { SectionDamageProfile } from './combat';
+import type { OriginId, StatKey } from './game';
+
+export type BeatPhase = 'PRE_SORTIE_BRIEFING' | 'COMBAT' | 'POST_SORTIE';
+
+export type ImageOrientation = 'landscape' | 'portrait' | 'square';
+
+export type SpeakerId =
+  | 'GUNTHER_WEST'
+  | 'ROSSI'
+  | 'TIG'
+  | 'DOC'
+  | 'STATIC'
+  | 'ASHHOUND'
+  | 'SYSTEM';
+
+export type OddsTier = 'LIKELY' | 'RISKY' | 'LONG SHOT';
+
+export type RollOutcomeTier = 'CRIT' | 'SUCCESS' | 'PARTIAL' | 'FAIL';
+
+export type ChoiceActionTag =
+  | 'BRIEFING'
+  | 'DISCIPLINE'
+  | 'CHALLENGE'
+  | 'OBSERVE'
+  | 'STEALTH'
+  | 'THRUSTER'
+  | 'BRACE'
+  | 'PRIMARY'
+  | 'MELEE'
+  | 'THERMAL'
+  | 'COMMS';
+
+export type ChoiceTacticType =
+  | 'dodge'
+  | 'flank'
+  | 'skip_hop'
+  | 'big_gun'
+  | 'small_arms'
+  | 'melee'
+  | 'thermal'
+  | 'brace'
+  | 'hold'
+  | 'dialogue';
+
+export interface DialogueLine {
+  speaker: SpeakerId;
+  name: string;
+  callsign?: string;
+  text: string;
+  originText?: Partial<Record<OriginId, string>>;
+}
+
+export interface ChoiceDeltas {
+  hull?: number;
+  heat?: number;
+  stability?: number;
+  ammo?: number;
+  enemyProgress?: number;
+  enemiesDown?: number;
+  thrusterConditionPct?: number;
+  setBraced?: boolean;
+}
+
+export interface OddsPreview {
+  tier: OddsTier;
+  reason: string;
+  /** Internal only — never render on combat choice cards. */
+  chancePct: number;
+  helpedTags: string[];
+  hurtTags: string[];
+}
+
+export interface RollResult {
+  tier: RollOutcomeTier;
+  rolled: number;
+  chancePct: number;
+  breakdown: string;
+  nextSeed: number;
+  nextRollCount: number;
+  helpedTags: string[];
+  hurtTags: string[];
+}
+
+export interface ChoiceOption {
+  id: string;
+  actionTag: ChoiceActionTag;
+  label: string;
+  subtext: string;
+  risky: boolean;
+  stat?: StatKey;
+  baseProfile?: 'disciplined' | 'standard' | 'aggressive';
+  tactic?: ChoiceTacticType;
+  usesThrusterBurst?: boolean;
+  requiresMovement?: boolean;
+  weaponId?: string;
+  ammoUses?: number;
+  fireKind?: 'PRIMARY' | 'BIG_GUN' | 'SHOULDER' | 'MELEE' | 'NONE';
+  jettisonWeaponId?: string;
+  grantsWingmanCover?: boolean;
+  damageProfile?: SectionDamageProfile;
+  deltas?: ChoiceDeltas;
+  failDeltas?: ChoiceDeltas;
+  setFlags?: string[];
+  resolutionSpeaker: SpeakerId;
+  resolutionLines: Record<RollOutcomeTier, string>;
+  nonRiskyResolutionLine?: string;
+  nextBeatId: string | null;
+  finishesSortie?: boolean;
+  victoryOnFinish?: boolean;
+}
+
+export interface SortieBeat {
+  id: string;
+  index: number;
+  phase: BeatPhase;
+  location: string;
+  title: string;
+  imageSrc: string;
+  imageAlt: string;
+  imageOrientation: ImageOrientation;
+  imageBadge?: string;
+  contacts?: string[];
+  incomingDrones?: number;
+  entryLogSource?: 'RIG' | 'ROSSI-02' | 'TIG-09' | 'STATIC-4' | 'PDAT';
+  entryLogLine?: string;
+  narration: string[];
+  dialogue: DialogueLine[];
+  choices: ChoiceOption[];
+}
+
+export interface SortieScript {
+  contractId: string;
+  code: string;
+  title: string;
+  location: string;
+  payoutCredits: number;
+  enemyMix: string[];
+  briefingSummary: string;
+  beats: SortieBeat[];
+}
