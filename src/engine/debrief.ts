@@ -317,6 +317,7 @@ export function settleDebrief(
       updatedAtMs: nowMs,
       lastSaveLabel: 'HANGAR',
       activeSortie: null,
+      vice: { ...campaign.vice, buzzedNextSortie: false },
     };
   }
 
@@ -404,5 +405,6 @@ export function settleDebrief(
     updatedAtMs: nowMs,
     lastSaveLabel: 'HANGAR',
     activeSortie: null,
+    vice: { ...campaign.vice, buzzedNextSortie: false },
   };
 }

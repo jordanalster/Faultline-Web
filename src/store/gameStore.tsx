@@ -28,6 +28,12 @@ import {
 } from '../engine/persistence';
 import { applyChoice, startSortie } from '../engine/storyEngine';
 import { settleDebrief } from '../engine/debrief';
+import {
+  applyCrewTalkChoice,
+  createDefaultRomance,
+  createDefaultVice,
+} from '../engine/crewRelations';
+import type { CrewTalk, CrewTalkChoice } from '../types/crew';
 import type { ClosingReplyId } from '../types/debrief';
 import type {
   ActiveSortieSnapshot,
@@ -164,7 +170,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         activeSlotId: action.slotId,
         liveSortie: null,
         hangarTab: 'OPS',
-        screen: 'HANGAR',
+        screen: 'PROLOGUE',
         newCampaignTargetSlot: null,
         savedFlashSeq: state.savedFlashSeq + 1,
         savedFlashLabel: 'SAVED',
@@ -258,6 +264,9 @@ interface GameContextValue {
   sellPart: (partId: string) => void;
   upgradePilotStat: (stat: StatKey) => void;
   dismissInvoice: () => void;
+  finishPrologue: () => void;
+  openPrologueReplay: () => void;
+  answerCrewTalk: (talk: CrewTalk, choice: CrewTalkChoice) => void;
 }
 
 const GameContext = createContext<GameContextValue | null>(null);
@@ -300,7 +309,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const cleanCallsign = input.callsign.trim().toUpperCase().slice(0, 18) || 'BURNER-7';
 
     const campaign: CampaignLedger = {
-      schemaVersion: 4,
+      schemaVersion: 5,
       slotId: targetSlot,
       callsign: cleanCallsign,
       origin: input.origin,
@@ -328,6 +337,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       updatedAtMs: nowMs,
       lastSaveLabel: 'HANGAR',
       activeSortie: null,
+      prologueSeen: false,
+      crewTalksDone: [],
+      crewTalkChoices: {},
+      crewRespectDelta: {},
+      romance: createDefaultRomance(),
+      vice: createDefaultVice(),
     };
 
     const nextStore = saveCampaignToSlot(storeRef.current, campaign, true);
@@ -562,6 +577,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         updatedAtMs: nowMs,
         lastSaveLabel: 'HANGAR',
         activeSortie: null,
+        vice: { ...campaign.vice, buzzedNextSortie: false },
       };
 
       const nextStore = saveCampaignToSlot(storeRef.current, updatedCampaign, true);
@@ -834,6 +850,42 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'SET_CODEX_OPEN', open });
   }, []);
 
+  const finishPrologue = useCallback(() => {
+    if (state.activeSlotId !== null) {
+      const campaign = storeRef.current.slots[state.activeSlotId];
+      if (campaign && !campaign.prologueSeen) {
+        const updatedCampaign: CampaignLedger = {
+          ...campaign,
+          prologueSeen: true,
+          updatedAtMs: Date.now(),
+          lastSaveLabel: 'HANGAR',
+        };
+        const nextStore = saveCampaignToSlot(storeRef.current, updatedCampaign, true);
+        storeRef.current = nextStore;
+        dispatch({ type: 'EXIT_SORTIE_TO_HANGAR', saveStore: nextStore });
+        return;
+      }
+    }
+    dispatch({ type: 'SET_HANGAR_TAB', tab: 'OPS' });
+    dispatch({ type: 'SET_SCREEN', screen: 'HANGAR' });
+  }, [state.activeSlotId]);
+
+  const openPrologueReplay = useCallback(() => {
+    dispatch({ type: 'SET_SCREEN', screen: 'PROLOGUE' });
+  }, []);
+
+  const answerCrewTalk = useCallback(
+    (talk: CrewTalk, choice: CrewTalkChoice) => {
+      if (state.activeSlotId === null) return;
+      const campaign = storeRef.current.slots[state.activeSlotId];
+      if (!campaign) return;
+      const updated = applyCrewTalkChoice(campaign, talk, choice, Date.now());
+      if (updated === campaign) return;
+      commitCampaign(updated, 'SAVED');
+    },
+    [state.activeSlotId, commitCampaign]
+  );
+
   const value = useMemo<GameContextValue>(
     () => ({
       state,
@@ -861,6 +913,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       sellPart,
       upgradePilotStat,
       dismissInvoice,
+      finishPrologue,
+      openPrologueReplay,
+      answerCrewTalk,
     }),
     [
       state,
@@ -888,6 +943,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       sellPart,
       upgradePilotStat,
       dismissInvoice,
+      finishPrologue,
+      openPrologueReplay,
+      answerCrewTalk,
     ]
   );
 

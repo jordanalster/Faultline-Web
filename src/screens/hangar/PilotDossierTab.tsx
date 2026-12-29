@@ -1,16 +1,25 @@
 import { Plus } from 'lucide-react';
 import { CHASSIS, MOTIVATIONS, ORIGINS, STAT_LABELS } from '../../data/catalog';
 import { MAX_STAT_LEVEL, canUpgradeStat, upgradeCost } from '../../engine/leveling';
+import { CrewRoster } from './CrewRoster';
+import type { CrewTalk, CrewTalkChoice } from '../../types/crew';
 import type { CampaignLedger, StatKey } from '../../types/game';
 
 interface PilotDossierTabProps {
   campaign: CampaignLedger;
   onUpgradeStat: (stat: StatKey) => void;
+  onSelectTalkChoice: (talk: CrewTalk, choice: CrewTalkChoice) => void;
+  onReplayPrologue: () => void;
 }
 
 const STAT_KEYS: StatKey[] = ['gunnery', 'reflexes', 'thermalDiscipline', 'nerve'];
 
-export function PilotDossierTab({ campaign, onUpgradeStat }: PilotDossierTabProps) {
+export function PilotDossierTab({
+  campaign,
+  onUpgradeStat,
+  onSelectTalkChoice,
+  onReplayPrologue,
+}: PilotDossierTabProps) {
   const origin = ORIGINS[campaign.origin];
   const motivation = MOTIVATIONS[campaign.motivation];
   const chassis = CHASSIS[campaign.chassis];
@@ -117,9 +126,17 @@ export function PilotDossierTab({ campaign, onUpgradeStat }: PilotDossierTabProp
         </p>
       </div>
 
-      <p className="pt-1 text-center text-xs text-[#8C9187]">
-        Crew roster expands later.
-      </p>
+      <CrewRoster campaign={campaign} onSelectTalkChoice={onSelectTalkChoice} />
+
+      <div className="pt-2 text-center">
+        <button
+          type="button"
+          onClick={onReplayPrologue}
+          className="min-h-[44px] px-4 font-stencil text-xs font-semibold tracking-[0.14em] text-[#A2A496] underline decoration-[#4E5B45] underline-offset-4 transition-colors hover:text-[#D69A3A] hover:decoration-[#D69A3A]"
+        >
+          REPLAY PROLOGUE
+        </button>
+      </div>
     </section>
   );
 }

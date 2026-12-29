@@ -9,6 +9,7 @@ interface StoryViewportImageProps {
   heightClass?: string;
   badge?: string;
   className?: string;
+  drift?: boolean;
 }
 
 export function StoryViewportImage({
@@ -18,6 +19,7 @@ export function StoryViewportImage({
   heightClass,
   badge,
   className = '',
+  drift = false,
 }: StoryViewportImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -83,7 +85,7 @@ export function StoryViewportImage({
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setHasError(true)}
-        className="relative z-10 h-full w-full object-contain"
+        className={`relative z-10 h-full w-full object-contain ${drift ? 'prologue-drift' : ''}`}
       />
       {badge ? (
         <div className="pointer-events-none absolute bottom-2 left-2 z-20 border border-[#4E5B45] bg-[#0E110E]/85 px-2 py-0.5 font-stencil text-[11px] tracking-[0.1em] text-[#D8D7C8]">

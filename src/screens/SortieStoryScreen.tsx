@@ -247,6 +247,11 @@ export function SortieStoryScreen() {
                     {para}
                   </p>
                 ))}
+                {beat.phase === 'PRE_SORTIE_BRIEFING' && snapshot.buzzed ? (
+                  <p className="border-l-2 border-[#D69A3A]/70 pl-2.5 text-xs italic text-[#D69A3A]/90">
+                    Doc&apos;s pour is still sitting behind your eyes.
+                  </p>
+                ) : null}
               </div>
 
               {beat.dialogue.length > 0 ? (

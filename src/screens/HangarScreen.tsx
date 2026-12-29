@@ -46,6 +46,8 @@ export function HangarScreen() {
     dismissInvoice,
     setCodexOpen,
     markCodexSeen,
+    answerCrewTalk,
+    openPrologueReplay,
   } = useGame();
 
   if (!activeCampaign) return null;
@@ -194,6 +196,8 @@ export function HangarScreen() {
             <PilotDossierTab
               campaign={activeCampaign}
               onUpgradeStat={upgradePilotStat}
+              onSelectTalkChoice={answerCrewTalk}
+              onReplayPrologue={openPrologueReplay}
             />
           ) : null}
 

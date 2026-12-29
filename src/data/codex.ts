@@ -228,6 +228,24 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
 
   // PILOTS & CREW
   {
+    id: 'crew_standing',
+    title: 'CREW & STANDING',
+    category: 'PILOTS & CREW',
+    keywords: ['crew', 'standing', 'attitude', 'cold', 'wary', 'steady', 'warm', 'trusted', 'talks', 'smoking', 'drinking', 'bay 2'],
+    summary: 'How the Bay 2 crew reads you over time and why conversations in the bay matter.',
+    defaultUnlocked: true,
+    sections: [
+      {
+        heading: 'Attitude & Word Labels',
+        body: 'Bay 2 grades trust in plain words: COLD, WARY, STEADY, WARM, and TRUSTED. Where you came from shapes first impressions, and your calls in the field and in bay conversations move how each person treats you.',
+      },
+      {
+        heading: 'Off-Duty Choices',
+        body: 'Small habits around the grate or the med-bay doorway—including smoking or drinking—are choices you can take or turn down. Some carry minor effects into your next sortie, without rewriting who you are on paper.',
+      },
+    ],
+  },
+  {
     id: 'crew_west',
     title: 'GUNTHER WEST',
     category: 'PILOTS & CREW',

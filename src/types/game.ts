@@ -14,7 +14,7 @@ export type StakesMode = 'CONTRACTOR' | 'MANUAL_EJECT' | 'IRONMAN';
 
 export type DifficultyMode = 'STANDARD' | 'HARD';
 
-export type AppScreen = 'START_MENU' | 'NEW_CAMPAIGN' | 'HANGAR' | 'SORTIE';
+export type AppScreen = 'START_MENU' | 'NEW_CAMPAIGN' | 'PROLOGUE' | 'HANGAR' | 'SORTIE';
 
 export type HangarTab = 'OPS' | 'LOADOUT' | 'CREW' | 'SHOP' | 'LEDGER';
 
@@ -93,6 +93,7 @@ import type {
   WingmanChip,
 } from './combat';
 import type { SnapshotDebriefState } from './debrief';
+import type { RomanceRecord, ViceState } from './crew';
 import type {
   LedgerEntry,
   LoadoutConfig,
@@ -146,10 +147,12 @@ export interface ActiveSortieSnapshot {
   debrief: SnapshotDebriefState | null;
   recentSquadActionKeys: Record<string, string[]>;
   deployedCompanionIds: string[];
+  // Schema v5 vice effect snapshot
+  buzzed?: boolean;
 }
 
 export interface CampaignLedger {
-  schemaVersion: 4;
+  schemaVersion: 5;
   slotId: number;
   callsign: string;
   origin: OriginId;
@@ -177,10 +180,17 @@ export interface CampaignLedger {
   updatedAtMs: number;
   lastSaveLabel: string;
   activeSortie: ActiveSortieSnapshot | null;
+  // Schema v5 prologue, crew talks, romance & vice state
+  prologueSeen: boolean;
+  crewTalksDone: string[];
+  crewTalkChoices: Record<string, string>;
+  crewRespectDelta: Record<string, number>;
+  romance: RomanceRecord;
+  vice: ViceState;
 }
 
 export interface SaveStoreState {
-  schemaVersion: 4;
+  schemaVersion: 5;
   slots: [CampaignLedger | null, CampaignLedger | null, CampaignLedger | null];
   lastActiveSlotId: number | null;
 }

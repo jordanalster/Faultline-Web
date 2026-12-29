@@ -81,7 +81,10 @@ export function previewChoiceOdds(choice: ChoiceOption, ctx: OddsContext): OddsP
   const hurtTags: string[] = [];
 
   if (choice.stat) {
-    const statValue = stats[choice.stat];
+    const statValue =
+      choice.stat === 'nerve' && snapshot.buzzed
+        ? Math.max(1, stats.nerve - 1)
+        : stats[choice.stat];
     const pilotMod = clamp((statValue - 5) * 2, -6, 30);
     chance += pilotMod;
 

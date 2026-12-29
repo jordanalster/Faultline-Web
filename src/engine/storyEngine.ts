@@ -101,6 +101,7 @@ export function startSortie(ledger: CampaignLedger, contractId: string, nowMs = 
     debrief: null,
     recentSquadActionKeys: {},
     deployedCompanionIds: ['rossi', 'teague'],
+    buzzed: Boolean(ledger.vice?.buzzedNextSortie),
   };
 }
 

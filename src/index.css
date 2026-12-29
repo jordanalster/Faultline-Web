@@ -213,3 +213,23 @@ body,
 .animate-hud-bar-pulse {
   animation: hudBarPulse 0.4s ease-out 1;
 }
+
+@keyframes prologueDrift {
+  0% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+.prologue-drift {
+  animation: prologueDrift 16s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prologue-drift {
+    animation: none !important;
+    transform: none !important;
+  }
+}

@@ -14,6 +14,11 @@ import {
   createScaledArmorFromHull,
   syncLegacyAmmoTotals,
 } from './combatSim';
+import {
+  createDefaultRomance,
+  createDefaultVice,
+  createEmptyRomanceState,
+} from './crewRelations';
 import type {
   ActiveSortieSnapshot,
   CampaignLedger,
@@ -24,11 +29,12 @@ import type {
   StakesMode,
 } from '../types/game';
 import type { ArmorSections, CombatLogEntry, PdatState, WingmanChip } from '../types/combat';
+import type { RomanceRecord, RomanceState, ViceState } from '../types/crew';
 import type { ClosingReplyId, SnapshotDebriefState } from '../types/debrief';
 import type { LedgerEntry, LoadoutConfig, RefillInvoice } from '../types/hangar';
 
 export const SAVE_STORAGE_KEY = 'faultline_web_saves_v1';
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 function emptyStore(): SaveStoreState {
   return {
@@ -351,6 +357,41 @@ function normalizeSnapshot(
     debrief,
     recentSquadActionKeys,
     deployedCompanionIds,
+    buzzed: Boolean(s.buzzed),
+  };
+}
+
+function normalizeRomanceState(raw: unknown): RomanceState {
+  const empty = createEmptyRomanceState();
+  if (!raw || typeof raw !== 'object') return empty;
+  const r = raw as Partial<RomanceState>;
+  return {
+    interest: Boolean(r.interest),
+    gate1: Boolean(r.gate1),
+    gate2: Boolean(r.gate2),
+    gate3: Boolean(r.gate3),
+    locked: Boolean(r.locked),
+    nightTogether: Boolean(r.nightTogether),
+    closed: Boolean(r.closed),
+  };
+}
+
+function normalizeRomance(raw: unknown): RomanceRecord {
+  if (!raw || typeof raw !== 'object') return createDefaultRomance();
+  const r = raw as Partial<RomanceRecord>;
+  return {
+    teague: normalizeRomanceState(r.teague),
+    priya: normalizeRomanceState(r.priya),
+  };
+}
+
+function normalizeVice(raw: unknown): ViceState {
+  if (!raw || typeof raw !== 'object') return createDefaultVice();
+  const v = raw as Partial<ViceState>;
+  return {
+    smokedCount: typeof v.smokedCount === 'number' && Number.isFinite(v.smokedCount) ? Math.max(0, Math.floor(v.smokedCount)) : 0,
+    drankCount: typeof v.drankCount === 'number' && Number.isFinite(v.drankCount) ? Math.max(0, Math.floor(v.drankCount)) : 0,
+    buzzedNextSortie: Boolean(v.buzzedNextSortie),
   };
 }
 
@@ -378,10 +419,10 @@ function normalizeCampaign(
     ? c.completedContractIds.filter((id): id is string => typeof id === 'string')
     : [];
 
-  const normalizedLoadoutResult = normalizeLoadout(c.loadout, chassis, migrated);
+  const normalizedLoadoutResult = normalizeLoadout(c.loadout, chassis, schemaNum < 4);
   let loadout = normalizedLoadoutResult.loadout;
   let partMigrated = normalizedLoadoutResult.migrated;
-  const allowScoutMigration = migrated || normalizedLoadoutResult.hasLegacyTorsoFields;
+  const allowScoutMigration = schemaNum < 4 || normalizedLoadoutResult.hasLegacyTorsoFields;
 
   const mapSlotId = (id: string): string => {
     const next = mapLegacyPartId(id, chassis, allowScoutMigration);
@@ -509,6 +550,26 @@ function normalizeCampaign(
       updatedAtMs: typeof c.updatedAtMs === 'number' ? c.updatedAtMs : Date.now(),
       lastSaveLabel: typeof c.lastSaveLabel === 'string' ? c.lastSaveLabel : 'HANGAR',
       activeSortie,
+      prologueSeen: schemaNum < 5 ? true : Boolean(c.prologueSeen),
+      crewTalksDone: Array.isArray(c.crewTalksDone)
+        ? Array.from(new Set(c.crewTalksDone.filter((id): id is string => typeof id === 'string')))
+        : [],
+      crewTalkChoices:
+        c.crewTalkChoices && typeof c.crewTalkChoices === 'object'
+          ? Object.fromEntries(
+              Object.entries(c.crewTalkChoices).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+            )
+          : {},
+      crewRespectDelta:
+        c.crewRespectDelta && typeof c.crewRespectDelta === 'object'
+          ? Object.fromEntries(
+              Object.entries(c.crewRespectDelta).filter(
+                (entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])
+              )
+            )
+          : {},
+      romance: normalizeRomance(c.romance),
+      vice: normalizeVice(c.vice),
     },
   };
 }
