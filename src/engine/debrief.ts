@@ -59,20 +59,32 @@ export function computeRepairCost(
   return { hullLostFraction, repairCostCr, emergencyTow };
 }
 
-function pickVariant(options: string[], seedKey: string): string {
-  if (options.length === 0) return '';
-  return options[hashString(seedKey) % options.length];
+function pickVariant(options: (string | null)[], seedKey: string): string | null {
+  if (options.length === 0) return null;
+  const picked = options[hashString(seedKey) % options.length];
+  return picked && picked.trim().length > 0 ? picked : null;
 }
 
 function pickVariantFromSet(
-  set: { victory: string[]; retreatOrEject: string[]; kia: string[]; byFlag?: Record<string, string> },
+  set: {
+    victory: (string | null)[];
+    retreatOrEject: (string | null)[];
+    kia: (string | null)[];
+    byFlag?: Record<string, string | null>;
+    byContract?: Record<string, Partial<Record<DebriefOutcome, string | null>>>;
+  },
   outcome: DebriefOutcome,
   flags: Record<string, boolean>,
-  seedKey: string
-): string {
+  seedKey: string,
+  contractId?: string
+): string | null {
+  if (contractId && set.byContract?.[contractId] && outcome in set.byContract[contractId]!) {
+    const pinned = set.byContract[contractId]![outcome];
+    return pinned && pinned.trim().length > 0 ? pinned : null;
+  }
   if (set.byFlag) {
     for (const [flag, line] of Object.entries(set.byFlag)) {
-      if (flags[flag]) return line;
+      if (flags[flag]) return line && line.trim().length > 0 ? line : null;
     }
   }
   if (outcome === 'VICTORY') return pickVariant(set.victory, seedKey);
@@ -108,23 +120,42 @@ export function buildWarRoomDebrief(
   const settlementKey = getSettlementKey(snapshot);
   const outcome = deriveDebriefOutcome(snapshot, campaign.stakesMode);
   const isKia = outcome === 'KIA';
-  const combinedFlags = { ...campaign.storyFlags, ...snapshot.pendingFlags };
+  const sortieFlags = snapshot.pendingFlags;
 
-  // 1. Table lines: Gunther West, deployed combat wingmen, support (Doc or Priya).
+  // 1. Table lines: Gunther West, deployed combat wingmen, support (Doc or Priya only when warranted).
   const tableLines: DebriefTableLine[] = [];
-  tableLines.push({
-    id: 'west',
-    speaker: 'GUNTHER_WEST',
-    name: 'Gunther West',
-    callsign: 'BROKER · BAY 2',
-    text: pickVariantFromSet(WEST_DEBRIEF_LINES, outcome, combinedFlags, `${settlementKey}_west`),
-    accentText: 'text-[#D69A3A]',
-    accentBorder: 'border-[#D69A3A]/60',
-  });
+  const westText = pickVariantFromSet(
+    WEST_DEBRIEF_LINES,
+    outcome,
+    sortieFlags,
+    `${settlementKey}_west`,
+    snapshot.contractId
+  );
+  if (westText) {
+    tableLines.push({
+      id: 'west',
+      speaker: 'GUNTHER_WEST',
+      name: 'Gunther West',
+      callsign: 'BROKER · BAY 2',
+      text: westText,
+      accentText: 'text-[#D69A3A]',
+      accentBorder: 'border-[#D69A3A]/60',
+    });
+  }
 
   for (const pilotId of getWingmanList(snapshot)) {
+    const deadKey = pilotId === 'teague' ? 'tig' : pilotId;
+    if (campaign.storyFlags[`${deadKey}_dead`] || campaign.storyFlags[`${pilotId}_dead`]) continue;
     const meta = PILOT_META[pilotId];
     const lineSet = PILOT_DEBRIEF_LINES[pilotId];
+    const pilotText = pickVariantFromSet(
+      lineSet,
+      outcome,
+      sortieFlags,
+      `${settlementKey}_${pilotId}`,
+      snapshot.contractId
+    );
+    if (!pilotText) continue;
     const accentText =
       meta.accent === 'green'
         ? 'text-[#7DA36B]'
@@ -143,39 +174,51 @@ export function buildWarRoomDebrief(
       speaker: pilotId === 'rossi' ? 'ROSSI' : pilotId === 'teague' ? 'TIG' : 'SYSTEM',
       name: meta.name,
       callsign: meta.callsign,
-      text: pickVariantFromSet(lineSet, outcome, combinedFlags, `${settlementKey}_${pilotId}`),
+      text: pilotText,
       accentText,
       accentBorder,
     });
   }
 
-  // Support line: Doc if hull lost >= 45% or ejected; otherwise Priya.
+  // Support line: Doc only on heavy damage (>= 45% hull lost) or eject; Priya only when she has a signal event.
   const { hullLostFraction, repairCostCr, emergencyTow } = computeRepairCost(
     snapshot.hull,
     snapshot.maxHull,
     outcome
   );
-  const useDoc = hullLostFraction >= 0.45 || outcome === 'EJECTED';
+  const useDoc = outcome === 'EJECTED' || (outcome !== 'KIA' && hullLostFraction >= 0.45);
   if (useDoc) {
-    tableLines.push({
-      id: 'doc',
-      speaker: 'DOC',
-      name: 'Doc',
-      callsign: 'BAY MEDIC',
-      text: pickVariant(DOC_DEBRIEF_LINES, `${settlementKey}_doc`),
-      accentText: 'text-[#D8D7C8]',
-      accentBorder: 'border-[#4E5B45]',
-    });
+    const docText = pickVariant(DOC_DEBRIEF_LINES, `${settlementKey}_doc`);
+    if (docText) {
+      tableLines.push({
+        id: 'doc',
+        speaker: 'DOC',
+        name: 'Doc',
+        callsign: 'BAY MEDIC',
+        text: docText,
+        accentText: 'text-[#D8D7C8]',
+        accentBorder: 'border-[#4E5B45]',
+      });
+    }
   } else {
-    tableLines.push({
-      id: 'priya',
-      speaker: 'STATIC',
-      name: 'Priya Nair',
-      callsign: 'STATIC-4',
-      text: pickVariant(PRIYA_DEBRIEF_LINES, `${settlementKey}_priya`),
-      accentText: 'text-[#7DA36B]',
-      accentBorder: 'border-[#7DA36B]/55',
-    });
+    const priyaText = pickVariantFromSet(
+      PRIYA_DEBRIEF_LINES,
+      outcome,
+      sortieFlags,
+      `${settlementKey}_priya`,
+      snapshot.contractId
+    );
+    if (priyaText && !campaign.storyFlags.priya_dead) {
+      tableLines.push({
+        id: 'priya',
+        speaker: 'STATIC',
+        name: 'Priya Nair',
+        callsign: 'STATIC-4',
+        text: priyaText,
+        accentText: 'text-[#7DA36B]',
+        accentBorder: 'border-[#7DA36B]/55',
+      });
+    }
   }
 
   // 2. Contract settlement math
@@ -277,7 +320,7 @@ export function buildWarRoomDebrief(
     debtAddedCr,
     debtAfterCr,
     brokerInterestCr,
-    guntherSummaryLine: pickVariant(GUNTHER_SUMMARY_LINES, `${settlementKey}_sum`),
+    guntherSummaryLine: pickVariant(GUNTHER_SUMMARY_LINES, `${settlementKey}_sum`) ?? '',
     xpTotal: xpBreak.total,
     xpLines,
     unspentXpAfter,

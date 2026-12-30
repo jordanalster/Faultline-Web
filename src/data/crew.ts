@@ -26,7 +26,7 @@ export const CREW_DEFS: Record<CrewId, CrewMemberDef> = {
       CASHIERED_REGULAR: 46,
     },
     originAttitudeLine: {
-      LEASE_BOUND: "Your paper came with interest. Pay it down and we'll get along fine.",
+      LEASE_BOUND: "Your debt came with interest. Pay it down and we'll get along.",
       RIM_SCAVENGER: 'Salvors read a wreck fast. Just log what you pull.',
       CASHIERED_REGULAR: 'Whatever the army wrote in your file, I read the sortie sheet.',
     },
@@ -64,8 +64,8 @@ export const CREW_DEFS: Record<CrewId, CrewMemberDef> = {
       CASHIERED_REGULAR: 42,
     },
     originAttitudeLine: {
-      LEASE_BOUND: 'Leash. Cute seal on your hatch.',
-      RIM_SCAVENGER: "Copper-pryer. Let's see you hold a lane.",
+      LEASE_BOUND: "Cute bank seal on your hatch, Leash. Don't scratch it.",
+      RIM_SCAVENGER: "Scrapper, huh? Let's see if you can actually hold a lane.",
       CASHIERED_REGULAR: "Textbook. The Sinks don't grade posture.",
     },
   },
@@ -84,7 +84,7 @@ export const CREW_DEFS: Record<CrewId, CrewMemberDef> = {
       CASHIERED_REGULAR: 48,
     },
     originAttitudeLine: {
-      LEASE_BOUND: "Your contract's loud on paper. You're quiet on the band. Good.",
+      LEASE_BOUND: "You don't talk much on the radio. I appreciate that.",
       RIM_SCAVENGER: 'You know the dead channels. Tell me if one wakes up.',
       CASHIERED_REGULAR: 'Army radio habits. Clean, at least.',
     },
@@ -144,11 +144,11 @@ export const CREW_TALKS: CrewTalk[] = [
     openingLines: [
       {
         speaker: 'Gunther West',
-        text: "Pull up a stool. Better you read the red column while the coffee's still hot.",
+        text: "Pull up a stool. Might as well look at what you owe while the coffee's still hot.",
       },
       {
         speaker: 'Gunther West',
-        text: "Ironway pays on cleared spans. Repair bills and brass come straight out of Bay 2's book before anything touches your principal.",
+        text: "Ironway pays when the track's open. Repairs and ammo come off the top before a dime touches your debt.",
       },
     ],
     choices: [
@@ -158,16 +158,16 @@ export const CREW_TALKS: CrewTalk[] = [
         playerLine: 'Which jobs do you push back across the desk?',
         replySpeaker: 'Gunther West',
         replyText:
-          "Clearance sweeps inside occupied tenements. Corporate hush-jobs with unmarked crates. We take dirty rail work, not slaughter. Keeps the lights on and lets Rossi sleep.",
+          "Evictions. Hush-jobs with unmarked crates. We take dirty rail work, not murder. Keeps the lights on and lets Rossi sleep.",
         respectDelta: 2,
       },
       {
         id: 'west_ledger_burners',
         label: 'Ask how long Burners usually last.',
-        playerLine: 'Give me the honest average on a fresh sheet.',
+        playerLine: 'How long do new Burners usually last?',
         replySpeaker: 'Gunther West',
         replyText:
-          "Three sorties before they panic and cook their core, or two months before the interest swallows them. Don't look at the average. Read the span ahead of you.",
+          "Three fights before they panic and cook themselves in the torso, or two months before the interest buries them. Don't think about the odds. Just survive the next job.",
         respectDelta: 1,
       },
       {
@@ -189,26 +189,26 @@ export const CREW_TALKS: CrewTalk[] = [
     openingLines: [
       {
         speaker: 'Gunther West',
-        text: 'Viaduct ticket is stamped and filed. Repairs ate more margin than I wanted, but the bay stays open another week.',
+        text: "Ironway paid up. Repairs took a bigger bite than I hoped, but the lights stay on another week.",
       },
     ],
     choices: [
       {
         id: 'west_after_repairs',
         label: 'Ask why repair steel costs so much.',
-        playerLine: 'Why are we paying Rim prices for welded yard plate?',
+        playerLine: 'Why does patch steel cost so damn much down here?',
         replySpeaker: 'Gunther West',
         replyText:
-          'Because K-Trust owns the freight lift that brings the torch gas down. You pay the tariff or you weld with rain.',
+          "Because K-Trust owns the lift that brings the gas down. You pay what they ask or you don't weld.",
         respectDelta: 1,
       },
       {
         id: 'west_after_next',
         label: 'Tell him to line up the next job.',
-        playerLine: "Keep the contracts coming. I didn't sit down to stare at red ink.",
+        playerLine: "Line up the next job. I didn't come here to sit around.",
         replySpeaker: 'Gunther West',
         replyText:
-          "Easy. Let the paint dry on the frame first. When Ironway clears the next span, you'll be the first to know.",
+          "Relax. Let the welds cool first. Soon as another job comes in, you'll know.",
         respectDelta: 2,
       },
     ],
@@ -222,17 +222,17 @@ export const CREW_TALKS: CrewTalk[] = [
     openingLines: [
       {
         speaker: 'Sgt. John Rossi',
-        text: 'Check your tie-rod pins before the gantry lowers. On wet rail, a loose bolt turns a sidestep into a yard sale.',
+        text: "Check your leg pins before we roll out. One loose bolt on wet rail and you're flat on your face.",
       },
     ],
     choices: [
       {
         id: 'rossi_spacing_point',
         label: 'Ask what he expects on point.',
-        playerLine: 'How do you want the line run once we leave the deck?',
+        playerLine: 'What do you want from me on point?',
         replySpeaker: 'Sgt. John Rossi',
         replyText:
-          'Forty meters between hulls. Call heat before it hits red, never stop on an expansion joint, and trust the PDAT turrets to catch the cheap spools.',
+          "Forty meters between rigs. Call your heat before you cook, don't stop on a joint, and let the point-defense handle the wired drones.",
         respectDelta: 2,
       },
       {
@@ -251,11 +251,11 @@ export const CREW_TALKS: CrewTalk[] = [
         replyText: "Fair enough. Let's see how it holds up in sleet.",
         originReplyText: {
           LEASE_BOUND:
-            "Fair enough. Just remember a debt doesn't care how fast you burn your seals.",
+            "Alright. Just don't rush a shot because you're worried about what you owe Gunther.",
           RIM_SCAVENGER:
-            'Salvor eyes help on dark spans. Keep calling out cracked sleepers before I step on them.',
+            "You've got good eyes for bad footing. Keep calling it out before I step in a hole.",
           CASHIERED_REGULAR:
-            "Regular drill works until the bridge isn't built to spec. Stay flexible.",
+            "Army drills are fine till the bridge starts falling apart. Stay loose.",
         },
         respectDelta: 2,
       },
@@ -269,14 +269,14 @@ export const CREW_TALKS: CrewTalk[] = [
     openingLines: [
       {
         speaker: 'Sgt. John Rossi',
-        text: "Doc tried to ground my knee for forty-eight hours over a bruise from the damper. Told him the viaduct doesn't pause for ice packs.",
+        text: "Doc tried to bench me for two days over a bad knee. Told him the bills don't wait for ice packs.",
       },
     ],
     choices: [
       {
         id: 'rossi_doc_listen',
         label: 'Side with Doc.',
-        playerLine: 'He keeps the joints working so nobody stalls mid-span.',
+        playerLine: "He's just trying to keep you from locking up mid-fight.",
         replySpeaker: 'Sgt. John Rossi',
         replyText:
           "He's a pain. He's also why I'm walking. Don't tell him I said that.",
@@ -302,17 +302,17 @@ export const CREW_TALKS: CrewTalk[] = [
     openingLines: [
       {
         speaker: 'Teague "Tig"',
-        text: 'Before you unpack your kit: I have fifty on you making it past three jobs. West thinks I have a cruel streak.',
+        text: "Hey, rookie—just so you know, I put fifty credits on you lasting past three jobs. Gunther called me heartless.",
       },
     ],
     choices: [
       {
         id: 'teague_bet_take',
         label: 'Take the bet.',
-        playerLine: 'Put another fifty down that I clear the ledger first.',
+        playerLine: "Put another fifty on me paying off my debt before you do.",
         replySpeaker: 'Teague "Tig"',
         replyText:
-          "Hah. Expensive mouth for a fresh hatch. Fine. Don't die on my flank or I have to collect off West.",
+          "Big talk for a rookie. Deal. Don't get yourself killed out there or I'm out a hundred credits.",
         respectDelta: 2,
       },
       {
@@ -325,11 +325,11 @@ export const CREW_TALKS: CrewTalk[] = [
       },
       {
         id: 'teague_bet_why',
-        label: 'Ask why she bets on new pilots.',
+        label: 'Ask why she bets on new Burners.',
         playerLine: "You don't actually care about the fifty credits, do you?",
         replySpeaker: 'Teague "Tig"',
         replyText:
-          "If I bet on you to last, it makes me look out when things turn ugly. Easier than admitting nobody here likes sweeping out an empty rack.",
+          "If I've got money on you, I've got an excuse to pull you out of the fire. Beats cleaning out another empty bunk.",
         respectDelta: 3,
         romanceInterest: 'teague',
         setFlags: ['rom_teague_interest'],
@@ -344,23 +344,23 @@ export const CREW_TALKS: CrewTalk[] = [
     openingLines: [
       {
         speaker: 'Teague "Tig"',
-        text: 'My calves still hum from those rail gaps. Redline always shows up right when the sleet turns sideways.',
+        text: "My legs are still buzzing from that viaduct. Redline always shows up right when you're already beat to hell.",
         flagText: [
           {
             flag: '1a_spared_kid',
-            text: 'My calves still hum from those rail gaps. Letting that kid walk off the span took guts—or soft wiring. Either way, Redline noticed.',
+            text: "Letting that kid walk off the span took guts—or a soft head. Either way, word gets around.",
           },
           {
             flag: '1a_turned_in_kid',
-            text: "My calves still hum from those rail gaps. Handing a half-cooked kid to Ironway's rail guards leaves a sour taste, even if it pads Gunther's ledger.",
+            text: "Still can't believe you handed that kid to the rail guards. Don't care what Gunther says, it felt slimy.",
           },
           {
             flag: '1a_stripped_gyro',
-            text: "My calves still hum from those rail gaps. Pulling his gyro before cutting him loose—cold math, rookie. You'll last down here.",
+            text: "Stripping a kid's gyro while he's still shaking in the dirt? Cold, rookie. You might actually last down here.",
           },
           {
             flag: 'op1a_fired_at_rourke',
-            text: 'My calves still hum from those rail gaps. Shooting back at Ashhound through concrete dust? Crazy, yeah—but it kept him off my tail.',
+            text: "You actually shot back at Rourke through all that dust. You're crazy, rookie—and thanks, it kept him off me.",
           },
         ],
       },
@@ -372,7 +372,7 @@ export const CREW_TALKS: CrewTalk[] = [
         playerLine: 'You ran that flank pack past the yellow mark.',
         replySpeaker: 'Teague "Tig"',
         replyText:
-          "Seals smelled like fried copper, not fire. Give me an hour with a wrench and she'll skip cleaner tomorrow.",
+          "Smelled like burnt wire, not fire, thank God. Give me an hour with a wrench and she'll be fine.",
         respectDelta: 2,
       },
       {
@@ -381,7 +381,7 @@ export const CREW_TALKS: CrewTalk[] = [
         playerLine: 'Rourke waited to see if we broke formation first.',
         replySpeaker: 'Teague "Tig"',
         replyText:
-          "Yeah. He's a vulture in a clean coat. Next time we meet him, I want the side angle earlier.",
+          "Guy's a vulture. Next time we run into him, draw his fire so I can actually put a spike in his side.",
         originReplyText: {
           CASHIERED_REGULAR:
             "Yeah. And you didn't salute him either, Textbook. That counts for something.",
@@ -399,17 +399,17 @@ export const CREW_TALKS: CrewTalk[] = [
     openingLines: [
       {
         speaker: 'Priya Nair',
-        text: "Don't lean on the middle cabinet. The solder joints rattle and I lose three kilohertz of clean rain floor.",
+        text: "Don't lean on that rack—the solder's loose and I lose half my audio when it rattles.",
       },
     ],
     choices: [
       {
         id: 'priya_band_listen',
         label: 'Ask what she listens for.',
-        playerLine: 'How do you pick a drone out of all that sleet hiss?',
+        playerLine: 'How do you even hear drones through all that rain?',
         replySpeaker: 'Priya Nair',
         replyText:
-          "Cheap rotors whistle differently off brick than iron. Fiber-optic spools can't be jammed, so ears and waterfall spikes are all we get before they dive.",
+          "Cheap rotors whine differently off brick. Nobody's jammer touches a wired drone, so I have to catch them by ear before they dive.",
         respectDelta: 2,
       },
       {
@@ -418,7 +418,7 @@ export const CREW_TALKS: CrewTalk[] = [
         playerLine: 'At least you sound calm when everything else starts screaming.',
         replySpeaker: 'Priya Nair',
         replyText:
-          'Practice and bad coffee. Try keeping your own channel clear when you talk, please.',
+          "Practice and bad coffee. Just keep your own radio clear when things get loud, alright?",
         flattery: true,
         respectDelta: 0,
       },
@@ -428,7 +428,7 @@ export const CREW_TALKS: CrewTalk[] = [
         playerLine: 'Why does the far rail buoy still ping once an hour?',
         replySpeaker: 'Priya Nair',
         replyText:
-          "Nobody else asked about that tone. It isn't wind—the housing shifted two weeks ago right over the Fracture vent. I keep a quiet log in case the deep sensors start agreeing with it.",
+          "Nobody else noticed that ping. The housing shifted two weeks ago right over the Fracture. I'm logging it in case the ground down there is actually moving.",
         respectDelta: 3,
         romanceInterest: 'priya',
         setFlags: ['rom_priya_interest'],
@@ -443,19 +443,19 @@ export const CREW_TALKS: CrewTalk[] = [
     openingLines: [
       {
         speaker: 'Priya Nair',
-        text: "I saved the viaduct strip before the tape looped. Three spool spikes before the brick wall swallowed your return.",
+        text: "I kept the tape from the viaduct. Thought I lost you behind that brick wall for a second.",
         flagText: [
           {
             flag: '1a_logged_rourke_baffle',
-            text: "I pulled Rourke's thermal baffle profile off the viaduct strip before the tape looped. Clean military harmonics—Bay 9 isn't buying surplus.",
+            text: "I pulled Rourke's heat signature off the tape. That's military gear, not salvage—Bay 9 has somebody backing them.",
           },
           {
             flag: 'op1a_stealth_approach',
-            text: 'Saved the viaduct strip before it looped. Killing your thrusters past the culvert gave me four extra seconds on those fiber spools.',
+            text: "I kept the tape from the viaduct. Cutting your thrusters by the culvert gave me four extra seconds to catch those drones. Good thinking.",
           },
           {
             flag: '1a_shielded_kid',
-            text: "Saved the viaduct strip before it looped. Putting your torso in front of Rourke's dart for a Burner kid wasn't on the contract sheet.",
+            text: "I kept the tape. Putting your mech between Rourke and that kid wasn't in the contract—I was sure he was going to shoot through you.",
           },
         ],
       },
@@ -467,7 +467,7 @@ export const CREW_TALKS: CrewTalk[] = [
         playerLine: 'Without your warning we would have caught the first two blind.',
         replySpeaker: 'Priya Nair',
         replyText:
-          "I sit behind concrete while you catch shrapnel. Calling the dive is the least the rack can do.",
+          "I'm sitting behind concrete while you're getting shot at. Calling them out is the least I can do.",
         respectDelta: 2,
       },
       {
@@ -476,7 +476,7 @@ export const CREW_TALKS: CrewTalk[] = [
         playerLine: 'Did Rourke say anything else once he backed off?',
         replySpeaker: 'Priya Nair',
         replyText:
-          'Nothing clear. Just a carrier click north toward Bay 9. He likes people guessing.',
+          "Nothing. Just clicked off and headed north toward Bay 9. He's careful on the radio.",
         respectDelta: 1,
       },
     ],
@@ -490,7 +490,7 @@ export const CREW_TALKS: CrewTalk[] = [
     openingLines: [
       {
         speaker: 'Doc',
-        text: 'Air is almost breathable by the grate when the wind turns west. Stops smelling like burnt gear oil for five minutes.',
+        text: "Wind turns west, you can almost breathe out here. Five minutes without smelling burnt oil.",
       },
       {
         speaker: 'Doc',
@@ -504,7 +504,7 @@ export const CREW_TALKS: CrewTalk[] = [
         playerLine: 'You take one and lean against the damp iron rail beside him.',
         replySpeaker: 'Doc',
         replyText:
-          'Tastes like wet rope and pine resin. Better than what Helios pumps down the vent shaft, anyway.',
+          "Tastes like wet rope. Still beats breathing whatever Helios dumps down the vents.",
         respectDelta: 2,
         setFlags: ['vice_smoked'],
         viceAction: 'smoke',
@@ -514,7 +514,7 @@ export const CREW_TALKS: CrewTalk[] = [
         label: 'Not tonight.',
         playerLine: 'Pass on the smoke and keep your hands warm in your pockets.',
         replySpeaker: 'Doc',
-        replyText: 'Smart. Lungs are already paying rent down here without my help.',
+        replyText: "Smart. Air down here's already killing you without my help.",
         respectDelta: 0,
         setFlags: ['vice_declined_smoke'],
         viceAction: 'decline_smoke',
@@ -529,7 +529,7 @@ export const CREW_TALKS: CrewTalk[] = [
     openingLines: [
       {
         speaker: 'Doc',
-        text: 'Harness marks fade in two days. Stiff knees take longer. He tips a dented tin mug toward you—smells sharply of rye and orange peel.',
+        text: "Bruises fade in a couple days. The shakes take longer. He tips a dented tin mug your way—smells like cheap rye.",
       },
     ],
     choices: [
@@ -539,7 +539,7 @@ export const CREW_TALKS: CrewTalk[] = [
         playerLine: 'You take a slow pull and hand the mug back.',
         replySpeaker: 'Doc',
         replyText:
-          "Careful with that before you climb back into the torso hatch. Keeps the hands steady tonight; makes tomorrow's optics feel brighter than they should.",
+          "Don't drink before you climb in the seat. Steadies your hands tonight, makes the cameras hurt your eyes tomorrow.",
         respectDelta: 2,
         setFlags: ['vice_drank'],
         viceAction: 'drink',

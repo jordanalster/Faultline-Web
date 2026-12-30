@@ -37,13 +37,13 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'GUNTHER_WEST',
           name: 'Gunther West',
           callsign: 'BROKER · BAY 2',
-          text: 'Ironway pays eighteen thousand to clear the west viaduct before the 18:00 ore railer rolls. Keep your feet on the deck plates and bring back a working switchhouse seal.',
+          text: "Ironway's paying eighteen grand to clear the west viaduct before the six o'clock train. Don't wreck the rigs, and find out why the switchhouse went quiet.",
         },
         {
           speaker: 'ROSSI',
           name: 'Sgt. John Rossi',
           callsign: 'ROSSI-02',
-          text: 'You walk point. Forty-meter spacing off my bow. Watch the brick switchhouse on the north pier—whoever\'s holding the span strung fiber-optic drones out the upper louvres where jamming does nothing.',
+          text: "You're on point. Stay forty meters ahead of me. Watch that brick switchhouse on the north pier—if they've got wired drones up there, jamming won't touch them.",
         },
         {
           speaker: 'TIG',
@@ -52,11 +52,11 @@ export const OP_1A_SAMPLE: SortieScript = {
           text: 'Easy pace out there, rookie.',
           originText: {
             LEASE_BOUND:
-              'Look at the shiny syndicate seal on your chest hatch, Leash. Try not to melt the bank’s radiators before we reach the first pier.',
+              "Look at that shiny bank seal on your hatch, Leash. Try not to cook your rig before we even hit the first pier.",
             RIM_SCAVENGER:
-              'Just keep your mind on the span, copper-pryer. There’ll be plenty of dead turbines left to strip once Rossi finishes clearing the rail.',
+              "Eyes up, scrapper. You can strip parts after Rossi's done clearing the track.",
             CASHIERED_REGULAR:
-              'Keep it loose, Textbook. Nobody grades your heel alignment out in the Sinks, and the viaduct eats stiff shooters alive.',
+              "Loosen up, Textbook. Nobody out here cares how straight you march—being stiff gets you killed.",
           },
         },
         {
@@ -75,7 +75,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'STATIC',
           name: 'Priya Nair',
           callsign: 'STATIC-4',
-          text: 'Comms check is clean, Bay 2. One snag: the west span weather buoy went dead forty minutes ago. Not storm drift—clean cable cut. Stay alert past Pier Three.',
+          text: "Comms are up. One problem—the west weather buoy went dead forty minutes ago, and the line was cut clean. Watch yourselves past Pier Three.",
         },
       ],
       choices: [
@@ -95,7 +95,7 @@ export const OP_1A_SAMPLE: SortieScript = {
             FAIL: 'Good copy. Stay boring and we all walk back into Bay 2 under our own power.',
           },
           nonRiskyResolutionLine:
-            'Rossi taps the viaduct schematic once. “Good copy. Keep your spacing tight and your optics low. March order is live.”',
+            'Rossi taps the viaduct map once. “Good. Keep your spacing and stay off the skyline. Let’s move.”',
           nextBeatId: 'op1a_b0b_sealin',
         },
         {
@@ -133,7 +133,7 @@ export const OP_1A_SAMPLE: SortieScript = {
             FAIL: 'Priya pulls a second waterfall trace onto the scope.',
           },
           nonRiskyResolutionLine:
-            'Priya tilts her headset. “Two spool hums inside the brick tower, maybe a third on a crawler bed. Someone knew the buoy needed cutting before sleet rolled in.”',
+            'Priya presses one earcup closer. “Two wired drones idling in the brick tower, maybe a third down on the deck. Whoever cut that buoy wasn’t guessing.”',
           nextBeatId: 'op1a_b0b_sealin',
         },
       ],
@@ -162,11 +162,11 @@ export const OP_1A_SAMPLE: SortieScript = {
           text: 'Comm check. Radio discipline starts at the ramp.',
           originText: {
             LEASE_BOUND:
-              "Brass plate's bolted beside your throttle, Debtor. Don't pay interest with your knees.",
+              "Forget the debt plate next to your throttle, rookie. Panic out here and you don't come back.",
             RIM_SCAVENGER:
-              "You know wet iron, Salvor. Let's see if your nerve holds when the metal shoots back.",
+              "You know scrap, rookie. Let's see if your hands stay steady when it shoots back.",
             CASHIERED_REGULAR:
-              "Saw you check the feed latch twice before closing the hatch. Regular-army habit. Keep your spacing clean and I won't ask what got your file redacted.",
+              "Saw you double-check the feed latch before sealing up. Army habit. Hold your spacing and I won't ask why they kicked you out.",
           },
         },
       ],
@@ -234,13 +234,13 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'STATIC',
           name: 'Priya Nair',
           callsign: 'STATIC-4',
-          text: 'Spool whine spiking on your left flank! Fiber-optic drones peeling off the brick switchhouse—thin silica tether, immune to my noise curtain. Move smart across the gap.',
+          text: "Left flank—wired drones off the switchhouse! I can't jam them, move, move!",
         },
         {
           speaker: 'ROSSI',
           name: 'Sgt. John Rossi',
           callsign: 'ROSSI-02',
-          text: 'Don’t give them a hot silhouette against the fog lamps. Call your crossing.',
+          text: "Get out of the fog lamps, Burner! Don't stand there—call your crossing!",
         },
       ],
       choices: [
@@ -322,7 +322,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "You lock heels beside Rossi; his PDAT chews two diving seekers into plastic confetti.",
+            CRIT: "You lock heels beside Rossi; his PDAT rips both diving drones apart in midair, raining wet plastic across your optics.",
             SUCCESS: "Your rig settles heavy on wet rebar under Rossi's umbrella with no silhouette.",
             PARTIAL: "PDAT brass rains on deck, though a dying drone's shrapnel scores your forearm.",
             FAIL: "Your boot slips on slick iron, breaking cover as a charge hammers your flank.",
@@ -358,7 +358,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'STATIC',
           name: 'Priya Nair',
           callsign: 'STATIC-4',
-          text: 'Silver spools out the top north window! My jammer can’t touch wired lines—shoot the window brick or stay inside Rossi’s arc!',
+          text: "More wired drones out the north window—they're right on top of you! Shoot the window or get behind Rossi, now!",
         },
       ],
       choices: [
@@ -484,11 +484,11 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'TIG',
           name: 'Teague "Tig"',
           callsign: 'TIG-09',
-          text: 'Burners bolted an autocannon on that crawler bed and dug an APC in behind it! Break their deck line before they pin Rossi down!',
+          text: "Shit—autocannon on that crawler and an APC behind it! Rossi's getting chewed up, hit them before they pin us!",
           flagText: [
             {
               flag: 'op1a_thruster_crossed',
-              text: "That orange exhaust lit us up! APC's already tracking the gap—break their deck line before they pin Rossi down!",
+              text: "Dammit, your thrusters lit us right up! That APC's swinging on us—break their line before they cook Rossi!",
             },
           ],
         },
@@ -497,7 +497,7 @@ export const OP_1A_SAMPLE: SortieScript = {
         {
           id: 'b2_primary_fire',
           actionTag: 'PRIMARY',
-          label: 'Fire primary armament through the crawler plates',
+          label: 'Focus primary fire on the lead Burner rig and crawler gun',
           subtext: 'Heavy impact along the welded shield line.',
           risky: true,
           stat: 'gunnery',
@@ -523,9 +523,9 @@ export const OP_1A_SAMPLE: SortieScript = {
           },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Muffled recoil hammers through your boots; three rounds cave the lead Burner's chest.",
-            SUCCESS: "You breathe through ozone, squeeze on the beat, and walk tracers across the APC.",
-            PARTIAL: "Rounds chew rusted crawler plate and push them back, though slugs dent your shoulder.",
+            CRIT: "Muffled recoil hammers through your boots; your burst splits the lead Burner's knee as Rossi silences the APC and Tig pins the second Burner.",
+            SUCCESS: "You breathe through ozone, squeeze on the beat, and split the lead Burner's knee while Rossi silences the APC and Tig pins the second Burner.",
+            PARTIAL: "Your rounds chew through the crawler plate and force them back, but two heavy slugs slam your shoulder—the whole cab jerks sideways and your collar alarm starts screaming.",
             FAIL: "Your finger jerks early; the burst saws wide while the APC walks sparks on your chest.",
           },
           nextBeatId: 'op1a_b2b_shrapnel_blind',
@@ -533,7 +533,7 @@ export const OP_1A_SAMPLE: SortieScript = {
         {
           id: 'b2_close_pressure',
           actionTag: 'MELEE',
-          label: 'Drive forward through incoming fire and shoulder-check',
+          label: 'Rush the lead Burner rig and crowd the APC',
           subtext: 'Close-range ram into the crawler barricade.',
           risky: true,
           stat: 'nerve',
@@ -558,7 +558,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           resolutionLines: {
             CRIT: "You drive thirty tons into the Burner's space; his servos lock as you flatten him.",
             SUCCESS: "Heavy footfalls crowd the APC until its barrel jams harmlessly into ore-car steel.",
-            PARTIAL: "You bully the Burner off his line, though a close slug rattles your teeth and HUD.",
+            PARTIAL: "You shove the Burner off his line, and a 25mm round screams off your chest bevel—the impact slams your helmet back and flickers the HUD, leaving you gasping and grateful it skipped.",
             FAIL: "Wet slag steals your footing; your frame staggers as a burst tears your left leg.",
           },
           nextBeatId: 'op1a_b2b_shrapnel_blind',
@@ -593,8 +593,44 @@ export const OP_1A_SAMPLE: SortieScript = {
           resolutionLines: {
             CRIT: "Steam boils off your dorsal fins; you fire through the hiss and punch the APC mantlet.",
             SUCCESS: "Venting steadies the gun bus, putting a tight ballistic group into the Burner's hip.",
-            PARTIAL: "The vent cools the cab for a hit, but steam gives the second Burner a grazing shot.",
+            PARTIAL: "The vent cools the cab enough for a clean shot, then a round skids across your flank through the steam—loud enough to stop your breath, shallow enough to leave you swearing in relief.",
             FAIL: "Valves stick half-open; vapor fogs the rear feed while an APC burst bruises your ribs.",
+          },
+          nextBeatId: 'op1a_b2b_shrapnel_blind',
+        },
+        {
+          id: 'b2_scout_skiphop_flank',
+          onlyChassis: ['SCOUT'],
+          actionTag: 'THRUSTER',
+          label: '[SCOUT] 2-sec skip-hop past the crawler to flank the Burners',
+          subtext: 'Clear thirty meters of broken iron in one horizontal hop and hit the lead Burner from its blind side.',
+          risky: true,
+          stat: 'reflexes',
+          baseProfile: 'aggressive',
+          tactic: 'skip_hop',
+          usesThrusterBurst: true,
+          requiresMovement: true,
+          fireKind: 'PRIMARY',
+          ammoUses: 1,
+          damageProfile: 'standard',
+          deltas: {
+            heat: 12,
+            thrusterConditionPct: -8,
+            enemyProgress: 2,
+            enemiesDown: 1,
+          },
+          failDeltas: {
+            hull: -14,
+            heat: 18,
+            thrusterConditionPct: -14,
+            stability: -8,
+          },
+          resolutionSpeaker: 'TIG',
+          resolutionLines: {
+            CRIT: "Your Scout clears thirty meters in a flat horizontal hop past the crawler and puts rounds straight into the lead Burner's hip while Tig chases the second Burner toward the ramp.",
+            SUCCESS: "You clear thirty meters in a flat skip-hop and land on the crawler's blind side, tearing into the lead Burner's hip while Tig drives the second Burner back toward the ramp.",
+            PARTIAL: "You make the thirty-meter hop and clip the lead Burner's hip while Tig chases the second toward the ramp, though a round scuffs your skirt plating on landing.",
+            FAIL: "Your boot clips broken iron mid-hop; you skid hard past the crawler as tracers chew your side while Tig breaks off to chase the second Burner toward the ramp.",
           },
           nextBeatId: 'op1a_b2b_shrapnel_blind',
         },
@@ -625,7 +661,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'STATIC',
           name: 'Priya Nair',
           callsign: 'STATIC-4',
-          text: 'Your primary feed cut out! Stay calm—I’ve got the APC’s muzzle acoustics on Channel 2. Hold on my mark or get behind the concrete pier!',
+          text: "Burner! Your main camera's dead—don't freeze! Get behind that pier or hold on my mark, it's lining up another shot!",
         },
       ],
       choices: [
@@ -746,7 +782,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'STATIC',
           name: 'Priya Nair',
           callsign: 'STATIC-4',
-          text: "Stop moving. West embankment. Clean gait, masked thermal, military baffle. That's not a Burner.",
+          text: "Stop moving. West embankment. Masked heat, clean stride—that's not a Burner. Oh hell.",
         },
       ],
       choices: [
@@ -838,7 +874,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'ROSSI',
           name: 'Sgt. John Rossi',
           callsign: 'ROSSI-02',
-          text: 'Redline Brokerage—Ashhound. He’s sizing your reaction, not taking a full duel. Your call on point.',
+          text: "Easy—that's Rourke. Redline. Don't twitch, Burner. He could put a dart through your chest before you blink. Your call.",
         },
       ],
       choices: [
@@ -955,13 +991,13 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'TIG',
           name: 'Teague "Tig"',
           callsign: 'TIG-09',
-          text: 'Left truss is wide open for two seconds—say the word!',
+          text: "I've got his left side—say the word and I'll jump him!",
         },
         {
           speaker: 'ROSSI',
           name: 'Sgt. John Rossi',
           callsign: 'ROSSI-02',
-          text: "Don't take his bait!",
+          text: "Tig, shut up! Burner, don't take the bait—he'll tear you open!",
         },
       ],
       choices: [
@@ -1045,7 +1081,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           },
           resolutionSpeaker: 'ASHHOUND',
           resolutionLines: {
-            CRIT: "You swing your chest plate across the kid; a stray splinter dies on your forearm.",
+            CRIT: "You swing your chest plate across the kid; a rail splinter tears across your forearm and wrenches the stick out of your palm—your arm lights up red, then holds, and your heart is hammering in your throat.",
             SUCCESS: "A splinter gouges silver across your forearm. Behind your shin, the kid shakes on concrete.",
             PARTIAL: "You catch the angle across outer plate, numbing your hands as he scrambles behind your heel.",
             FAIL: "Your hip servo groans mid-pivot; concrete shrapnel rakes your side and flickers the HUD.",
@@ -1076,7 +1112,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'STATIC',
           name: 'Priya Nair',
           callsign: 'STATIC-4',
-          text: 'Carrier click north toward Bay 9. He’s clear of the pier, but his thermal baffle trace is still hanging on my low waterfall for ten seconds.',
+          text: "He's backing off—heading north toward Bay 9. God, I thought he was going to fire. Still got his heat trace for a few seconds.",
         },
       ],
       choices: [
@@ -1235,19 +1271,19 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'ROSSI',
           name: 'Sgt. John Rossi',
           callsign: 'ROSSI-02',
-          text: 'Quiet march. Keep forty meters back to the ramp.',
+          text: "Stay quiet and keep forty meters back to the ramp. We're not home yet.",
           flagText: [
             {
               flag: '1a_spared_kid',
-              text: 'He was lucky you were on point. Keep moving—the railer won’t wait for sentiment.',
+              text: "He was lucky you were on point. Move it—that train isn't waiting on us.",
             },
             {
               flag: '1a_turned_in_kid',
-              text: "By the book. Ironway pays the bonus. Just don't expect me to look at the receipt twice.",
+              text: "You got your bonus. Just don't expect me to like it.",
             },
             {
               flag: '1a_stripped_gyro',
-              text: 'Cold scrap math. West will like that gyro on the shelf; I just hope nobody remembers the hull number.',
+              text: "Cold move, Burner. Gunther'll take the gyro, just hope nobody asks where it came from.",
             },
           ],
         },
@@ -1255,19 +1291,19 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'TIG',
           name: 'Teague "Tig"',
           callsign: 'TIG-09',
-          text: 'Left ankle’s singing all the way down. Buy me clean oil next time, rookie.',
+          text: "My left ankle's screaming. Round grazed my shin back there—thank God it didn't punch through.",
           flagText: [
             {
               flag: '1a_spared_kid',
-              text: "Better him walking off down the stairs than stiff on a rail flat. Good call, rookie.",
+              text: "Glad you let him walk instead of handing him to Ironway's yellow slickers. Good call, rookie.",
             },
             {
               flag: '1a_turned_in_kid',
-              text: "Hope the bounty feels heavy enough in your pocket. I hate handing kids to company guards.",
+              text: "Hope that bonus feels good in your pocket. I hate handing kids to company guards.",
             },
             {
               flag: '1a_stripped_gyro',
-              text: "You stripped a dead frame with the train horn blowing down your neck. Remind me never to owe you tools.",
+              text: "You stripped that kid's rig with a train bearing down on us. Remind me never to owe you money.",
             },
           ],
         },
@@ -1307,25 +1343,20 @@ export const OP_1A_SAMPLE: SortieScript = {
       imageBadge: 'POST-SORTIE',
       narration: [
         "When the torso hatch finally unseals back in Bay 2, the cold bay air hits the sweat on your neck like ice water. Your knees feel hollow climbing down the maintenance ladder, and your fingers still smell of hot grease and rubber even after you pull your gloves off. The phantom hum of the reactor sits in your heels on the concrete.",
-        "Doc waits outside med-bay with an unlit cigarette tucked behind his ear and a roll of gauze. All the dry War Room humor is gone—his eyes go straight to your vibrating hands before he looks at your face.",
+        "Doc waits outside med-bay with an unlit cigarette tucked behind his ear and a roll of gauze. His eyes go straight to your vibrating hands before he looks at your face, and he flips open a creased tin holding two hand-rolled cigarettes.",
       ],
       dialogue: [
         {
           speaker: 'ROSSI',
           name: 'Sgt. John Rossi',
           callsign: 'ROSSI-02',
-          text: 'Check your left actuator.',
+          text: 'I want that left leg actuator rebuilt before you go out on another sortie with me. Understand?',
         },
         {
           speaker: 'DOC',
           name: 'Doc',
           callsign: 'BAY MEDIC',
-          text: 'First real fight makes the grip tendons lie to your brain. Sit a second.',
-        },
-        {
-          speaker: 'SYSTEM',
-          name: 'MED-BAY DOORWAY',
-          text: 'Doc flips open a creased tin holding two hand-rolled cigarettes.',
+          text: "First time? Hard not to feel like you're fighting in a coffin, right?",
         },
       ],
       choices: [
@@ -1346,7 +1377,7 @@ export const OP_1A_SAMPLE: SortieScript = {
             FAIL: 'Doc lights it.',
           },
           nonRiskyResolutionLine:
-            "Doc tapes your bruised collarbone with steady fingers. Cold smoke and antiseptic fill the air as tobacco burns.",
+            "Doc lights both cigarettes and tapes your bruised collarbone with steady fingers. “They don’t,” he says quietly, not looking up. “You just learn to hold the mug anyway.”",
           nextBeatId: null,
           finishesSortie: true,
           victoryOnFinish: true,
@@ -1367,7 +1398,7 @@ export const OP_1A_SAMPLE: SortieScript = {
             FAIL: 'Doc nods.',
           },
           nonRiskyResolutionLine:
-            "You tuck Rossi's clean rag into your belt and walk toward the rack with the reactor's hum still in your heels.",
+            "Doc pockets the tin without a word. You wipe the grease off your knuckles on your trousers and walk toward the rack with the reactor's hum still in your heels.",
           nextBeatId: null,
           finishesSortie: true,
           victoryOnFinish: true,

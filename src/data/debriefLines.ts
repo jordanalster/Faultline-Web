@@ -4,188 +4,219 @@ export const CLOSING_REPLIES: ClosingReplyOption[] = [
   {
     id: 'CREW_FIRST',
     label: 'CREW FIRST',
-    playerLine: "The crew came back. That's the only count I trust.",
+    playerLine: "Everybody walked back in. That's all I care about.",
     speaker: 'ROSSI',
     speakerName: 'Sgt. John Rossi',
     speakerCallsign: 'ROSSI-02',
-    replyText: 'Noted. Get some sleep.',
+    replyText: 'Good. Go lie down.',
     flag: 'wr_crew_first',
   },
   {
     id: 'PRAGMATIC',
     label: 'PRAGMATIC',
-    playerLine: "Keep Ironway paying. The ledger doesn't care how it looked.",
+    playerLine: "Long as the check clears, I don't care how ugly it got.",
     speaker: 'GUNTHER_WEST',
     speakerName: 'Gunther West',
     speakerCallsign: 'BROKER · BAY 2',
-    replyText: "That's the first sensible thing said at this table tonight.",
+    replyText: 'Finally somebody at this table who can read a bill.',
     flag: 'wr_pragmatic',
   },
   {
     id: 'QUIET',
     label: 'QUIET',
-    playerLine: 'Say nothing and let the others finish.',
+    playerLine: 'Say nothing and let them talk.',
     speaker: 'GUNTHER_WEST',
     speakerName: 'Gunther West',
     speakerCallsign: 'BROKER · BAY 2',
-    replyText: "Fine. We'll talk when you've eaten.",
+    replyText: 'Alright. Eat something before you pass out.',
     flag: 'wr_quiet',
   },
 ];
 
 export const GUNTHER_SUMMARY_LINES = [
-  'Ammo and plate. Both cost more than they used to.',
-  'Ironway pays on weight cleared, not paint left intact.',
-  'Put the brass down and sign the sheet. Bay 2 opens at six.',
+  'Ammo and steel. Both went up again this month.',
+  "Nobody pays extra for a pretty paint job. Sign it.",
+  "Grab some food and get to bed. We're back on the floor at six.",
 ];
 
-interface VariantSet {
-  victory: string[];
-  retreatOrEject: string[];
-  kia: string[];
-  byFlag?: Record<string, string>;
+export interface VariantSet {
+  victory: (string | null)[];
+  retreatOrEject: (string | null)[];
+  kia: (string | null)[];
+  byFlag?: Record<string, string | null>;
+  byContract?: Record<string, Partial<Record<DebriefOutcome, string | null>>>;
 }
 
 export const WEST_DEBRIEF_LINES: VariantSet = {
   victory: [
-    "Ironway's clerk signed before the sleet stopped. Sit down. Let's see what it cost.",
-    'Span is clear and the ore consist has its window. That buys us a quiet week if the invoice behaves.',
-    'You brought the frame back upright and the ticket closed. Pour coffee before we read the red ink.',
+    'Check cleared before you even got your boots off. Good work, all of you.',
+    "Job's done and the client paid. Sit down—let's see how much of it we get to keep.",
+    'You brought the rigs home. Pour some coffee before we look at what we owe.',
   ],
   retreatOrEject: [
-    "You're back. That's the part that matters. The invoice is the part that hurts.",
-    'Ironway marked the span incomplete and left the bill with me. Sit down anyway.',
-    'Walking out in one piece beats dying on a girder. We will eat the cost tonight and re-rig tomorrow.',
+    "You're breathing. That's the part I care about. I'll deal with the client.",
+    "We're eating the tow bill tonight, and it's going to hurt. Sit down anyway. Glad you made it out of that seat.",
+    "Leave the wreck talk for tomorrow. I've lost drivers to worse calls than pulling back.",
   ],
   kia: [
-    'Frame stayed on the deck. Ironway sealed the span and pulled the ledger under Bay 2 bond.',
-    'No pulse on the shear pod. We close the logbook and square the yard crew what we can.',
+    "Didn't make it out of the torso. I'll close the book and tell the yard crew.",
+    'Seat never popped. Goddamn it. Lock the bay door and leave the sheet on my desk.',
   ],
+  byContract: {
+    OP_1A: {
+      VICTORY:
+        "Ironway paid in full. We can't ask for much more than that. Keep up the good work.",
+    },
+  },
   byFlag: {
     '1b_executed_rivet':
-      'Four grand on the salvage slip and a dead independent in the yard. Bay 2 takes the coin, nobody frames it.',
+      "Four grand on the salvage slip and a dead man in the yard. I'll cash it, but don't expect me to feel good about it.",
     '1b_spared_rivet':
-      'Letting an independent pilot crawl out of his hull costs us salvage steel. Keeps our name quieter on the freight bands, though.',
+      "You let Mercer walk out of that wreck. Costs us salvage, sure, but I'd rather owe money than answer for a murder.",
     '1b_siphoned_manifest':
-      "Priya pulled something off K-Trust's manifest before we left. I don't want to read it until the freight check clears.",
+      "Priya pulled something ugly off K-Trust's terminal. Keep it shut until the check clears.",
     '1a_turned_in_kid':
-      "Rail guards stamped the kid's receipt and credited the yard. Easy paper. Doesn't make the bay warmer.",
+      'They stamped the handover and paid the bonus. Easy money. Makes my stomach turn.',
     '1a_spared_kid':
-      'You let that kid walk off the viaduct. Soft math on a short ledger—just hope he remembers who held the trigger.',
+      "You let that kid walk. Bad math for my ledger, Burner, but I won't tell you you were wrong.",
   },
 };
 
 export const PILOT_DEBRIEF_LINES: Record<CombatPilotId, VariantSet> = {
   rossi: {
     victory: [
-      "Spacing held. Next time we don't let the switchhouse see us first.",
-      'Deck is open and nobody lost a limb. Tighter discipline on the approach and we burn less brass.',
-      'Good work holding point in that wind. Rest your wrists before the morning check.',
+      'You held your spacing when it got loud. Do it again next time.',
+      "Everybody's still got their fingers. Not bad, Burner.",
+      'Good work out there. Get some ice on your wrists before morning.',
     ],
     retreatOrEject: [
-      "We called the pullout clean enough to walk away. Next run we pick the angle before moving.",
-      'Bad deck, worse sightlines. Taking the hit and getting back beats stalling on the ties.',
-      'Keep your chin up. Every pilot takes a tow home before their joints learn the Sinks.',
+      "We got out before the torso caved in. Don't apologize for staying alive, Burner.",
+      'Thought that hit was going to cook you in the seat. Glad you pulled the handle.',
+      "Ugly fight. Take a tow home and learn from it—dead drivers don't get a second run.",
     ],
     kia: [
-      'Signal cut before I could pull his frame off the rail. Nothing else to add.',
+      'Comms cut while the torso was still burning. Nothing I could do.',
     ],
+    byContract: {
+      OP_1A: {
+        VICTORY:
+          "Rourke put one right at your feet and you didn't flinch. If you did, he would have smelled blood in the water. You're not as stupid as you look, Burner.",
+      },
+    },
     byFlag: {
       '1b_executed_rivet':
-        'Jules Mercer was done fighting once his hatch blew. Putting rounds into a dead seat is not how I run a line.',
+        "Mercer's hatch was already blown, Burner. Shooting a man stuck in his harness isn't soldiering.",
       '1b_spared_rivet':
-        'Mercer gave us clean surrender. Walking away without burning extra brass was the right call.',
+        'Mercer gave it up clean and you let him crawl out. Right call.',
       '1b_siphoned_manifest':
-        "Let Priya sit on whatever came off that freight terminal. Don't haul extra trouble across our span.",
+        "Let Priya deal with whatever she stole off that terminal. We've got enough people shooting at us.",
       '1a_turned_in_kid':
-        'Handing a panicked Burner to rail security closed the ticket. Just keep your eye on the line ahead.',
+        "You handed a scared kid over for a bonus. Don't ask me to pat you on the back for it.",
       '1a_spared_kid':
-        'That kid had no business near live ordnance. Leaving him breathing beats dragging his hull back to Bay 2.',
+        "That kid had no business in a mech. Glad you didn't feed him to Ironway.",
       op1a_held_line:
-        "You didn't flinch when Redline tested the deck. That buys us breathing room next time.",
+        'You held your ground when Rourke tried to push you. He noticed.',
       op1a_fired_at_rourke:
-        'You answered Rourke straight on. Expect him to push harder when the fog lifts.',
+        "You took a shot at Rourke. He's not going to forget that, Burner.",
     },
   },
   teague: {
     victory: [
-      'Burners ran sloppy and still got rolled. Could have taken them faster without the sleet.',
-      'We kept the span. My thrusters smell like burnt copper, though.',
-      'Clean enough for Ironway money. Next job I want point on the flank.',
+      "Told you we'd roll them. Somebody owes me a drink.",
+      "That one shot just grazed my shoulder—thought I was cooked for a second. Rossi, you're helping me pull panels tomorrow.",
+      'Not bad, rookie. Next time let me take point so we finish before midnight.',
     ],
     retreatOrEject: [
-      'Hate leaving scrap on the track. At least West still has all three rigs to bitch about.',
-      'Tough break out there. Those fiber drones were packed tighter than Priya called.',
+      "Hey—you're shaking. Sit down before you hit the floor. I thought you were done when that round hit your chest.",
+      "Screw the ticket. I saw your left side go dark and my stomach dropped. Glad you're here, rookie.",
     ],
     kia: [
-      'Empty bay rack looks worse than the sleet. Pass the bottle.',
+      "Pass the bottle, Rossi. I can't look at that empty rack.",
     ],
+    byContract: {
+      OP_1A: {
+        VICTORY:
+          "I would have had Rourke if you two had done anything to draw his fire. Rossi, you never wanna play rough! Rourke wouldn't be so big and bad with a pile spike to the face.",
+      },
+    },
     byFlag: {
       '1b_executed_rivet':
-        "Mercer was already out of the fight. I didn't sign on to finish downed pilots in their harnesses.",
+        "Mercer was already beaten, rookie. I didn't sign up to watch you execute a guy in his seat.",
       '1b_spared_rivet':
-        'Good call leaving Mercer his ribs. Word travels fast through the independent bays—maybe too fast, or maybe it saves us a shot someday.',
+        'Good call letting Mercer crawl out. Word gets around, you know—maybe somebody returns the favor one day.',
       '1b_siphoned_manifest':
-        'Priya practically hummed when that manifest hit the rack. Whatever K-Trust moved through Sector 04B, we have receipts now.',
+        "You should've seen Priya's face when that file came through. Whatever K-Trust is hiding, she won't let it go.",
       '1a_turned_in_kid':
-        'Handing that kid to Ironway security? Cold play. Keep your distance if you want to brag about it.',
+        "You really sold that kid to the guards? Don't sit next to me tonight.",
       '1a_spared_kid':
-        "Leaving that kid his rig took nerve when Redline was watching. Didn't think you had the stomach for mercy.",
+        "Didn't think you'd actually let that kid walk and eat the bonus. Respect, rookie.",
       op1a_fired_at_rourke:
-        "You shot at him. He'll remember the angle you used.",
+        "You actually shot at Ashhound. You're either brave or completely nuts.",
       op1a_held_cover:
-        'Smart cutting the transponder. Made Rourke stare at fog like an idiot.',
+        'Killing your transponder was slick. Left Rourke staring into the fog.',
     },
   },
   droz: {
     victory: [
-      'Footing held and the charges stayed dry. Solid shift for bad concrete.',
-      'Load count worked out within two shells. That keeps the hull off the crane.',
+      'Concrete held, charges went off where they were supposed to. Good shift.',
+      "Still got both legs under the rig. I'll drink to that.",
     ],
     retreatOrEject: [
-      'Structure gave before the fight did. Better to lose a ticket than eat a girder.',
-      'Tow crew earns their pay tonight. Next span we brace earlier.',
+      "When the deck starts giving way, you leave. Nobody gets paid enough to get buried in a mech.",
+      'Rough one, kid. Your hands stop shaking in about an hour.',
     ],
     kia: [
-      'We lost a good driver on bad footing. Leave the harness on the rack.',
+      'Bad way to go. Nobody deserves to die trapped in hot iron.',
     ],
   },
   sato: {
     victory: [
-      'Clean angles, low heat, minimal waste. He kept the lane clear.',
-      'Sightlines worked out. I would rather not repeat that crosswind.',
+      'Clean shots. You kept them off my lane—thanks.',
+      "Wind was awful, still worked out. I'm going to sleep.",
     ],
     retreatOrEject: [
-      'Bad firing box from the start. Pulling back saved the barrel and the crew.',
-      'No sense trading steel in blind sleet. We try again with better glass.',
+      'Bad angle from the start. Pulling out kept us out of body bags.',
+      "Couldn't see a damn thing through the sleet. Leaving was the only smart move.",
     ],
     kia: [
-      'Wind never lies about a bad angle. He deserved a quieter span.',
+      "Should've called the pullout sooner. Damn it.",
     ],
   },
   bram: {
     victory: [
-      'Shield held and nobody stayed pinned. That is a good night in the Sinks.',
-      'Everyone walked past the blast curtain on their own legs. I will take that.',
+      "Nobody got pinned, nobody got cooked. That's a good night down here.",
+      "Everyone walked through the door on their own two feet. I'll take it.",
     ],
     retreatOrEject: [
-      'Pullback was orderly. Plate dents hammer out easier than ribs.',
-      'Got the slow frames off the rail. We regroup and answer Ironway tomorrow.',
+      "Armor hammers back out. Ribs don't. You made the right call.",
+      'Got ugly fast out there. Sit down and catch your breath.',
     ],
     kia: [
-      'Should have stepped wider on the pier. Nothing more to say.',
+      "I should've stepped in front of that shot. I'm sorry.",
     ],
   },
 };
 
-export const DOC_DEBRIEF_LINES: string[] = [
-  'Harness left a mark on your neck. Look at my finger. Good. Now sit still.',
-  'Smell of cordite and ozone stays in your collar for days. Drink the water before you stand up.',
-  'Two bruised ribs and a stiff knee from the shear shock. Stay off the gantry ladder tonight.',
+export const DOC_DEBRIEF_LINES: (string | null)[] = [
+  'Stop talking and look at my finger. Your hands are still shaking from that hit—sit down before you pass out on my floor.',
+  "Harness bruised the hell out of your ribs, and you smell like burnt hydraulic oil. Drink the water. You're lucky that plate held.",
+  'Thought we were going to be cutting you out of that torso with a torch. Stay off the ladder tonight, Burner. I mean it.',
 ];
 
-export const PRIYA_DEBRIEF_LINES: string[] = [
-  'Band went quiet four minutes after you cleared the pier. Nothing else on it.',
-  'Logged three spool spikes from the brick switchhouse before the signal thinned. No jamming would have touched them.',
-  'Traffic across the west yard fell flat once Redline backed off. Bay 2 audio log is archived.',
-];
+export const PRIYA_DEBRIEF_LINES: VariantSet = {
+  victory: [null],
+  retreatOrEject: [null],
+  kia: [null],
+  byContract: {
+    OP_1A: {
+      VICTORY: null,
+      RETREAT: null,
+      EJECTED: null,
+      KIA: null,
+    },
+  },
+  byFlag: {
+    '1b_siphoned_manifest':
+      "I shouldn't have pulled that file. Now I can't stop reading it.",
+  },
+};

@@ -110,7 +110,7 @@ export function WarRoomDebriefScreen() {
           </div>
 
           <div className="mt-3 space-y-2.5">
-            {debrief.tableLines.map((line) => (
+            {debrief.tableLines.filter((line) => line.text.trim().length > 0).map((line) => (
               <div
                 key={line.id}
                 className={`rounded-sm border bg-[#1F251C] p-3 ${line.accentBorder}`}
