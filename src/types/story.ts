@@ -14,6 +14,9 @@ export type SpeakerId =
   | 'STATIC'
   | 'ASHHOUND'
   | 'RIVET_8'
+  | 'DROZ'
+  | 'OKAFOR'
+  | 'CLERK'
   | 'SYSTEM';
 
 export type OddsTier = 'LIKELY' | 'RISKY' | 'LONG SHOT';
@@ -111,11 +114,15 @@ export interface ChoiceOption {
   resolutionSpeaker: SpeakerId;
   resolutionLines: Record<RollOutcomeTier, string>;
   nonRiskyResolutionLine?: string;
+  flagText?: { flag: string; text: string }[];
   nextBeatId: string | null;
   finishesSortie?: boolean;
   victoryOnFinish?: boolean;
   onlyChassis?: ChassisId[];
   bonusCredits?: number;
+  debtDelta?: number;
+  creditDelta?: number;
+  outcomeFlags?: Partial<Record<RollOutcomeTier, string[]>>;
   respectDelta?: Partial<Record<CrewId, number>>;
   viceAction?: 'smoke' | 'drink';
   romanceInterest?: RomanceId;
@@ -137,7 +144,7 @@ export interface SortieBeat {
   headOpticsFlicker?: boolean;
   contacts?: string[];
   incomingDrones?: number;
-  entryLogSource?: 'RIG' | 'ROSSI-02' | 'TIG-09' | 'STATIC-4' | 'PDAT';
+  entryLogSource?: 'RIG' | 'ROSSI-02' | 'TIG-09' | 'STATIC-4' | 'PDAT' | 'ASHHOUND';
   entryLogLine?: string;
   narration: string[];
   dialogue: DialogueLine[];
@@ -159,5 +166,6 @@ export interface SortieScript {
   requiresCompleted?: string[];
   skipWarRoomDebrief?: boolean;
   order?: number;
+  lockedWingmen?: string[];
   completionText?: { victory: string; defeat: string };
 }

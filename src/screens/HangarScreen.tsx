@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   BookOpen,
   Briefcase,
@@ -29,6 +30,17 @@ const TABS: { id: HangarTab; label: string; icon: typeof Briefcase }[] = [
   { id: 'LEDGER', label: 'LEDGER', icon: FileText },
 ];
 
+const SQUAD_OPTIONS: { id: string; label: string; short: string }[] = [
+  { id: 'rossi', label: 'ROSSI-02 (Assault)', short: 'ROSSI-02' },
+  { id: 'teague', label: 'TIG-09 (Scout)', short: 'TIG-09' },
+  { id: 'droz', label: 'ANVIL-4 (Heavy)', short: 'ANVIL-4' },
+];
+
+function formatWingmanLabel(id: string): string {
+  const key = id === 'tig' ? 'teague' : id;
+  return SQUAD_OPTIONS.find((opt) => opt.id === key)?.short ?? id.toUpperCase();
+}
+
 export function HangarScreen() {
   const {
     state,
@@ -51,7 +63,24 @@ export function HangarScreen() {
     payDownDebt,
   } = useGame();
 
+  const [selectedCompanions, setSelectedCompanions] = useState<string[]>(['rossi', 'teague']);
+
   if (!activeCampaign) return null;
+
+  const drozRecruited = Boolean(activeCampaign.storyFlags.recruited_droz);
+
+  function toggleCompanion(id: string) {
+    setSelectedCompanions((prev) => {
+      if (prev.includes(id)) {
+        if (prev.length <= 2) return prev;
+        return prev.filter((item) => item !== id);
+      }
+      if (prev.length >= 2) {
+        return [prev[1], id];
+      }
+      return [...prev, id];
+    });
+  }
 
   const chassis = CHASSIS[activeCampaign.chassis];
   const origin = ORIGINS[activeCampaign.origin];
@@ -149,11 +178,46 @@ export function HangarScreen() {
                 </span>
               </div>
 
+              {drozRecruited ? (
+                <div className="rounded-sm border border-[#4E5B45] bg-[#151914] p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-stencil text-[11px] font-semibold tracking-[0.12em] text-[#D69A3A]">
+                      SQUAD PAIR (2 WINGMEN)
+                    </span>
+                    <span className="tabular-telemetry text-[10px] text-[#8C9187]">
+                      {selectedCompanions.map(formatWingmanLabel).join(' + ')}
+                    </span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-1.5">
+                    {SQUAD_OPTIONS.map((opt) => {
+                      const active = selectedCompanions.includes(opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => toggleCompanion(opt.id)}
+                          aria-pressed={active}
+                          className={`min-h-[40px] rounded-sm border px-2 py-1.5 text-center font-stencil text-[10px] font-bold tracking-[0.06em] transition-colors ${
+                            active
+                              ? 'border-[#D69A3A] bg-[#D69A3A]/15 text-[#D69A3A]'
+                              : 'border-[#343B32] bg-[#1F251C] text-[#A2A496] hover:border-[#4E5B45] hover:text-[#D8D7C8]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
               {unlockedOps.map((op) => {
                 const kind = op.kind ?? 'MAIN_OP';
                 const isScene = kind === 'CREW_SCENE';
                 const isCompleted = activeCampaign.completedContractIds.includes(op.contractId);
                 const isLockedOut = isScene && isCompleted;
+                const hasLockedSquad = Boolean(op.lockedWingmen && op.lockedWingmen.length > 0);
+                const deployPair = hasLockedSquad ? op.lockedWingmen!.slice(0, 2) : selectedCompanions;
 
                 const pillStyle =
                   kind === 'MAIN_OP'
@@ -211,6 +275,17 @@ export function HangarScreen() {
                       </p>
                     ) : null}
 
+                    {hasLockedSquad && !isScene ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="font-stencil rounded-sm border border-[#4E5B45] bg-[#151914] px-1.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[#A2A496]">
+                          SCRIPTED SQUAD
+                        </span>
+                        <span className="tabular-telemetry text-[10px] text-[#D8D7C8]/85">
+                          {deployPair.map(formatWingmanLabel).join(' + ')}
+                        </span>
+                      </div>
+                    ) : null}
+
                     {isCompleted ? (
                       <p className="tabular-telemetry mt-2 text-[11px] text-[#7DA36B]">
                         {isScene ? 'LOGGED · SCENE COMPLETE' : 'COMPLETED · REPLAYABLE'}
@@ -224,7 +299,11 @@ export function HangarScreen() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => launchSortie(op.contractId)}
+                        onClick={() =>
+                          isScene
+                            ? launchSortie(op.contractId)
+                            : launchSortie(op.contractId, deployPair)
+                        }
                         className={`mt-3.5 min-h-[48px] w-full rounded-sm border px-4 font-stencil text-base font-bold tracking-[0.12em] transition-opacity hover:opacity-90 ${
                           isScene
                             ? 'border-[#4E5B45] bg-[#2D3628] text-[#D8D7C8] hover:border-[#D69A3A]'

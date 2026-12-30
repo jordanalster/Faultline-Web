@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 interface CrewPortraitProps {
   src?: string | null;
+  fallbackSrc?: string | null;
   alt: string;
   callsign: string;
   sizeClass?: string;
@@ -11,21 +12,27 @@ interface CrewPortraitProps {
 
 export function CrewPortrait({
   src,
+  fallbackSrc,
   alt,
   callsign,
   sizeClass = 'h-[72px] w-[72px]',
   muted = false,
   className = '',
 }: CrewPortraitProps) {
-  const [hasError, setHasError] = useState(false);
+  const [stage, setStage] = useState<'primary' | 'fallback' | 'none'>('primary');
 
   useEffect(() => {
-    setHasError(false);
-  }, [src]);
+    setStage('primary');
+  }, [src, fallbackSrc]);
 
-  const showFallback = !src || hasError;
+  const activeSrc =
+    stage === 'primary'
+      ? src || fallbackSrc || null
+      : stage === 'fallback'
+        ? fallbackSrc || null
+        : null;
 
-  if (showFallback) {
+  if (!activeSrc) {
     return (
       <div
         role="img"
@@ -59,10 +66,16 @@ export function CrewPortrait({
       className={`relative shrink-0 overflow-hidden rounded-sm border border-[#4E5B45] bg-[#0E110E] ${sizeClass} ${className}`}
     >
       <img
-        src={src}
+        src={activeSrc}
         alt={alt}
         referrerPolicy="no-referrer"
-        onError={() => setHasError(true)}
+        onError={() => {
+          if (stage === 'primary' && fallbackSrc && activeSrc !== fallbackSrc) {
+            setStage('fallback');
+          } else {
+            setStage('none');
+          }
+        }}
         className={`h-full w-full object-cover object-top ${muted ? 'grayscale opacity-70' : ''}`}
       />
     </div>

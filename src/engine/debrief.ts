@@ -390,6 +390,64 @@ function applyPendingCrewHooks(
   };
 }
 
+function applyPendingCreditAndDebt(
+  credits: number,
+  debt: number,
+  ledger: CampaignLedger['ledgerEntries'],
+  snapshot: ActiveSortieSnapshot,
+  label: string,
+  nowMs: number
+): { credits: number; debt: number; ledger: CampaignLedger['ledgerEntries'] } {
+  let nextCredits = credits;
+  let nextDebt = debt;
+  let nextLedger = ledger;
+
+  const creditDelta = Math.round(snapshot.pendingCreditDeltaCr ?? 0);
+  if (creditDelta > 0) {
+    nextCredits += creditDelta;
+    nextLedger = prependLedgerEntry(
+      nextLedger,
+      createLedgerEntry('PAYOUT', `${label} CREDIT ADJUSTMENT`, creditDelta, nextCredits, nowMs + 0.6)
+    );
+  } else if (creditDelta < 0) {
+    const raw = nextCredits + creditDelta;
+    nextCredits = Math.max(0, raw);
+    nextLedger = prependLedgerEntry(
+      nextLedger,
+      createLedgerEntry('DEBT', `${label} CHARGE`, creditDelta, nextCredits, nowMs + 0.6)
+    );
+    if (raw < 0) {
+      const shortfall = Math.abs(raw);
+      nextDebt += shortfall;
+      nextLedger = prependLedgerEntry(
+        nextLedger,
+        createLedgerEntry('DEBT', `${label} UNPAID SHORTFALL TO DEBT`, -shortfall, nextCredits, nowMs + 0.7)
+      );
+    }
+  }
+
+  const debtDelta = Math.round(snapshot.pendingDebtDeltaCr ?? 0);
+  if (debtDelta !== 0) {
+    const prevDebt = nextDebt;
+    nextDebt = Math.max(0, nextDebt + debtDelta);
+    const actualChange = nextDebt - prevDebt;
+    if (actualChange !== 0) {
+      nextLedger = prependLedgerEntry(
+        nextLedger,
+        createLedgerEntry(
+          'DEBT',
+          `${label} ${actualChange > 0 ? 'DEBT ADDED' : 'DEBT REDUCED'}`,
+          -actualChange,
+          nextCredits,
+          nowMs + 0.8
+        )
+      );
+    }
+  }
+
+  return { credits: nextCredits, debt: nextDebt, ledger: nextLedger };
+}
+
 export function settleCrewScene(
   campaign: CampaignLedger,
   snapshot: ActiveSortieSnapshot,
@@ -420,6 +478,7 @@ export function settleCrewScene(
   }
 
   let nextCredits = campaign.credits;
+  let nextDebt = campaign.debt;
   let nextLedger = [...campaign.ledgerEntries];
   const bonusCr = Math.max(0, Math.round(snapshot.pendingBonusCreditsCr ?? 0));
   if (bonusCr > 0) {
@@ -436,12 +495,25 @@ export function settleCrewScene(
     );
   }
 
+  const adjusted = applyPendingCreditAndDebt(
+    nextCredits,
+    nextDebt,
+    nextLedger,
+    snapshot,
+    script?.code ?? snapshot.contractId,
+    nowMs
+  );
+  nextCredits = adjusted.credits;
+  nextDebt = adjusted.debt;
+  nextLedger = adjusted.ledger;
+
   // Crew scenes do not clear a buzz carried in from before; if the player drinks here, it buzzes the next sortie.
   const hooks = applyPendingCrewHooks({ ...campaign, storyFlags: nextFlags }, snapshot, false);
 
   return {
     ...campaign,
     credits: nextCredits,
+    debt: nextDebt,
     ledgerEntries: nextLedger,
     storyFlags: hooks.storyFlags,
     completedContractIds: nextCompleted,
@@ -564,6 +636,18 @@ export function settleDebrief(
       );
     }
   }
+
+  const adjusted = applyPendingCreditAndDebt(
+    nextCredits,
+    nextDebt,
+    nextLedger,
+    snapshot,
+    debrief.contractCode,
+    nowMs + 4.2
+  );
+  nextCredits = adjusted.credits;
+  nextDebt = adjusted.debt;
+  nextLedger = adjusted.ledger;
 
   const brokerInterestCr = computeBrokerInterest(nextDebt);
   if (brokerInterestCr > 0) {

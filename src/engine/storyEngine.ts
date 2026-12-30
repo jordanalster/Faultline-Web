@@ -4,7 +4,7 @@ import { WEAPONS } from '../data/weapons';
 import type { CombatLogEntry, SectionDamageProfile } from '../types/combat';
 import type { CrewId, RomanceId } from '../types/crew';
 import type { ActiveSortieSnapshot, CampaignLedger, StakesMode } from '../types/game';
-import type { ChoiceDeltas, ChoiceOption, SortieBeat, SortieScript } from '../types/story';
+import type { ChoiceDeltas, ChoiceOption, RollOutcomeTier, SortieBeat, SortieScript } from '../types/story';
 import { createSortieSeed, resolveChoiceRoll } from './actionResolver';
 import { isPartnerLost, isRomanceEligible } from './crewRelations';
 import {
@@ -31,7 +31,12 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
-export function startSortie(ledger: CampaignLedger, contractId: string, nowMs = Date.now()): ActiveSortieSnapshot {
+export function startSortie(
+  ledger: CampaignLedger,
+  contractId: string,
+  nowMs = Date.now(),
+  companionIds?: string[]
+): ActiveSortieSnapshot {
   const script = getSortieScript(contractId);
   if (!script || script.beats.length === 0) {
     throw new Error(`Sortie script not found: ${contractId}`);
@@ -51,7 +56,14 @@ export function startSortie(ledger: CampaignLedger, contractId: string, nowMs = 
     ledger.extraAmmoRacks,
     derived.pdatMounts
   );
-  const wingmen = createInitialWingmen(script.contractId);
+  const rawCompanions =
+    script.lockedWingmen && script.lockedWingmen.length > 0
+      ? script.lockedWingmen
+      : companionIds && companionIds.length > 0
+        ? companionIds
+        : ['rossi', 'teague'];
+  const deployedCompanionIds = rawCompanions.slice(0, 2);
+  const wingmen = createInitialWingmen(script.contractId, deployedCompanionIds);
 
   const initialLog: CombatLogEntry[] =
     firstBeat.entryLogLine && firstBeat.entryLogSource
@@ -102,9 +114,11 @@ export function startSortie(ledger: CampaignLedger, contractId: string, nowMs = 
     critCount: 0,
     debrief: null,
     recentSquadActionKeys: {},
-    deployedCompanionIds: ['rossi', 'teague'],
+    deployedCompanionIds,
     buzzed: Boolean(ledger.vice?.buzzedNextSortie),
     pendingBonusCreditsCr: 0,
+    pendingDebtDeltaCr: 0,
+    pendingCreditDeltaCr: 0,
     pendingRespectDelta: {},
     pendingViceActions: [],
     pendingRomanceGates: [],
@@ -308,9 +322,18 @@ export function applyChoice(
   let outcome = applyDeltaSet(preRollSnapshot, choice.deltas, 1, 0);
   let rollCount = snapshot.rollCount;
   let critCount = snapshot.critCount;
+  const combinedStoryFlags: Record<string, boolean> = {
+    ...ledger.storyFlags,
+    ...snapshot.pendingFlags,
+  };
+  const matchedChoiceFlagText = choice.flagText?.find((f) => Boolean(combinedStoryFlags[f.flag]))?.text;
   let lastResolutionLine = choice.nonRiskyResolutionLine ?? choice.resolutionLines.SUCCESS;
+  if (!shouldRoll && matchedChoiceFlagText) {
+    lastResolutionLine = `${lastResolutionLine} ${matchedChoiceFlagText}`;
+  }
   let lastRollBreakdown: string | null = null;
   let lastRollOutcome: string | null = null;
+  let rolledTier: RollOutcomeTier | null = null;
 
   if (shouldRoll) {
     const roll = resolveChoiceRoll(choice, {
@@ -321,6 +344,7 @@ export function applyChoice(
       extraAmmoRacks: ledger.extraAmmoRacks,
     });
     rollCount = roll.nextRollCount;
+    rolledTier = roll.tier;
     lastResolutionLine = choice.resolutionLines[roll.tier];
     lastRollBreakdown = roll.breakdown;
     lastRollOutcome = roll.tier;
@@ -461,6 +485,17 @@ export function applyChoice(
       }
     }
   }
+  if (rolledTier && choice.outcomeFlags?.[rolledTier]) {
+    for (const flag of choice.outcomeFlags[rolledTier]!) {
+      if (interestWho && !allowStoryInterest && flag === `rom_${interestWho}_interest`) {
+        continue;
+      }
+      if (choice.flattery && flag.startsWith('rom_')) {
+        continue;
+      }
+      nextFlags[flag] = true;
+    }
+  }
 
   // 7. Cycle autoloaders for next beat.
   const nextCyclingIds = cycleAutoloaders(snapshot.cyclingWeaponIds, firedWeaponId);
@@ -509,10 +544,18 @@ export function applyChoice(
     }
   }
 
-  // Accumulate optional Phase 1 Part A choice hooks
+  // Accumulate optional Phase 1/2A choice hooks
   const nextBonusCredits =
     (snapshot.pendingBonusCreditsCr ?? 0) +
     (typeof choice.bonusCredits === 'number' && choice.bonusCredits > 0 ? Math.round(choice.bonusCredits) : 0);
+
+  const nextDebtDeltaCr =
+    (snapshot.pendingDebtDeltaCr ?? 0) +
+    (typeof choice.debtDelta === 'number' && Number.isFinite(choice.debtDelta) ? Math.round(choice.debtDelta) : 0);
+
+  const nextCreditDeltaCr =
+    (snapshot.pendingCreditDeltaCr ?? 0) +
+    (typeof choice.creditDelta === 'number' && Number.isFinite(choice.creditDelta) ? Math.round(choice.creditDelta) : 0);
 
   const nextPendingRespect: Partial<Record<CrewId, number>> = {
     ...(snapshot.pendingRespectDelta ?? {}),
@@ -591,6 +634,8 @@ export function applyChoice(
     critCount,
     recentSquadActionKeys: nextRecentSquadActionKeys,
     pendingBonusCreditsCr: nextBonusCredits,
+    pendingDebtDeltaCr: nextDebtDeltaCr,
+    pendingCreditDeltaCr: nextCreditDeltaCr,
     pendingRespectDelta: nextPendingRespect,
     pendingViceActions: nextPendingVice,
     pendingRomanceGates: nextPendingGates,

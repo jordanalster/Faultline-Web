@@ -235,6 +235,12 @@ export function getAttitudeScore(
     if (crewId === 'tig') score -= 2;
     if (crewId === 'west') score += 1;
   }
+  if (flags.droz_pulled_clean && crewId === 'droz') {
+    score += 3;
+  }
+  if (flags.droz_blew_overhang && crewId === 'droz') {
+    score += 1;
+  }
 
   // Persisted deltas from crew talks.
   const storedDelta = campaign.crewRespectDelta?.[crewId] ?? 0;
@@ -434,7 +440,10 @@ export function getAvailableCrewTalks(
   }
   const op1aDone = isOp1aSettled(campaign);
   return CREW_TALKS.filter(
-    (talk) => talk.crewId === crewId && (!talk.requiresOp1aSettled || op1aDone)
+    (talk) =>
+      talk.crewId === crewId &&
+      (!talk.requiresOp1aSettled || op1aDone) &&
+      (!talk.requiresFlag || Boolean(campaign.storyFlags[talk.requiresFlag]))
   );
 }
 
@@ -494,7 +503,7 @@ export function applyCrewTalkChoice(
     nextVice.buzzedNextSortie = true;
   }
 
-  return {
+  let updated: CampaignLedger = {
     ...campaign,
     crewTalksDone: nextTalksDone,
     crewTalkChoices: nextTalkChoices,
@@ -505,4 +514,13 @@ export function applyCrewTalkChoice(
     updatedAtMs: nowMs,
     lastSaveLabel: 'HANGAR',
   };
+
+  if (choice.romanceGate && !choice.flattery) {
+    const gated = recordGate(updated, choice.romanceGate.who, choice.romanceGate.gate);
+    if (gated !== updated) {
+      updated = applyRomanceGateCosts(gated, choice.romanceGate.who, choice.romanceGate.gate);
+    }
+  }
+
+  return updated;
 }

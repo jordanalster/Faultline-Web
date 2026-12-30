@@ -66,6 +66,17 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
   const [selectedCrewId, setSelectedCrewId] = useState<CrewId | null>(null);
   const [activeTalkId, setActiveTalkId] = useState<string | null>(null);
   const playerName = displayName(campaign);
+  const visibleActiveCrew: CrewId[] = campaign.storyFlags.recruited_droz
+    ? [...ACTIVE_CREW_ORDER, 'droz']
+    : [...ACTIVE_CREW_ORDER];
+  const visibleLockedCrew = LOCKED_CREW_DEFS.filter(
+    (locked) =>
+      !(
+        locked.unlockFlag &&
+        campaign.storyFlags[locked.unlockFlag] &&
+        visibleActiveCrew.includes(locked.id as CrewId)
+      )
+  );
 
   if (selectedCrewId) {
     const def = CREW_DEFS[selectedCrewId];
@@ -104,6 +115,7 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
           <div className="flex items-start gap-3.5">
             <CrewPortrait
               src={def.portraitSrc}
+              fallbackSrc={selectedCrewId === 'droz' ? '/assets/aistudio/portrait-rossi_d46d7265.webp' : undefined}
               alt={`${def.name} (${def.callsign})`}
               callsign={def.callsign}
               sizeClass="h-24 w-24"
@@ -309,13 +321,13 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
           BAY 2 CREW
         </h3>
         <span className="tabular-telemetry text-[10px] text-[#8C9187]">
-          {ACTIVE_CREW_ORDER.length} ON ROSTER
+          {visibleActiveCrew.length} ON ROSTER
         </span>
       </div>
 
-      {/* 5 Active Crew Cards */}
+      {/* Active Crew Cards */}
       <div className="space-y-2">
-        {ACTIVE_CREW_ORDER.map((crewId) => {
+        {visibleActiveCrew.map((crewId) => {
           const def = CREW_DEFS[crewId];
           const romKey = crewIdToRomanceKey(crewId);
           const isLost = romKey ? isPartnerLost(campaign, romKey) : false;
@@ -340,6 +352,7 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
             >
               <CrewPortrait
                 src={def.portraitSrc}
+                fallbackSrc={crewId === 'droz' ? '/assets/aistudio/portrait-rossi_d46d7265.webp' : undefined}
                 alt={`${def.name} (${def.callsign})`}
                 callsign={def.callsign}
                 muted={isLost}
@@ -405,7 +418,7 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
         </div>
 
         <div className="space-y-1.5">
-          {LOCKED_CREW_DEFS.map((locked) => {
+          {visibleLockedCrew.map((locked) => {
             const isUnlocked = locked.unlockFlag
               ? Boolean(campaign.storyFlags[locked.unlockFlag])
               : false;

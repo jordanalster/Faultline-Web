@@ -1,6 +1,6 @@
 import type { OriginId } from './game';
 
-export type CrewId = 'west' | 'rossi' | 'tig' | 'priya' | 'doc';
+export type CrewId = 'west' | 'rossi' | 'tig' | 'priya' | 'doc' | 'droz';
 
 export type LockedCrewId = 'droz' | 'sato' | 'bram';
 
@@ -45,6 +45,7 @@ export interface CrewTalkChoice {
   respectDelta?: number;
   setFlags?: string[];
   romanceInterest?: RomanceId;
+  romanceGate?: { who: RomanceId; gate: 1 | 2 | 3 };
   flattery?: boolean;
   viceAction?: 'smoke' | 'decline_smoke' | 'drink' | 'decline_drink';
 }
@@ -62,6 +63,7 @@ export interface CrewTalk {
   crewId: CrewId;
   title: string;
   requiresOp1aSettled?: boolean;
+  requiresFlag?: string;
   openingLines: CrewTalkOpeningLine[];
   choices: CrewTalkChoice[];
 }

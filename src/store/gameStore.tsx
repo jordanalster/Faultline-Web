@@ -250,7 +250,7 @@ interface GameContextValue {
   loadSlot: (slotId: number) => void;
   deleteSlot: (slotId: number) => void;
   setHangarTab: (tab: HangarTab) => void;
-  launchSortie: (contractId: string) => void;
+  launchSortie: (contractId: string, companionIds?: string[]) => void;
   chooseOption: (choice: ChoiceOption) => void;
   returnToHangarFromSortie: (mode: 'COMPLETE' | 'ABANDON') => void;
   enterWarRoomDebrief: () => void;
@@ -405,13 +405,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const launchSortie = useCallback(
-    (contractId: string) => {
+    (contractId: string, companionIds?: string[]) => {
       if (state.activeSlotId === null) return;
       const campaign = storeRef.current.slots[state.activeSlotId];
       if (!campaign || campaign.permadied) return;
 
       const nowMs = Date.now();
-      const snapshot = startSortie(campaign, contractId, nowMs);
+      const snapshot = startSortie(campaign, contractId, nowMs, companionIds);
       const updatedCampaign: CampaignLedger = {
         ...campaign,
         updatedAtMs: nowMs,

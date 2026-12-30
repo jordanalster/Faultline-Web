@@ -151,6 +151,8 @@ export interface ActiveSortieSnapshot {
   buzzed?: boolean;
   // Phase 1 Part A optional pending hooks
   pendingBonusCreditsCr?: number;
+  pendingDebtDeltaCr?: number;
+  pendingCreditDeltaCr?: number;
   pendingRespectDelta?: Partial<Record<CrewId, number>>;
   pendingViceActions?: ('smoke' | 'drink')[];
   pendingRomanceGates?: { who: RomanceId; gate: 1 | 2 | 3 }[];

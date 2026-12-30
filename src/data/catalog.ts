@@ -254,6 +254,24 @@ export const SPEAKER_META: Record<
     badgeBg: 'bg-[#B84537]/20 text-[#E08A7E]',
     label: 'INDEPENDENT · RIVET-8',
   },
+  DROZ: {
+    accentBorder: 'border-[#7DA36B]/55',
+    accentText: 'text-[#9BB88A]',
+    badgeBg: 'bg-[#7DA36B]/15 text-[#9BB88A]',
+    label: 'HEAVY · ANVIL-4',
+  },
+  OKAFOR: {
+    accentBorder: 'border-[#D69A3A]/55',
+    accentText: 'text-[#D69A3A]',
+    badgeBg: 'bg-[#D69A3A]/15 text-[#D69A3A]',
+    label: 'RIMLINE UNION · OKAFOR',
+  },
+  CLERK: {
+    accentBorder: 'border-[#B84537]/55',
+    accentText: 'text-[#E08A7E]',
+    badgeBg: 'bg-[#B84537]/15 text-[#E08A7E]',
+    label: 'K-TRUST · AUDIT CLERK',
+  },
   SYSTEM: {
     accentBorder: 'border-[#4E5B45]',
     accentText: 'text-[#A2A496]',

@@ -8,6 +8,7 @@ interface CombatLogProps {
 function sourceColor(source: CombatLogEntry['source']): string {
   if (source === 'STATIC-4' || source === 'ROSSI-02') return 'text-[#7DA36B]';
   if (source === 'PDAT' || source === 'TIG-09') return 'text-[#D69A3A]';
+  if (source === 'ASHHOUND') return 'text-[#C96B4B]';
   return 'text-[#A2A496]';
 }
 

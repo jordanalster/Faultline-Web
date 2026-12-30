@@ -109,6 +109,25 @@ export const CREW_DEFS: Record<CrewId, CrewMemberDef> = {
       CASHIERED_REGULAR: 'I know that garrison stamp. Kestrel Ridge had a few like you.',
     },
   },
+  droz: {
+    id: 'droz',
+    name: 'Piotr Droz',
+    callsign: 'ANVIL-4',
+    role: 'Heavy Support · QS-51 Anvil',
+    bio: 'Former quarry demolitions engineer driving a 54-ton QS-51 Anvil. Counts shells, checks floor load ratings with his boot, and never trusts wet stone.',
+    portraitSrc: '/assets/aistudio/portrait-droz.webp',
+    accent: 'green',
+    originAttitudeBase: {
+      LEASE_BOUND: 50,
+      RIM_SCAVENGER: 54,
+      CASHIERED_REGULAR: 52,
+    },
+    originAttitudeLine: {
+      LEASE_BOUND: 'Bad contract put me in that quarry too. Keep your knees braced and watch the ink.',
+      RIM_SCAVENGER: "You read failing concrete before you step on it. That's rare down here.",
+      CASHIERED_REGULAR: 'You hold a firing lane without twitching. Good enough for me.',
+    },
+  },
 };
 
 export const LOCKED_CREW_DEFS: LockedCrewDef[] = [
@@ -553,6 +572,52 @@ export const CREW_TALKS: CrewTalk[] = [
         respectDelta: 0,
         setFlags: ['vice_declined_drink'],
         viceAction: 'decline_drink',
+      },
+    ],
+  },
+
+  // PIOTR DROZ (post-recruit talk + Romance Gate 1)
+  {
+    id: 'droz_talk_1_load_math',
+    crewId: 'droz',
+    requiresFlag: 'recruited_droz',
+    title: 'LOAD LIMITS & WET BASALT',
+    openingLines: [
+      {
+        speaker: 'Piotr Droz',
+        text: "Don't park on the east plate, {name}. Stamped for sixty, and Gunther's loader crew stacked three ammo pallets right on the seam. I dragged 'em to the wall.",
+      },
+      {
+        speaker: 'Piotr Droz',
+        text: "Don't give me that look. Weld's hairline-cracked under the grease. Nine hours listening to wet rock tick over my cab while my broker left the line dead—if a floor says sixty, I'm checking the bolts myself.",
+      },
+    ],
+    choices: [
+      {
+        id: 'droz_t1_understand',
+        label: "You're not fussy. Nobody answered when the rock started moving, so you don't trust anyone else's math.",
+        replySpeaker: 'Piotr Droz',
+        replyText: "Pretty much. I don't like owing people, {name}, and I owe you for that pit. Just... keep watching where you put your feet.",
+        respectDelta: 3,
+        romanceInterest: 'droz',
+        romanceGate: { who: 'droz', gate: 1 },
+        setFlags: ['rom_droz_interest', 'droz_talk1_understood'],
+      },
+      {
+        id: 'droz_t1_flatter',
+        label: 'Best Heavy driver in the Sinks deserves a better floor than Bay 2.',
+        replySpeaker: 'Piotr Droz',
+        replyText: "Knock it off. Save the sweet talk for somebody who hasn't been left in a hole.",
+        respectDelta: -1,
+        romanceInterest: 'droz',
+        flattery: true,
+      },
+      {
+        id: 'droz_t1_practical',
+        label: "Mark the weak seams in chalk. I'll keep my rig off the east weld.",
+        replySpeaker: 'Piotr Droz',
+        replyText: 'Already marked. Yellow grease pencil by the drain grate. Good habit.',
+        respectDelta: 1,
       },
     ],
   },

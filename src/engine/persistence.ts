@@ -127,6 +127,7 @@ function normalizeLog(raw: unknown): CombatLogEntry[] {
         entry.source === 'TIG-09' ||
         entry.source === 'STATIC-4' ||
         entry.source === 'PDAT' ||
+        entry.source === 'ASHHOUND' ||
         entry.source === 'RIG'
           ? entry.source
           : 'RIG',
@@ -362,6 +363,14 @@ function normalizeSnapshot(
     pendingBonusCreditsCr:
       typeof s.pendingBonusCreditsCr === 'number' && Number.isFinite(s.pendingBonusCreditsCr)
         ? Math.max(0, Math.round(s.pendingBonusCreditsCr))
+        : 0,
+    pendingDebtDeltaCr:
+      typeof s.pendingDebtDeltaCr === 'number' && Number.isFinite(s.pendingDebtDeltaCr)
+        ? Math.round(s.pendingDebtDeltaCr)
+        : 0,
+    pendingCreditDeltaCr:
+      typeof s.pendingCreditDeltaCr === 'number' && Number.isFinite(s.pendingCreditDeltaCr)
+        ? Math.round(s.pendingCreditDeltaCr)
         : 0,
     pendingRespectDelta:
       s.pendingRespectDelta && typeof s.pendingRespectDelta === 'object'

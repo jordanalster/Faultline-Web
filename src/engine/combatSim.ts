@@ -100,47 +100,58 @@ export function createInitialPdat(
   };
 }
 
-export function createInitialWingmen(contractId: string): WingmanChip[] {
-  if (contractId === 'OP_1A') {
-    return [
-      {
+export function createInitialWingmen(
+  contractId: string,
+  deployedCompanionIds?: string[]
+): WingmanChip[] {
+  void contractId;
+  const ids =
+    deployedCompanionIds && deployedCompanionIds.length > 0
+      ? deployedCompanionIds
+      : ['rossi', 'teague'];
+  const chips: WingmanChip[] = [];
+
+  for (const rawId of ids) {
+    if (rawId === 'rossi') {
+      chips.push({
         companionId: 'rossi',
         callsign: 'ROSSI-02',
         frame: 'ASSAULT',
         hullPct: 96,
-        heatPct: 18,
+        heatPct: 16,
         status: 'OK',
         pdatMounts: 2,
         pdatRounds: 2 * WEAPONS.pd_mg.standardRounds,
         pdatState: 'IDLE',
-      },
-      {
+      });
+    } else if (rawId === 'teague' || rawId === 'tig') {
+      chips.push({
         companionId: 'tig',
         callsign: 'TIG-09',
         frame: 'SCOUT',
         hullPct: 94,
-        heatPct: 22,
+        heatPct: 20,
         status: 'OK',
         pdatMounts: 0,
         pdatRounds: 0,
         pdatState: 'NONE',
-      },
-    ];
+      });
+    } else if (rawId === 'droz') {
+      chips.push({
+        companionId: 'droz',
+        callsign: 'ANVIL-4',
+        frame: 'HEAVY',
+        hullPct: 98,
+        heatPct: 14,
+        status: 'OK',
+        pdatMounts: 1,
+        pdatRounds: WEAPONS.pd_mg.standardRounds,
+        pdatState: 'IDLE',
+      });
+    }
   }
 
-  return [
-    {
-      companionId: 'rossi',
-      callsign: 'ROSSI-02',
-      frame: 'ASSAULT',
-      hullPct: 100,
-      heatPct: 14,
-      status: 'OK',
-      pdatMounts: 2,
-      pdatRounds: 2 * WEAPONS.pd_mg.standardRounds,
-      pdatState: 'IDLE',
-    },
-  ];
+  return chips;
 }
 
 export function syncLegacyAmmoTotals(

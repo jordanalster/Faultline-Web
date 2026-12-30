@@ -61,7 +61,7 @@ export interface WingmanChip {
   pdatState: WingmanPdatState;
 }
 
-export type CombatLogSource = 'RIG' | 'ROSSI-02' | 'TIG-09' | 'STATIC-4' | 'PDAT';
+export type CombatLogSource = 'RIG' | 'ROSSI-02' | 'TIG-09' | 'STATIC-4' | 'PDAT' | 'ASHHOUND';
 
 export interface CombatLogEntry {
   beatIndex: number;
