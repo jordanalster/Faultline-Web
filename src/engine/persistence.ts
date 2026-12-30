@@ -552,6 +552,7 @@ function normalizeCampaign(
       schemaVersion: CURRENT_SCHEMA_VERSION,
       slotId: typeof c.slotId === 'number' && c.slotId >= 0 && c.slotId <= 2 ? c.slotId : fallbackSlotId,
       callsign: c.callsign.trim().toUpperCase().slice(0, 18),
+      fullName: typeof c.fullName === 'string' ? c.fullName.trim().slice(0, 32) : '',
       playerSex: normalizePlayerSex(c.playerSex),
       origin,
       motivation,

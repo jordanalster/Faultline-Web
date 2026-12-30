@@ -10,11 +10,11 @@ export const OP_1A_SAMPLE: SortieScript = {
   payoutCredits: 18000,
   enemyMix: ['Tethered Drones', 'Burner Salvagers', 'APC', 'Rival Appraisal'],
   briefingSummary:
-    'Walk thirty tons of iron across Ironway’s sleet-slick west viaduct, clear unlicensed salvage crews blocking the ore span, and confirm why the switchhouse weather buoy went flat.',
+    'Walk thirty tons of iron across Ironway’s sleet-slick west viaduct, clear the armed crew blocking the ore span, and confirm why the switchhouse weather buoy went flat.',
   completionText: {
     victory:
       'The west viaduct span is clear and Redline has withdrawn back into the sleet. Bay 2 logbook is ready for debrief.',
-    defeat: 'Core armor failed on the viaduct deck. Sortie ended as a defeat; return to Bay 2 for recovery.',
+    defeat: 'Torso armor failed on the viaduct deck. Sortie ended as a defeat; return to Bay 2 for recovery.',
   },
   beats: [
     // B0 — PRE_SORTIE_BRIEFING
@@ -43,7 +43,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'ROSSI',
           name: 'Sgt. John Rossi',
           callsign: 'ROSSI-02',
-          text: 'You walk point. Forty-meter spacing off my bow. Watch the brick switchhouse on the north pier—salvagers string fiber-optic drones out the upper louvres where jamming does nothing.',
+          text: 'You walk point. Forty-meter spacing off my bow. Watch the brick switchhouse on the north pier—whoever\'s holding the span strung fiber-optic drones out the upper louvres where jamming does nothing.',
         },
         {
           speaker: 'TIG',
@@ -205,7 +205,7 @@ export const OP_1A_SAMPLE: SortieScript = {
             FAIL: 'Tig laughs.',
           },
           nonRiskyResolutionLine:
-            "Tig laughs once on Channel 2—short and sharp—as her Scout's actuators whine past into the rain.",
+            "Tig laughs once on Channel 2—short and sharp—as her rig's actuators whine past into the rain.",
           nextBeatId: 'op1a_b1_approach',
         },
       ],
@@ -477,7 +477,7 @@ export const OP_1A_SAMPLE: SortieScript = {
       entryLogLine: 'crawler gun shield & dug-in APC ahead',
       narration: [
         "When the shooting starts, it does not sound heroic. Inside the sealed torso, your own cannon fires as a muffled, heavy thump you feel through the floorboards and seat pan—like a sledgehammer hitting an oil drum ten inches from your eardrums.",
-        "Dashed ballistic tracers rip through the sleet from a rusted APC dug in behind a derailed ore crawler. Two Burner frames lurch out of the mist, over-torquing worn hip servos that scream metal-on-metal through your pickups—terrified drivers in cheap iron. Hot cordite and scorched paint bleed through the intake vents.",
+        "Dashed ballistic tracers rip through the sleet from a rusted APC dug in behind a derailed ore crawler. Two Burner frames lurch out of the mist, over-torquing worn hip servos that scream metal-on-metal through your pickups—drivers in cheap iron who dug in like they meant to stay. Hot cordite and scorched paint bleed through the intake vents.",
       ],
       dialogue: [
         {
@@ -824,7 +824,7 @@ export const OP_1A_SAMPLE: SortieScript = {
       imageBadge: 'RIVAL CONTACT',
       contacts: ['ASHHOUND'],
       narration: [
-        "You see the silhouette on the feed before sensors lock it—a dark, rain-slicked Assault standing motionless on the far pier, half-erased by fog, twin amber cameras fixed on the space between your torso and Rossi's.",
+        "You see the silhouette on the feed before sensors lock it—a dark, rain-slicked Assault-class mech standing motionless on the far pier, half-erased by fog, twin amber cameras fixed on the space between your torso and Rossi's.",
         "For three seconds the gunfire noise falls away completely and nobody breathes. The only sounds in your helmet are the rhythmic ticking of your own cooling fan and a dead Rimline evacuation beacon looping softly three channels down: shelter in place until rail service resumes. Then an open band clicks live.",
       ],
       dialogue: [
@@ -832,7 +832,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'ASHHOUND',
           name: 'Kael Rourke',
           callsign: 'ASHHOUND · REDLINE',
-          text: 'Bay 2’s still buying cheap scrap off Ironway’s leavings. Left actuator’s dragging a hair, rookie—let’s see if your joints match West’s paperwork.',
+          text: "That left leg actuator isn't doing so hot, rookie. You sporting one of West's hand-me-downs?",
         },
         {
           speaker: 'ROSSI',
@@ -1045,7 +1045,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           },
           resolutionSpeaker: 'ASHHOUND',
           resolutionLines: {
-            CRIT: "You swing thirty tons of chest plate across the kid; a stray splinter dies on your forearm.",
+            CRIT: "You swing your chest plate across the kid; a stray splinter dies on your forearm.",
             SUCCESS: "A splinter gouges silver across your forearm. Behind your shin, the kid shakes on concrete.",
             PARTIAL: "You catch the angle across outer plate, numbing your hands as he scrambles behind your heel.",
             FAIL: "Your hip servo groans mid-pivot; concrete shrapnel rakes your side and flickers the HUD.",
@@ -1069,7 +1069,7 @@ export const OP_1A_SAMPLE: SortieScript = {
       contacts: ['ROSSI-02', 'TIG-09'],
       narration: [
         "Before Rourke can cycle another tungsten dart, Priya floods his lock-on band with a brutal wall of white-noise static. Through the parting smoke, your frame and Rossi's hold a clean firing angle with Tig perched high along the rusted ore car.",
-        "Rourke stands there for two long seconds, doing the repair-bill math in his head. Then his transponder cuts flat and the dark Assault eases backward into the wet slag mist without ever turning its back.",
+        "Rourke stands there for two long seconds, doing the repair-bill math in his head. 'That one's not yours to keep, Bay 2,' he says on open band. Then his transponder cuts flat and the dark mech eases backward into the wet slag mist without ever turning its back.",
       ],
       dialogue: [
         {
@@ -1138,14 +1138,15 @@ export const OP_1A_SAMPLE: SortieScript = {
       imageBadge: 'POST-SORTIE',
       narration: [
         "The silence that settles over the viaduct is worse than the gunfire. The kid from the Burner rig sits pressed flat against a Jersey barrier, shaking so hard his teeth click. One of his boots is missing.",
-        "He holds an old revolver with a rusted cylinder pointed up at thirty tons of scorched armor, eyes wet and staring, waiting for you to decide whether Ironway's bonus is worth his life. Over your external mics you hear him crying—not loud, just short ragged inhales between the sleet. Down the valley, a faint yellow headlamp rounds the distant rail curve.",
+        "He holds an old revolver with a rusted cylinder pointed up at your scorched armor, eyes wet and staring, waiting for you to decide what he's worth to you. Over your external mics you hear him crying—not loud, just short ragged inhales between the sleet. Down the valley, a faint yellow headlamp rounds the distant rail curve.",
+        "'They said nobody'd be on the line today,' he keeps whispering. 'They said it was already paid for.'",
       ],
       dialogue: [
         {
           speaker: 'ROSSI',
           name: 'Sgt. John Rossi',
           callsign: 'ROSSI-02',
-          text: "Six minutes till the train. Your point. Your call.",
+          text: "Six minutes till the train. You're on point. Your call.",
         },
       ],
       choices: [
@@ -1173,7 +1174,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           id: 'b5_turn_in_kid',
           actionTag: 'BRIEFING',
           label: "Hold him for Ironway's security railer",
-          subtext: 'Compliance bonus: +2,500 CR on victory.',
+          subtext: 'Handover bonus: +2,500 CR on victory.',
           risky: false,
           tactic: 'dialogue',
           setFlags: ['1a_turned_in_kid'],
@@ -1226,7 +1227,7 @@ export const OP_1A_SAMPLE: SortieScript = {
       imageOrientation: 'landscape',
       imageBadge: 'RETURN MARCH',
       narration: [
-        "Your frame's feet ring hollow on cracked wet rebar as the lance turns back toward Bay 2. Thin gray ribbons of steam still rise off the downed Burner's split knee while Ironway's railer horn moans once across the flooded cuts.",
+        "Your frame's feet ring hollow on cracked wet rebar as the squad turns back toward Bay 2. Thin gray ribbons of steam still rise off the downed Burner's split knee while Ironway's railer horn moans once across the flooded cuts.",
         "Inside the torso, the air has gone clammy; sweat cools under your collar and the generator's steady tick feels too loud in the dark. Nobody speaks until the brick switchhouse disappears behind the sleet.",
       ],
       dialogue: [
@@ -1238,7 +1239,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           flagText: [
             {
               flag: '1a_spared_kid',
-              text: 'He was lucky it was your point call. Keep moving—the railer won’t wait for sentiment.',
+              text: 'He was lucky you were on point. Keep moving—the railer won’t wait for sentiment.',
             },
             {
               flag: '1a_turned_in_kid',

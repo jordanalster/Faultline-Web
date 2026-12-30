@@ -21,14 +21,14 @@ export const GANTRY_SCENE_01: SortieScript = {
       phase: 'POST_SORTIE',
       location: 'BAY 2 GANTRY',
       title: 'Fifty on the Radiator',
-      imageSrc: '/assets/aistudio/scene-gantry-downtime.webp',
+      imageSrc: '/assets/aistudio/scene-gantry-downtime_a0e1d1e2.webp',
       fallbackImageSrc: '/assets/aistudio/hangar-bay_b7e123bf.webp',
       imageAlt: 'Quiet night shift under amber gantry lamps in Bay 2 hangar',
       imageOrientation: 'landscape',
       imageBadge: 'BAY 2 SCENE',
       narration: [
-        'Welding arcs shut down one by one until the gantry dims to amber work lamps. Cold rain ticks steadily across the corrugated iron roof overhead.',
-        'Tig swings off your rig’s maintenance ladder wiping grease onto her coveralls, holding out a crumpled fifty-credit chit between two fingers.',
+        "Welding arcs die out one by one along the catwalk until Bay 2 settles into flat sodium amber. Cold rain ticks steadily across the corrugated iron roof, and the smell of hot axle grease and wet concrete lingers around your cooling chassis.",
+        "Tig swings off your rig's maintenance ladder, boots ringing once on the steel grate as she wipes black oil onto her coveralls. Between two scarred fingers, she holds out a crumpled fifty-credit chit.",
       ],
       dialogue: [
         {
@@ -56,7 +56,7 @@ export const GANTRY_SCENE_01: SortieScript = {
             FAIL: 'Paid.',
           },
           nonRiskyResolutionLine:
-            'Tig flicks the chit against your palm. “Smart. Buy yourself real soap before Gunther taxes it.”',
+            "Tig flicks the damp chit into your palm and wipes her thumb on her seam. “Smart. Buy yourself real soap before Gunther taxes it.”",
           nextBeatId: 'gantry01_b1_doc_mug',
         },
         {
@@ -76,7 +76,7 @@ export const GANTRY_SCENE_01: SortieScript = {
             FAIL: 'Waived.',
           },
           nonRiskyResolutionLine:
-            'Tig stares a beat, then tucks the chit into her breast pocket with a crooked nod. “Fair enough. My seals do smell like burnt copper.”',
+            "Tig holds still for a beat, then tucks the chit into her breast pocket with a crooked nod. “Alright. Keep it in mind next time you need a flank.”",
           nextBeatId: 'gantry01_b1_doc_mug',
         },
         {
@@ -94,7 +94,7 @@ export const GANTRY_SCENE_01: SortieScript = {
             FAIL: 'Banter.',
           },
           nonRiskyResolutionLine:
-            'Tig laughs once into her cuff. “He’ll take your money faster than Ironway will. Bring better odds next time.”',
+            "Tig laughs once into her sleeve, short and dry. “He'll take your money faster than Ironway will. Bring better odds next time.”",
           nextBeatId: 'gantry01_b1_doc_mug',
         },
       ],
@@ -107,14 +107,14 @@ export const GANTRY_SCENE_01: SortieScript = {
       phase: 'POST_SORTIE',
       location: 'BAY 2 GANTRY · CRATE LINE',
       title: 'Why You Signed',
-      imageSrc: '/assets/aistudio/scene-gantry-downtime.webp',
+      imageSrc: '/assets/aistudio/scene-gantry-downtime_a0e1d1e2.webp',
       fallbackImageSrc: '/assets/aistudio/hangar-bay_b7e123bf.webp',
       imageAlt: 'Doc standing near oil drums with a dented tin mug in Bay 2',
       imageOrientation: 'landscape',
       imageBadge: 'BAY 2 SCENE',
       narration: [
-        'Doc ambles out along the oil-stained walkway carrying a dented tin mug. High up on the catwalk, Rossi mutters something dry about open liquor near live hydraulics and keeps walking.',
-        'Doc lowers himself onto the crate beside you, eyes tired under the sodium light.',
+        "Doc ambles down the oil-stained walkway with a dented tin mug hooked in his fingers, trailing a faint smell of antiseptic and harsh rolled tobacco. Up on the high catwalk, Rossi mutters something dry about open liquor near live hydraulics and keeps walking into the dark.",
+        "Doc lowers himself onto the ammo crate beside you with a soft grunt in his knees. Under the sodium lamp, the gray shadows under his eyes look older than the bay.",
       ],
       dialogue: [
         {
@@ -155,7 +155,7 @@ export const GANTRY_SCENE_01: SortieScript = {
             FAIL: 'Heard.',
           },
           nonRiskyResolutionLine:
-            'Doc listens without interrupting, staring into the dark seam between two concrete slabs. “Fair reason. Better than pretending you like the noise.”',
+            "Doc listens without cutting in, eyes fixed on the dark seam between two concrete slabs. “Fair reason. Better than pretending you like the noise.”",
           nextBeatId: 'gantry01_b2_drink_choice',
         },
         {
@@ -173,7 +173,7 @@ export const GANTRY_SCENE_01: SortieScript = {
             FAIL: 'Kept quiet.',
           },
           nonRiskyResolutionLine:
-            'Doc shrugs once, completely unfazed. “Short story works too. Half this bay sleeps better keeping the long version locked up.”',
+            "Doc gives a single tired shrug, completely unfazed. “Short story works too. Half this bay sleeps better keeping the long version locked up.”",
           nextBeatId: 'gantry01_b2_drink_choice',
         },
       ],
@@ -186,13 +186,14 @@ export const GANTRY_SCENE_01: SortieScript = {
       phase: 'POST_SORTIE',
       location: 'BAY 2 GANTRY · DRAIN GRATE',
       title: 'Two Fingers of Rye',
-      imageSrc: '/assets/aistudio/scene-gantry-downtime.webp',
+      imageSrc: '/assets/aistudio/scene-gantry-downtime_a0e1d1e2.webp',
       fallbackImageSrc: '/assets/aistudio/hangar-bay_b7e123bf.webp',
       imageAlt: 'Dim amber lights reflecting off wet concrete by the Bay 2 drainage grate',
       imageOrientation: 'landscape',
       imageBadge: 'BAY 2 SCENE',
       narration: [
-        'Doc shifts the dented tin mug toward you. It smells faintly of rye grain and bitter orange peel.',
+        "Doc slides the dented tin mug along the crate lid toward your hand. Even over the cold grease and wet iron, it gives off a sharp bite of rim-line rye and bitter orange peel.",
+        "He doesn't push. He just waits, the cigarette burning down between two fingers.",
       ],
       dialogue: [
         {
@@ -220,7 +221,7 @@ export const GANTRY_SCENE_01: SortieScript = {
             FAIL: 'Drink.',
           },
           nonRiskyResolutionLine:
-            'It goes down hot and rough, scraping the oil smoke out of your throat. Doc takes the mug back with a slow nod. “Easy on tomorrow’s launch.”',
+            "It goes down hot and rough, scraping the oil smoke out of your throat while your ribs loosen a fraction. Doc takes the mug back with a slow nod. “Take it easy on the ramp tomorrow.”",
           nextBeatId: 'gantry01_b3_lights_down',
         },
         {
@@ -239,7 +240,7 @@ export const GANTRY_SCENE_01: SortieScript = {
             FAIL: 'Passed.',
           },
           nonRiskyResolutionLine:
-            'Doc tips the mug back himself and wipes his mouth on his sleeve. “Rossi’s rubbing off on you. Probably keeps you alive longer.”',
+            "Doc tips the mug back himself and wipes his mouth on his cuff. “Rossi's rubbing off on you. Probably keeps you alive longer.”",
           nextBeatId: 'gantry01_b3_lights_down',
         },
         {
@@ -257,7 +258,7 @@ export const GANTRY_SCENE_01: SortieScript = {
             FAIL: 'Asked.',
           },
           nonRiskyResolutionLine:
-            'Doc touches two fingers to the faded ink under his jaw. “Fuck All My Enemies. Kept me upright in two bad winters.”',
+            "Doc touches two fingers to the side of his neck. “Fuck All My Enemies. Kept me upright in two bad winters.”",
           nextBeatId: 'gantry01_b3_lights_down',
         },
       ],
@@ -270,14 +271,14 @@ export const GANTRY_SCENE_01: SortieScript = {
       phase: 'POST_SORTIE',
       location: 'BAY 2 HANGAR · NIGHT AMBER',
       title: 'Lights Down',
-      imageSrc: '/assets/aistudio/scene-gantry-downtime.webp',
+      imageSrc: '/assets/aistudio/scene-gantry-downtime_a0e1d1e2.webp',
       fallbackImageSrc: '/assets/aistudio/hangar-bay_b7e123bf.webp',
       imageAlt: 'Night amber lights settling across the sleeping Bay 2 gantry',
       imageOrientation: 'landscape',
       imageBadge: 'BAY 2 SCENE',
       narration: [
-        'One by one, the overhead gantry lamps click down to dim night amber. Rain ticks steadily on the sheet iron roof above your idling chassis.',
-        'Doc heads back toward the med-bay curtain without another word. Bay 2 settles into coolant ticks and damp quiet until morning.',
+        "One by one, the overhead gantry lamps click down to dim night amber, stretching your rig's shadow across the pitted floor. Rain keeps its steady, patient drum on the sheet iron overhead.",
+        "Doc stands, tucks the empty mug under his arm, and disappears behind the stained med-bay curtain without another word. Bay 2 settles into cooling manifold ticks, damp air, and quiet until morning.",
       ],
       dialogue: [],
       choices: [
@@ -295,7 +296,8 @@ export const GANTRY_SCENE_01: SortieScript = {
             PARTIAL: 'Night.',
             FAIL: 'Night.',
           },
-          nonRiskyResolutionLine: 'The amber lamps hum softly over cold grease and sleeping iron.',
+          nonRiskyResolutionLine:
+            "The night-amber tubes hum low over cold grease, wet concrete, and sleeping iron.",
           nextBeatId: null,
           finishesSortie: true,
           victoryOnFinish: true,

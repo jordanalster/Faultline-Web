@@ -31,7 +31,7 @@ export function PilotDossierTab({
           PILOT DOSSIER
         </h2>
         <span className="tabular-telemetry text-xs font-semibold text-[#7DA36B]">
-          UNSPENT XP: {campaign.stats.unspentXp}
+          UNSPENT POINTS: {campaign.stats.unspentXp}
         </span>
       </div>
 
@@ -42,6 +42,11 @@ export function PilotDossierTab({
             <h3 className="font-stencil text-2xl font-bold leading-none text-[#D8D7C8]">
               {campaign.callsign}
             </h3>
+            {campaign.fullName.trim() ? (
+              <p className="mt-0.5 text-xs font-medium text-[#D8D7C8]/85">
+                {campaign.fullName.trim()}
+              </p>
+            ) : null}
             <p className="mt-1 text-xs text-[#D69A3A]">{origin.label} · {origin.code}</p>
           </div>
           <span className="tabular-telemetry text-xs text-[#A2A496]">
@@ -100,7 +105,7 @@ export function PilotDossierTab({
                   />
                 </div>
                 <p className="tabular-telemetry mt-1 text-[10px] text-[#8C9187]">
-                  {isMax ? 'MAX LEVEL' : `NEXT: ${cost} XP`}
+                  {isMax ? 'MAX LEVEL' : `NEXT: ${cost} PTS`}
                 </p>
               </div>
 
@@ -122,7 +127,7 @@ export function PilotDossierTab({
         })}
 
         <p className="pt-1 text-[11px] leading-snug text-[#8C9187]">
-          Cost formula: 1 XP at level 3 · 2 XP (4–7) · 3 XP (8–11) · 4 XP (12–15) · 5 XP (16–19).
+          Cost formula: 1 point at level 3 · 2 points (4–7) · 3 points (8–11) · 4 points (12–15) · 5 points (16–19).
         </p>
       </div>
 

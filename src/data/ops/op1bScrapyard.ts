@@ -1,10 +1,10 @@
 import type { SortieScript } from '../../types/story';
 
-const LANES_IMG = '/assets/aistudio/scene-scrapyard-lanes.webp';
+const LANES_IMG = '/assets/aistudio/scene-scrapyard-lanes_4cb24a19.webp';
 const LANES_FALLBACK = '/assets/aistudio/scene-viaduct-approach_d6dbd0a2.webp';
-const CLASH_IMG = '/assets/aistudio/scene-rivet8-clash.webp';
+const CLASH_IMG = '/assets/aistudio/scene-rivet8-clash_15839810.webp';
 const CLASH_FALLBACK = '/assets/aistudio/scene-viaduct-combat_2bbc5513.webp';
-const QUARTERS_IMG = '/assets/aistudio/scene-crew-quarters-rain.webp';
+const QUARTERS_IMG = '/assets/aistudio/scene-crew-quarters-rain_cd3f2afe.webp';
 const QUARTERS_FALLBACK = '/assets/aistudio/scene-war-room_26370edc.webp';
 const WAR_ROOM_IMG = '/assets/aistudio/scene-war-room_26370edc.webp';
 const HANGAR_IMG = '/assets/aistudio/hangar-bay_b7e123bf.webp';
@@ -27,7 +27,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
     'Sweep the K-Trust freight annex behind Sector 04B. Expect roof-launched fiber-optic drones, yard turrets, and a hired independent walker holding the south exit.',
   completionText: {
     victory: 'The K-Trust freight yard is clear and the squad is back in Bay 2. Bay 2 logbook is ready for debrief.',
-    defeat: 'Core armor failed. Sortie ended as a defeat; return to Bay 2 for recovery.',
+    defeat: 'Torso armor failed. Sortie ended as a defeat; return to Bay 2 for recovery.',
   },
   beats: [
     // B0 — BRIEFING
@@ -44,8 +44,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       entryLogSource: 'PDAT',
       entryLogLine: 'CONTRACT OP-1B · SECTOR 04B · 22,000 CR',
       narration: [
-        'Gunther taps a fresh yellow yard map pinned beneath the viaduct sheet. K-Trust wants its freight siding reopened before dawn shift—narrow container alleys, blind crane shadows, and roof-launched fiber spools overhead.',
-        'One unregistered single-rig beacon pinged on the south gantry last night: an independent subcontractor named Jules Mercer flying RIVET-8.',
+        "Gunther taps a fresh yellow yard chart pinned over the stained viaduct sheet. K-Trust wants its Sector 04B freight siding cleared before dawn shift, yet the same office posted an independent to hold the south gate—narrow container alleys, blind crane shadows, and roof-launched fiber spools waiting overhead.",
+        "One unregistered rig beacon pinged on the south gantry last night: an independent named Jules Mercer running RIVET-8. No corporate backing, just welded salvage plate, a heavy belt-fed cannon, and a lien on his own bay roof.",
       ],
       dialogue: [
         {
@@ -101,7 +101,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Rossi sets two brass markers on the sheet. "I’ll watch your roof line. Call contact before you fire."',
+            "Rossi sets two brass markers on the yellow sheet. “I'll watch your roof line. Call contact before you fire.”",
           nextBeatId: 'op1b_b1_approach',
         },
         {
@@ -121,7 +121,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Tig grins beside the hatch frame. "Try to keep up when the alleys pinch, rookie."',
+            "Tig grins beside the bulkhead frame, tapping her cuff. “Try to keep up when the alleys pinch, rookie.”",
           nextBeatId: 'op1b_b1_approach',
         },
       ],
@@ -143,8 +143,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       entryLogSource: 'STATIC-4',
       entryLogLine: 'SPOOL HUM · LOW ROOF LINE EAST',
       narration: [
-        'Towering stacks of rusted freight boxes squeeze the yard into slick two-lane corridors. Sleet ticks across the armored head housing as water sheets off corrugated walls.',
-        'At the far end of Aisle C, pale orange welder sparks snap once and vanish behind a crane leg.',
+        "Towering stacks of rusted freight containers squeeze the yard into slick two-lane corridors. Rain and sleet sheet down corrugated walls onto your external camera optics while your knee brushes the cold click of the eject guard.",
+        "Inside the sealed chest, the cab smells of hot hydraulic grease and damp wool. At the far end of Aisle C, pale orange welder sparks snap once in the rain and vanish behind a gantry leg.",
       ],
       dialogue: [
         {
@@ -176,10 +176,10 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           setFlags: ['op1b_quiet_entry'],
           resolutionSpeaker: 'STATIC',
           resolutionLines: {
-            CRIT: 'Dead silent. Even your radiator ticks disappear under the sleet hitting corrugated iron.',
-            SUCCESS: 'You slip past the first gantry junction before the sensor sweep turns east.',
-            PARTIAL: 'A loose drum rolls beneath your heel and draws two quick sentry snaps off your calf guard.',
-            FAIL: 'Wet steel betrays your turn; an overhead turret tags your shoulder plate before Rossi pins it.',
+            CRIT: "Dead quiet. Even your manifold ticks vanish under the sleet hammering corrugated iron.",
+            SUCCESS: "You hug the blind container shadows and clear the first gantry junction before the sensor sweeps east.",
+            PARTIAL: "A loose oil drum rolls under your heel and draws two quick sentry snaps off your calf guard.",
+            FAIL: "Greasy rail iron betrays your turn; an overhead turret tags your shoulder plate before Rossi pins it.",
           },
           nextBeatId: 'op1b_b2_drones',
         },
@@ -199,10 +199,35 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           failDeltas: { hull: -10, heat: 18, thrusterConditionPct: -12, stability: -8 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: 'Fast and clean. You slide behind the yellow bulkhead before the roof crews even spot the soot.',
-            SUCCESS: 'Sleet hisses against hot exhaust shrouds as you reach the sheltered cross-lane.',
-            PARTIAL: 'You clear the throat, though heat spikes hard through your chest louvers.',
-            FAIL: 'Boots skate off greasy rail iron and you hammer straight into the bumper post while rounds spark nearby.',
+            CRIT: "Low ground burn carries you behind the yellow bulkhead before the roof crews even register the soot.",
+            SUCCESS: "Rain hisses against hot exhaust shrouds as you plant cleanly inside the sheltered cross-lane.",
+            PARTIAL: "You clear the loading throat, paying for it with a hard heat spike through your chest louvers.",
+            FAIL: "Your boots skate off wet rail iron and slam the bumper post while sentry rounds spark past your optics.",
+          },
+          nextBeatId: 'op1b_b2_drones',
+        },
+        {
+          id: 'op1b_b1_rossi_roofline',
+          actionTag: 'PRIMARY',
+          label: 'RAKE THE FREIGHT ROOFLINE',
+          subtext: 'Have Rossi sweep the corrugated roof lip while you crack the east sentry mount.',
+          risky: true,
+          stat: 'gunnery',
+          baseProfile: 'aggressive',
+          tactic: 'small_arms',
+          fireKind: 'PRIMARY',
+          ammoUses: 1,
+          grantsWingmanCover: true,
+          damageProfile: 'standard',
+          deltas: { heat: 10, enemyProgress: 1, enemiesDown: 1 },
+          failDeltas: { hull: -12, heat: 14, stability: -6 },
+          respectDelta: { rossi: 1 },
+          resolutionSpeaker: 'ROSSI',
+          resolutionLines: {
+            CRIT: "Rossi peels corrugated tin off the freight roof while your cannon thuds through the floorboards and snaps the east sentry mount dead.",
+            SUCCESS: "Dashed tracers chew the rain-slick gutter line; the sentry pod sparks out before it can track your boots.",
+            PARTIAL: "You silence the mount, though a hurried return string rattles hard across your upper shoulder plate.",
+            FAIL: "Welder glare and sleet throw your lead wide—the east turret tags your chest before Rossi beats it dark.",
           },
           nextBeatId: 'op1b_b2_drones',
         },
@@ -226,8 +251,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       entryLogSource: 'STATIC-4',
       entryLogLine: 'ALERT · 4 FIBER-OPTIC SPOOLS DIVING',
       narration: [
-        'Four kamikaze quad-rotors peel off the corrugated roof lip in tight formation, trailing glinting fiber-optic tethers behind them like wet spider wire.',
-        'Jamming won’t touch them—only sharp eyes, short bursts, and Rossi’s PDAT turrets can shred the frames before they dive home.',
+        "Four kamikaze quad-rotors peel off the corrugated roof lip in tight formation, trailing glinting fiber-optic tethers behind them like wet spider wire. Their high-pitched rotor whine leaks straight through the armored hull and sets your molars on edge.",
+        "No jammer on earth can cut a wire. All you have is your trigger finger and Rossi's PDAT before those shaped charges hit your head-optic housing.",
       ],
       dialogue: [
         {
@@ -260,10 +285,10 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           failDeltas: { hull: -12, heat: 14, stability: -6 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'Clean deflection snaps both rotors into fluttering scrap before they clear the gantry lip.',
-            SUCCESS: 'Two sharp cracks ripple off the iron stacks as the lead drones burst short of your shoulder.',
-            PARTIAL: 'You clip one airframe; the trailing spool clips your upper vent grate in a bright crunch.',
-            FAIL: 'Narrow siding ruins your swing—splinters hammer your head camera housing before the blast clears.',
+            CRIT: "Your cannon thuds through the seat pan and snaps both low airframes into fluttering scrap clear of the gantry.",
+            SUCCESS: "Two sharp cracks echo between the iron stacks as the lead drones burst short of your shoulder.",
+            PARTIAL: "You shred one rotor; the trailing spool clips your upper vent grate in a bright, teeth-rattling crunch.",
+            FAIL: "The tight alley chokes your swing—splinters hammer your head-optic housing before the smoke clears.",
           },
           nextBeatId: 'op1b_b3_turrets_manifest',
         },
@@ -282,10 +307,33 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           failDeltas: { hull: -10, stability: -8 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'Turret tracers chew the air clean above your head shield—all four spools shred on the container walls.',
-            SUCCESS: 'Rossi hammers the alley ceiling while you keep the rig planted and cool.',
-            PARTIAL: 'Most fragments bounce off your sloped chest plate; one blast still rattles your teeth.',
-            FAIL: 'One kamikaze slips beneath Rossi’s traverse arc and detonates square against your braced shoulder.',
+            CRIT: "Rossi's PDAT tracers chew the rain right above your chin guard; all four spools shred against the container walls.",
+            SUCCESS: "You keep the frame planted and cool while Rossi's turrets rake the alley ceiling clean.",
+            PARTIAL: "Most fragments bounce off your sloped chest plate, though one close blast still shakes the cab.",
+            FAIL: "One kamikaze slips beneath Rossi's traverse arc and detonates square against your braced shoulder.",
+          },
+          nextBeatId: 'op1b_b3_turrets_manifest',
+        },
+        {
+          id: 'op1b_b2_slab_ram',
+          actionTag: 'MELEE',
+          label: 'SLAM THE ESCORT INTO A SLAB',
+          subtext: 'Drive inside the tether tangles and crush the yard escort against a concrete stack.',
+          risky: true,
+          stat: 'reflexes',
+          baseProfile: 'aggressive',
+          tactic: 'melee',
+          fireKind: 'MELEE',
+          requiresMovement: true,
+          damageProfile: 'heavy',
+          deltas: { heat: 10, stability: -4, enemyProgress: 2, enemiesDown: 1 },
+          failDeltas: { hull: -16, heat: 14, stability: -10 },
+          resolutionSpeaker: 'TIG',
+          resolutionLines: {
+            CRIT: "Your armored shoulder drives the light escort straight into a wet concrete slab—its frame folds with a sick metallic shriek while Rossi's PDAT shreds the overhead spools.",
+            SUCCESS: "Iron grinds on concrete as you pin the escort dead, fouling two trailing fiber wires in the wreckage.",
+            PARTIAL: "You smash the escort's knee lock, taking a close kamikaze blast off your upper vent grate as you back clear.",
+            FAIL: "Greasy rail iron steals your footing mid-charge; the escort clips your hip while a low drone hammers your head-optic housing.",
           },
           nextBeatId: 'op1b_b3_turrets_manifest',
         },
@@ -308,8 +356,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       entryLogSource: 'STATIC-4',
       entryLogLine: 'COPPER TAP AVAILABLE · 12 SEC LINK',
       narration: [
-        'Past the smoking spool wire sits the green steel K-Trust freight kiosk, guarded by an automated dual-barrel turret mounted overhead.',
-        'Its copper telemetry port blinks amber beside the maintenance plate—clean, unencrypted shipping logs waiting for anyone willing to hold still under fire.',
+        "Past the smoking spool wire sits the green steel K-Trust freight kiosk beneath an automated dual-barrel turret. Forty feet overhead, a 40-ton gantry counterweight sways in the wet wind, its chain singing a thin metallic note through the rain.",
+        "Beside the kiosk's maintenance plate, a copper telemetry port blinks dull amber—unencrypted shipping manifests waiting for anyone willing to hold still under live fire.",
       ],
       dialogue: [
         {
@@ -341,10 +389,10 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           setFlags: ['1b_siphoned_manifest'],
           resolutionSpeaker: 'STATIC',
           resolutionLines: {
-            CRIT: 'Got the whole stack clean—unmarked weights headed straight past the Fracture vent! Pulling your lead now.',
-            SUCCESS: 'Checksum hits green just as turret rounds ricochet off the kiosk lid. Manifest archived at Bay 2.',
-            PARTIAL: 'Priya grabs the critical ledger header while the turret chews a fresh stripe across your left forearm.',
-            FAIL: 'You get the dump right as a heavy burst hammers your hip guard and rattles your optic feed.',
+            CRIT: "Clean pull—Priya grabs unmarked weight sheets headed past the Fracture vent and snaps your lead clear.",
+            SUCCESS: "The checksum hits green just as turret tracers spark off the kiosk lid; manifest archived at Bay 2.",
+            PARTIAL: "Priya snags the ledger header while the overhead turret chews a fresh stripe down your left forearm.",
+            FAIL: "You get the dump right as a heavy burst hammers your hip guard and flickers your forward optic feed.",
           },
           nextBeatId: 'op1b_b4_rivet_entry',
         },
@@ -364,10 +412,32 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           failDeltas: { hull: -10, heat: 14, stability: -6 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'One crisp burst knocks the turret pod silent and leaves the aisle wide open.',
-            SUCCESS: 'Gun nest folds cleanly in sparks—no extra time wasted on K-Trust paper.',
-            PARTIAL: 'Turret stops spinning after chipping your upper armor plate.',
-            FAIL: 'Trade rounds across the narrow box before forcing your way past the smoking mount.',
+            CRIT: "One crisp ballistic burst knocks the turret pod silent and leaves Track 7 wide open.",
+            SUCCESS: "The gun nest folds in a shower of wet sparks—no extra seconds spent on K-Trust paper.",
+            PARTIAL: "The turret stops spinning only after chipping fresh gouges across your upper armor plate.",
+            FAIL: "You trade bruising bursts across the narrow box before forcing your way past the smoking mount.",
+          },
+          nextBeatId: 'op1b_b4_rivet_entry',
+        },
+        {
+          id: 'op1b_b3_vent_watch',
+          actionTag: 'THERMAL',
+          label: 'VENT BEHIND THE KIOSK WALL',
+          subtext: 'Bleed reactor heat behind the green steel shack while Tig pulls the turret traverse wide.',
+          risky: true,
+          stat: 'thermalDiscipline',
+          baseProfile: 'disciplined',
+          tactic: 'thermal',
+          damageProfile: 'standard',
+          deltas: { heat: -18, stability: 6, enemyProgress: 1 },
+          failDeltas: { hull: -10, heat: -4, stability: -6 },
+          respectDelta: { tig: 1 },
+          resolutionSpeaker: 'TIG',
+          resolutionLines: {
+            CRIT: "Cold rain hisses across your open louvers as the heat gauge sinks into the green; Tig draws the dual barrels east and leaves Track 7 wide open.",
+            SUCCESS: "You hold quiet behind the green steel bulkhead until your cooling fan settles and Tig slips past the dead arc.",
+            PARTIAL: "Your cab cools down, though stray turret fire chews a bright streak across the kiosk corner beside your ear.",
+            FAIL: "A swaying chain shadow tricks your timing—the mount snaps back early and rakes your shoulder before you clear the corner.",
           },
           nextBeatId: 'op1b_b4_rivet_entry',
         },
@@ -390,8 +460,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       entryLogSource: 'PDAT',
       entryLogLine: 'UNALIGNED TRANSPONDER · RIVET-8',
       narration: [
-        'Steel plates groan beneath heavy heels as a scratched ochre-and-iron walker steps across the south turntable, blocking the only clear exit gate.',
-        'No Redline stencil. No corporate crest. Just chipped hand-painted rivets and a heavy belt-fed autocannon trained flat down Track 7.',
+        "Heavy iron groans across the south turntable as a scratched ochre-and-gray walker steps clear to block the only exit gate. No Redline stencil, no corporate crest—just hand-painted rivets, a welded faceplate visor hiding the pilot inside, and a heavy 35mm belt-fed autocannon trained flat down Track 7.",
+        "Somewhere out on the dark canal, a barge horn drags a low, hollow note through the rain. Nobody on the net rushes to break it.",
       ],
       dialogue: [
         {
@@ -412,7 +482,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           id: 'op1b_b4_warn_back',
           actionTag: 'COMMS',
           label: 'OFFER HIM THE GATE',
-          subtext: 'Tell Mercer to step aside—Ironway only pays for the track.',
+          subtext: 'Tell Mercer to step aside—the ticket only pays for the track.',
           risky: false,
           tactic: 'dialogue',
           setFlags: ['op1b_offered_pass'],
@@ -425,7 +495,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Mercer clicks his safety off. "Wish I could, rookie. K-Trust holds the lien on my bay roof. Square up."',
+            "Mercer clicks his safety off over the open band. “K-Trust holds the lien on my bay roof. They want this gate held till dawn. Square up.”",
           nextBeatId: 'op1b_b5_rivet_clash',
         },
         {
@@ -445,7 +515,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Mercer laughs dryly over the band. "Fair enough. Let’s see what West taught you."',
+            "Mercer lets out a dry, tired laugh through the static. “Fair enough. Let's see what West taught you.”",
           nextBeatId: 'op1b_b5_rivet_clash',
         },
       ],
@@ -467,10 +537,17 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       entryLogSource: 'TIG-09',
       entryLogLine: 'RIVAL ENGAGED · HEAVY AUTOCANNON',
       narration: [
-        'RIVET-8 plants sideways and opens with three hammering autocannon bursts that spark bright yellow off the crane stanchions.',
-        'He drives clean—no panic, disciplined rhythm, keeping his welded chest angled hard against your muzzle.',
+        "RIVET-8 plants sideways on the wet turntable and opens with three hammering autocannon bursts that throw bright yellow sparks off the crane stanchions. Inside your sealed torso, your own weapon fires as a dull, bone-deep thud through the seat bolts while cordite and hot oil drift through the cab intake.",
+        "Mercer drives clean—no panic, disciplined spacing, keeping his welded chest plate angled hard against your muzzle.",
       ],
       dialogue: [
+        {
+          speaker: 'STATIC',
+          name: 'Priya Nair',
+          callsign: 'STATIC-4',
+          text: "Burner, I cracked his gate order. Same K-Trust desk code as our ticket. They paid both sides of this fence.",
+          showIfFlag: 'op1b_offered_pass',
+        },
         {
           speaker: 'RIVET_8',
           name: 'Jules Mercer',
@@ -503,12 +580,12 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           setFlags: ['op1b_scout_flanked_rivet'],
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: 'Two crisp seconds airborne across the turntable pit—you plant dead behind his elbow and crack his feed drum wide open!',
-            SUCCESS: 'Tight horizontal hop clears the autocannon sweep and puts your barrel square on his hip hydraulic.',
-            PARTIAL: 'You land the hop behind his flank, though a parting ricochet slaps your shin guard hard.',
-            FAIL: 'Crosswind kicks your pack sideways off the gap; Mercer tracks your landing with a punishing burst.',
+            CRIT: "Two crisp seconds horizontal across the turntable pit—you plant dead behind his elbow and split his feed drum open.",
+            SUCCESS: "A tight ground skip-hop clears his autocannon sweep and puts your barrel square on his hip hydraulic.",
+            PARTIAL: "You land the hop behind his flank, and a parting ricochet glances off your shin guard with a hard clang. The leg jolts, one warning light blinks, and your heart is hammering—but the knee holds, and you're grateful it was only that.",
+            FAIL: "Crosswind kicks your pack crooked over the gap, and Mercer is waiting. His burst hammers into you on landing and throws you flat on the wet iron; the cab fills with alarms and the smell of scorched wiring, and your hands won't stop shaking on the sticks.",
           },
-          nextBeatId: 'op1b_b6_rivet_resolution',
+          nextBeatId: 'op1b_b5b_counterweight',
         },
         {
           id: 'op1b_b5_ground_dash',
@@ -526,12 +603,12 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           failDeltas: { hull: -16, heat: 22, thrusterConditionPct: -14, stability: -10 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'Low soot tears across the steel plate as you skate past his gun line and slam his knee lock.',
-            SUCCESS: 'Good ground burn puts you off his front arc long enough to punch clean into his right shoulder.',
-            PARTIAL: 'You win the angle, paying for it with red radiator warnings and a stiff side hit.',
-            FAIL: 'Mercer reads the soot plume early and walks three heavy rounds straight across your chest.',
+            CRIT: "Low soot tears across the wet turntable iron as you skate past his gun line and slam his knee lock.",
+            SUCCESS: "A braced ground burn puts you off his front arc long enough to punch clean into his right shoulder.",
+            PARTIAL: "You win the angle, but Mercer's rounds slam down your ribs and the whole frame shudders sideways. Red warnings flood the screens, something cracks behind your seat, and you taste blood where you bit your tongue.",
+            FAIL: "Mercer reads your soot plume early and walks three heavy 35mm rounds straight across your chest. Each hit punches the harness into your ribs, the forward screen tears into static, and you hear yourself gasping before you know you're still alive.",
           },
-          nextBeatId: 'op1b_b6_rivet_resolution',
+          nextBeatId: 'op1b_b5b_counterweight',
         },
         {
           id: 'op1b_b5_gun_arm_burst',
@@ -549,10 +626,123 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           failDeltas: { hull: -16, heat: 18, stability: -10 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'Direct string snaps RIVET-8’s feed chute in half—spent brass spills steaming across the turntable.',
-            SUCCESS: 'Two controlled strings chew his elbow shield open and knock the heavy cannon askew.',
-            PARTIAL: 'You wreck his barrel shroud while taking solid return hits along your own right forearm.',
-            FAIL: 'His heavier burst beats your timing and rocks your stance sideways across the rail.',
+            CRIT: "A dead-center string snaps RIVET-8's feed chute in half—spent brass spills steaming across the wet turntable.",
+            SUCCESS: "Two controlled strings chew his elbow shield open and knock the heavy cannon askew.",
+            PARTIAL: "You ruin his barrel shroud, but his return burst rips down your right forearm and the arm jerks dead on the controls. Warning klaxons howl, the right-side feed goes black, and you fight to keep the rig standing.",
+            FAIL: "His heavier burst beats your timing and slams you sideways across the greasy rail. Your rig staggers, one knee drops into the muck, and the alarms shriek while you claw to get the gun back up before he fires again.",
+          },
+          nextBeatId: 'op1b_b5b_counterweight',
+        },
+      ],
+    },
+
+    // B5b — FALLING 40-TON COUNTERWEIGHT (PAYS OFF B3 SWAYING CHAIN)
+    {
+      id: 'op1b_b5b_counterweight',
+      index: 6,
+      phase: 'COMBAT',
+      location: 'SECTOR 04B // SOUTH GANTRY',
+      title: 'FALLING IRON',
+      imageSrc: CLASH_IMG,
+      fallbackImageSrc: CLASH_FALLBACK,
+      imageAlt: 'Forty-ton gantry counterweight slamming into flooded scrapyard beside RIVET-8',
+      imageOrientation: 'landscape',
+      imageBadge: 'OP-1B // B5b',
+      headOpticsFlicker: true,
+      contacts: ['RIVET-8 · Jules Mercer (damaged)', 'Collapsed Gantry Counterweight'],
+      entryLogSource: 'TIG-09',
+      entryLogLine: 'GANTRY CHAIN SHEARED · OPTICS BLINDED BY MUD',
+      narration: [
+        "Stray 35mm tracers rake forty feet overhead and snap the rusted gantry chain that has been singing above Track 7 since the kiosk fight. With a hollow iron crack, the 40-ton counterweight plunges straight into the wet mud beside the turntable.",
+        "The shockwave slams through your boots and rattles the harness straps against your collarbone. A black wall of oily slurry sheets across Tig's head-optic lenses as her rig skids sideways toward the flooded sump trench, arms flailing for balance.",
+        "Through the settling spray, RIVET-8's welded faceplate visor snaps toward her blind flank—his heavy autocannon swinging down on a rig that can't see him. You have maybe two seconds before he pulls the trigger.",
+      ],
+      dialogue: [
+        {
+          speaker: 'TIG',
+          name: 'Teague "Tig"',
+          callsign: 'TIG-09',
+          text: "Cameras are black—mud across both feeds! My left heel's over the sump lip, I can't see his muzzle!",
+        },
+        {
+          speaker: 'ROSSI',
+          name: 'Sgt. John Rossi',
+          callsign: 'ROSSI-02',
+          text: "Screen her blind side or break his gun arm—now, Burner!",
+        },
+      ],
+      choices: [
+        {
+          id: 'op1b_b5b_scout_skiphop',
+          onlyChassis: ['SCOUT'],
+          actionTag: 'THRUSTER',
+          label: '[SCOUT] 2-SEC SKIP-HOP TO SCREEN TIG',
+          subtext: 'Horizontal ground skip-hop over the rail wall to plant between Tig and RIVET-8.',
+          risky: true,
+          stat: 'reflexes',
+          baseProfile: 'standard',
+          tactic: 'skip_hop',
+          usesThrusterBurst: true,
+          requiresMovement: true,
+          damageProfile: 'standard',
+          deltas: { heat: 12, thrusterConditionPct: -8, stability: 2, enemyProgress: 2, enemiesDown: 1 },
+          failDeltas: { hull: -14, heat: 18, thrusterConditionPct: -14, stability: -8 },
+          setFlags: ['op1b_screened_tig'],
+          respectDelta: { tig: 2 },
+          resolutionSpeaker: 'TIG',
+          resolutionLines: {
+            CRIT: "Two flat seconds over the rail wall—you plant dead in front of Tig's mud-blind optics, soak Mercer's burst on your angled shoulder, and put two rounds straight through his hip hose.",
+            SUCCESS: "Your horizontal skip-hop clears the crater lip; you shoulder Tig clear of the sump while Rossi's follow-up cracks RIVET-8's cannon mount.",
+            PARTIAL: "You make the screen and keep Tig upright, but Mercer's 35mm rounds hammer down your flank and throw the rig into the mud beside her. Alarms howl, your side screens flicker out, and you brace for the next burst until his weapon arm finally jams.",
+            FAIL: "Crosswind twists your landing over the mud crater. You still get in front of Tig, and Mercer's point-blank burst hits you like a falling wall—the frame shudders, every alarm screams at once, and your screens strobe white before RIVET-8's hip line blows.",
+          },
+          nextBeatId: 'op1b_b6_rivet_resolution',
+        },
+        {
+          id: 'op1b_b5b_braced_dash',
+          actionTag: 'THRUSTER',
+          label: 'BRACED GROUND DASH THROUGH THE MUD',
+          subtext: 'Drive through the falling slurry to put your armored torso in front of Tig; heavy thruster strain.',
+          risky: true,
+          stat: 'reflexes',
+          baseProfile: 'aggressive',
+          tactic: 'dodge',
+          usesThrusterBurst: true,
+          requiresMovement: true,
+          damageProfile: 'heavy',
+          deltas: { heat: 16, thrusterConditionPct: -12, stability: -2, enemyProgress: 2, enemiesDown: 1 },
+          failDeltas: { hull: -18, heat: 22, thrusterConditionPct: -18, stability: -10 },
+          setFlags: ['op1b_screened_tig'],
+          respectDelta: { tig: 2 },
+          resolutionSpeaker: 'TIG',
+          resolutionLines: {
+            CRIT: "Low ground exhaust tears a trench through the black mud—you slam your armored chest across Tig's blind side and wrench RIVET-8's cannon barrel off its bolts.",
+            SUCCESS: "Mud and sparks hammer your faceplate optics as you plant ahead of Tig's knee, forcing Mercer back into the counterweight crater until his hip hose splits.",
+            PARTIAL: "You buy Tig the two seconds she needs to clear her wipers, and Mercer's 35mm rounds pound across your ribs while you hold there. The cab shakes so hard your teeth rattle, heat warnings scream, and you can't tell if the armor is still holding.",
+            FAIL: "Your boots skid hard through the oily slurry, and you still take the burst meant for Tig full in the chest. The impact slams you back against the seat, the forward feed dies to gray snow, and alarms shriek while you wait, blind, to see if the next burst comes.",
+          },
+          nextBeatId: 'op1b_b6_rivet_resolution',
+        },
+        {
+          id: 'op1b_b5b_muzzle_read',
+          actionTag: 'PRIMARY',
+          label: 'READ HIS MUZZLE & BREAK THE GUN ARM',
+          subtext: 'Track RIVET-8 through the spray and put a clean ballistic burst into his weapon arm.',
+          risky: true,
+          stat: 'gunnery',
+          baseProfile: 'disciplined',
+          tactic: 'small_arms',
+          fireKind: 'PRIMARY',
+          ammoUses: 1,
+          damageProfile: 'standard',
+          deltas: { heat: 8, stability: 4, enemyProgress: 2, enemiesDown: 1 },
+          failDeltas: { hull: -12, heat: 12, stability: -8 },
+          resolutionSpeaker: 'ROSSI',
+          resolutionLines: {
+            CRIT: "Your cannon thumps dead-center through the mud veil—two rounds shear RIVET-8's elbow bolts and blow his hip coolant line before he can pull the trigger on Tig.",
+            SUCCESS: "A tight ballistic string catches his muzzle flash and knocks the 35mm cannon hanging limp off its bracket as he staggers back.",
+            PARTIAL: "You ruin his gun mount and keep Tig alive, though his parting shot clips your left forearm actuator and the arm shudders on the controls. You're shaken, and you flex the fingers on the stick twice before you believe it still answers. It could have been much worse.",
+            FAIL: "Mud smears your forward feed and drags your aim wide. Mercer's rounds slam into your chest and knock you back a step, alarms howling, before Tig wipes her optics and pins his hip.",
           },
           nextBeatId: 'op1b_b6_rivet_resolution',
         },
@@ -562,20 +752,20 @@ export const OP_1B_SCRAPYARD: SortieScript = {
     // B6 — RIVET-8 RESOLUTION
     {
       id: 'op1b_b6_rivet_resolution',
-      index: 6,
+      index: 7,
       phase: 'COMBAT',
       location: 'SECTOR 04B // SOUTH TURNTABLE',
       title: 'BROKEN HATCH',
       imageSrc: CLASH_IMG,
       fallbackImageSrc: CLASH_FALLBACK,
-      imageAlt: 'Disabled rival walker kneeling in rain with cockpit hatch cracked ajar',
+      imageAlt: 'Disabled rival walker kneeling in rain with torso hatch cracked ajar',
       imageOrientation: 'landscape',
       imageBadge: 'OP-1B // B6',
       entryLogSource: 'PDAT',
       entryLogLine: 'RIVET-8 POWER DOWN · SURRENDER PING',
       narration: [
-        'RIVET-8 sinks to one smoking knee beside the south bumper, coolant vapor venting through torn hip hose. His autocannon hangs dead from two twisted bolts.',
-        'The sealed torso hatch pops two inches with a pneumatic hiss. Over the open band, Mercer’s voice comes through ragged and dry.',
+        "RIVET-8 sinks to one smoking knee beside the south bumper, hot coolant hissing out of a torn hip hose into the rain puddles. His heavy autocannon hangs dead from two twisted bolts, the welded faceplate visor angled down at the wet iron.",
+        "With a pneumatic sigh, the armored torso hatch pops two inches ajar. Over the open band, Mercer's voice comes through ragged and dry—no pleading in it, just the math of a broken frame.",
       ],
       dialogue: [
         {
@@ -608,7 +798,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Tig lowers her visor gun slowly. "Clean. Nobody needs another cold box tonight." Mercer nods once through the camera static and kills his beacon.',
+            "Tig lowers her barrel slowly through the rain. “Good. Didn't feel like watching another guy die tonight.” Mercer nods once through the camera static and kills his beacon.",
           nextBeatId: 'op1b_b7_yard_exit',
         },
         {
@@ -628,7 +818,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'The crack echoes hard across the corrugated stacks. Silence fills the radio band for ten full seconds before Rossi speaks: "Move out. We’re done here."',
+            "Your round punches through the open torso hatch, and the crack rolls off the corrugated stacks and comes back. Mercer's channel stays open on a hiss of static, and nobody on the net says a word. Ten full seconds pass before Rossi speaks: “Move out. We're done here.”",
           nextBeatId: 'op1b_b7_yard_exit',
         },
       ],
@@ -637,7 +827,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
     // B7 — YARD EXIT
     {
       id: 'op1b_b7_yard_exit',
-      index: 7,
+      index: 8,
       phase: 'POST_SORTIE',
       location: 'SECTOR 04B // NORTH GATE',
       title: 'CLEARING THE SIDING',
@@ -649,7 +839,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       entryLogSource: 'ROSSI-02',
       entryLogLine: 'YARD CLEAR · EXITING SECTOR 04B',
       narration: [
-        'Sleet washes soot trails off your shoulder guards as the squad walks back past quiet freight boxes. Ahead, the yellow crossing gate grinds upward.',
+        "Cold rain washes black soot streaks off your shoulder guards as the squad files back past silent container stacks. Ahead, the yellow crossing gate grinds upward on rusted gears.",
+        "Out past the north levee, that distant barge horn groans once more across the dark canal while your cab settles into the dull hum of cooling servos.",
       ],
       dialogue: [
         {
@@ -696,7 +887,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             PARTIAL: '',
             FAIL: '',
           },
-          nonRiskyResolutionLine: 'Lift cables hum downward through freezing drizzle.',
+          nonRiskyResolutionLine:
+            "Freight lift cables hum downward through freezing drizzle, carrying the smell of wet rust back underground.",
           nextBeatId: 'op1b_b8_bay_return',
         },
       ],
@@ -705,7 +897,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
     // B8 — BAY RETURN
     {
       id: 'op1b_b8_bay_return',
-      index: 8,
+      index: 9,
       phase: 'POST_SORTIE',
       location: 'BAY 2 // WASH APRON',
       title: 'STEEL UNDER SODIUM LAMPS',
@@ -716,8 +908,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       entryLogSource: 'RIG',
       entryLogLine: 'GANTRY CLAMPS ENGAGED · COOLANT VENTING',
       narration: [
-        'Hydraulic gantry arms clamp your shoulders still while warm steam climbs off the wet plating. Techs drag rubber coolant hoses across the pitted concrete.',
-        'Gunther West leans over the railing with his brass clipboard, scanning the scorch marks across your lower hull.',
+        "Hydraulic gantry arms clamp your shoulders still under the sodium lamps while warm steam climbs off the wet plating. Techs drag black rubber coolant hoses across the pitted concrete, their boots squeaking over oil slicks.",
+        "Gunther West leans over the upper railing with his brass clipboard, eyes tracing the fresh scorch marks down your lower hull.",
       ],
       dialogue: [
         {
@@ -752,7 +944,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             PARTIAL: '',
             FAIL: '',
           },
-          nonRiskyResolutionLine: 'West waves you toward the rusted catwalk stairs.',
+          nonRiskyResolutionLine:
+            "West lifts his chin toward the rusted catwalk stairs without looking up from the slip.",
           nextBeatId: 'op1b_b9_tig_hallway',
         },
       ],
@@ -761,7 +954,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
     // B9 — TIG HALLWAY
     {
       id: 'op1b_b9_tig_hallway',
-      index: 9,
+      index: 10,
       phase: 'POST_SORTIE',
       location: 'BAY 2 // CREW CORRIDOR',
       title: 'RAIN ON THE CORRUGATED ROOF',
@@ -771,8 +964,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       imageOrientation: 'portrait',
       imageBadge: 'OP-1B // QUARTERS',
       narration: [
-        'Sleet drums steadily against the tin ceiling outside the bunk corridor. Most of the floor lights are clicked off down to one humming amber tube near the drain.',
-        'Teague sits against the steel doorframe outside her rack with her flight jacket unzipped, wiping grease off a pair of scarred knuckles with a damp rag.',
+        "Sleet drums steady against the tin ceiling outside the bunk corridor. Most of the floor lights are clicked dark save one humming amber tube near the floor drain, and the hall smells of wet wool and cold oil.",
+        "Teague sits against the steel doorframe outside her rack with her flight jacket unzipped, wiping black grease off scarred knuckles with a damp rag.",
       ],
       dialogue: [
         {
@@ -811,7 +1004,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             PARTIAL: '',
             FAIL: '',
           },
-          nonRiskyResolutionLine: 'She slides a dented crate across the floor with her boot heel.',
+          nonRiskyResolutionLine:
+            "She slides a dented supply crate across the concrete with her boot heel.",
           nextBeatId: 'op1b_b10_corridor_gin',
         },
       ],
@@ -820,7 +1014,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
     // B10 — CORRIDOR GIN (vice choice)
     {
       id: 'op1b_b10_corridor_gin',
-      index: 10,
+      index: 11,
       phase: 'POST_SORTIE',
       location: 'BAY 2 // CREW CORRIDOR',
       title: 'CHEAP GIN & RAIN',
@@ -830,7 +1024,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       imageOrientation: 'portrait',
       imageBadge: 'OP-1B // OFF DUTY',
       narration: [
-        'She unscrews the dented cap on a flat tin flask—smells sharply of juniper and radiator copper—and sets it half-way between your boots.',
+        "She unscrews the dented cap on a flat tin flask—sharp juniper and radiator copper cutting through the damp corridor air—and sets it halfway between your boots on the cold floor.",
+        "Outside the bulkhead, rain runs steady down the iron gutter pipe.",
       ],
       dialogue: [
         {
@@ -859,7 +1054,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Burns clean down the throat. Tig taps the bottle lightly against your boot before taking it back.',
+            "It burns clean down the throat and loosens the knot behind your ribs. Tig taps the tin lightly against your boot before taking it back.",
           nextBeatId: 'op1b_b11_quarters_tig',
         },
         {
@@ -877,7 +1072,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'She shrugs and threads the cap back on. "Fair. Keeps your hands steadier tomorrow than mine."',
+            "She shrugs and threads the cap back on without a word of pushback. “Fair. Keeps your hands steadier tomorrow than mine.”",
           nextBeatId: 'op1b_b11_quarters_tig',
         },
         {
@@ -895,7 +1090,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Tig lifts two fingers off her knee. "Get some rest. Morning check won’t wait."',
+            "Tig lifts two fingers off her knee in the amber half-light. “Get some rest. Morning check won't wait.”",
           nextBeatId: null,
           finishesSortie: true,
           victoryOnFinish: true,
@@ -906,7 +1101,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
     // B11 — TEAGUE ROMANCE GATE 1 (closing beat)
     {
       id: 'op1b_b11_quarters_tig',
-      index: 11,
+      index: 12,
       phase: 'POST_SORTIE',
       location: 'BAY 2 // CREW CORRIDOR',
       title: 'EMPTY RACKS',
@@ -916,7 +1111,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       imageOrientation: 'portrait',
       imageBadge: 'OP-1B // COMPLETE',
       narration: [
-        'For a long beat neither of you talks over the rain drumming along the gutter pipe. She stares down at the painted rack number beside the dark door across the hall.',
+        "For a long stretch neither of you speaks over the rain drumming inside the gutter pipe. The lone amber tube hums softly, throwing pale light across the painted rack numbers on the dark doors across the hall.",
+        "Tig rests her elbows on her knees, eyes fixed on two empty bunks down the corridor that have not held a duffel since the first wet run.",
       ],
       dialogue: [
         {
@@ -945,7 +1141,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'She looks over—no smirk this time, just a quiet nod. "Yeah. Alright. Come find me after we square West’s sheet tomorrow."',
+            "She looks over—no smirk this time, just a quiet, tired nod. “Yeah. Alright. Come find me after Gunther's done with us tomorrow.”",
           nextBeatId: null,
           finishesSortie: true,
           victoryOnFinish: true,
@@ -967,7 +1163,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'Her jaw tightens and she gets to her feet. "Save the line for Bay 9. Get some sleep."',
+            "Her jaw tightens and she gets to her feet, zipping her collar shut. “Save the line for Bay 9. Get some sleep.”",
           nextBeatId: null,
           finishesSortie: true,
           victoryOnFinish: true,
@@ -988,7 +1184,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            'She taps her knuckles once against the wall. "Fair deal, rookie. See you at the table."',
+            "She taps her knuckles once against the steel doorframe. “Fair deal, rookie. See you at the table.”",
           nextBeatId: null,
           finishesSortie: true,
           victoryOnFinish: true,

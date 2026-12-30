@@ -1,10 +1,11 @@
+import { useEffect } from 'react';
 import { Pause } from 'lucide-react';
 import { SPEAKER_META } from '../data/catalog';
 import { getSortieScript } from '../data/ops';
 import { previewChoiceOdds } from '../engine/actionResolver';
 import { buildDryWeaponOptions, getChoiceDisabledReason } from '../engine/combatSim';
 import { formatCredits } from '../engine/persistence';
-import { fillPlayerPronouns } from '../engine/pronouns';
+import { displayName, fillPlayerPronouns } from '../engine/pronouns';
 import { generateSquadActions } from '../engine/squadActionGenerator';
 import { getCurrentBeat } from '../engine/storyEngine';
 import { useGame } from '../store/gameStore';
@@ -48,11 +49,20 @@ export function SortieStoryScreen() {
   } = useGame();
 
   const snapshot = state.liveSortie;
+  const currentBeatId = snapshot?.currentBeatId;
+  const currentPhase = snapshot?.phase;
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentBeatId, currentPhase]);
+
   if (!activeCampaign || !snapshot) return null;
 
   if (snapshot.phase === 'WAR_ROOM') {
     return <WarRoomDebriefScreen />;
   }
+
+  const playerName = displayName(activeCampaign);
 
   const script = getSortieScript(snapshot.contractId);
   if (!script) return null;
@@ -175,7 +185,7 @@ export function SortieStoryScreen() {
               {resolutionMeta.label}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#D8D7C8]">
-              {fillPlayerPronouns(snapshot.lastResolutionLine, activeCampaign.playerSex)}
+              {fillPlayerPronouns(snapshot.lastResolutionLine, activeCampaign.playerSex, playerName)}
             </p>
             {snapshot.lastRollBreakdown ? (
               <p className="tabular-telemetry mt-1.5 border-t border-[#343B32] pt-1.5 text-[11px] text-[#A2A496]">
@@ -283,7 +293,7 @@ export function SortieStoryScreen() {
               <div className="mt-2.5 space-y-2.5">
                 {beat.narration.map((para, idx) => (
                   <p key={idx} className="text-sm leading-relaxed text-[#D8D7C8]/90">
-                    {fillPlayerPronouns(para, activeCampaign.playerSex)}
+                    {fillPlayerPronouns(para, activeCampaign.playerSex, playerName)}
                   </p>
                 ))}
                 {beat.phase === 'PRE_SORTIE_BRIEFING' && snapshot.buzzed ? (
@@ -296,6 +306,9 @@ export function SortieStoryScreen() {
               {beat.dialogue.length > 0 ? (
                 <div className="mt-4 space-y-2.5 border-t border-[#343B32] pt-3.5">
                   {beat.dialogue.map((line, idx) => {
+                    if (line.showIfFlag && !combinedFlags[line.showIfFlag]) {
+                      return null;
+                    }
                     const meta = SPEAKER_META[line.speaker] ?? SPEAKER_META.SYSTEM;
                     const sexLine = activeCampaign.playerSex
                       ? line.sexText?.[activeCampaign.playerSex]
@@ -307,7 +320,8 @@ export function SortieStoryScreen() {
                         line.motivationText?.[activeCampaign.motivation] ??
                         line.originText?.[activeCampaign.origin] ??
                         line.text,
-                      activeCampaign.playerSex
+                      activeCampaign.playerSex,
+                      playerName
                     );
                     return (
                       <div
@@ -375,7 +389,10 @@ export function SortieStoryScreen() {
                     type="button"
                     disabled={isDisabled}
                     onClick={() => {
-                      if (!isDisabled) chooseOption(choice);
+                      if (!isDisabled) {
+                        chooseOption(choice);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
                     }}
                     className={`min-h-[60px] w-full rounded-sm border p-3.5 text-left transition-colors ${
                       isDisabled
@@ -409,10 +426,10 @@ export function SortieStoryScreen() {
                     </div>
 
                     <p className="mt-1.5 text-sm font-semibold leading-snug text-[#D8D7C8]">
-                      {fillPlayerPronouns(choice.label, activeCampaign.playerSex)}
+                      {fillPlayerPronouns(choice.label, activeCampaign.playerSex, playerName)}
                     </p>
                     <p className="mt-0.5 text-xs leading-snug text-[#A2A496]">
-                      {fillPlayerPronouns(choice.subtext, activeCampaign.playerSex)}
+                      {fillPlayerPronouns(choice.subtext, activeCampaign.playerSex, playerName)}
                     </p>
                   </button>
                 );
@@ -438,7 +455,7 @@ export function SortieStoryScreen() {
           isFinished
             ? isCrewScene
               ? 'Records this Bay 2 scene and returns to the hangar.'
-              : 'Opens the Bay 2 War Room debrief to settle payout, repairs, refill, and XP.'
+              : 'Opens the Bay 2 War Room debrief to settle payout, repairs, refill, and points.'
             : undefined
         }
         onReturnToHangar={() => {

@@ -9,7 +9,7 @@ import {
   getRelationshipLabel,
   isPartnerLost,
 } from '../../engine/crewRelations';
-import { fillPlayerPronouns } from '../../engine/pronouns';
+import { displayName, fillPlayerPronouns } from '../../engine/pronouns';
 import { CrewPortrait } from '../../components/CrewPortrait';
 import type {
   AttitudeLabel,
@@ -65,6 +65,7 @@ function accentTextClass(accent: CrewMemberDef['accent']): string {
 export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
   const [selectedCrewId, setSelectedCrewId] = useState<CrewId | null>(null);
   const [activeTalkId, setActiveTalkId] = useState<string | null>(null);
+  const playerName = displayName(campaign);
 
   if (selectedCrewId) {
     const def = CREW_DEFS[selectedCrewId];
@@ -189,7 +190,8 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
               if (isDone && chosen) {
                 const replyText = fillPlayerPronouns(
                   chosen.originReplyText?.[campaign.origin] ?? chosen.replyText,
-                  campaign.playerSex
+                  campaign.playerSex,
+                  playerName
                 );
                 return (
                   <div
@@ -206,7 +208,7 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
                     </div>
                     <p className="mt-2 text-xs text-[#A2A496]">
                       <span className="text-[#8C9187]">You:</span>{' '}
-                      {fillPlayerPronouns(chosen.label, campaign.playerSex)}
+                      {fillPlayerPronouns(chosen.label, campaign.playerSex, playerName)}
                     </p>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#D8D7C8]/90">
                       <span className="text-[#D69A3A]">{chosen.replySpeaker}:</span>{' '}
@@ -223,7 +225,10 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
                 >
                   <button
                     type="button"
-                    onClick={() => setActiveTalkId(isOpen ? null : talk.id)}
+                    onClick={() => {
+                      setActiveTalkId(isOpen ? null : talk.id);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     className="flex min-h-[48px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-[#2D3628]"
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -250,7 +255,8 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
                               flagMatch?.text ??
                               line.originText?.[campaign.origin] ??
                               line.text,
-                            campaign.playerSex
+                            campaign.playerSex,
+                            playerName
                           );
                           return (
                             <p key={idx} className="text-xs leading-relaxed text-[#D8D7C8]">
@@ -268,15 +274,18 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
                           <button
                             key={choice.id}
                             type="button"
-                            onClick={() => onSelectTalkChoice(talk, choice)}
+                            onClick={() => {
+                              onSelectTalkChoice(talk, choice);
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
                             className="min-h-[48px] w-full rounded-sm border border-[#4E5B45] bg-[#2D3628] px-3 py-2.5 text-left transition-colors hover:border-[#D69A3A] hover:bg-[#354030]"
                           >
                             <p className="text-xs font-semibold text-[#D8D7C8]">
-                              {fillPlayerPronouns(choice.label, campaign.playerSex)}
+                              {fillPlayerPronouns(choice.label, campaign.playerSex, playerName)}
                             </p>
                             {choice.playerLine ? (
                               <p className="mt-0.5 text-[11px] leading-snug text-[#A2A496]">
-                                {fillPlayerPronouns(choice.playerLine, campaign.playerSex)}
+                                {fillPlayerPronouns(choice.playerLine, campaign.playerSex, playerName)}
                               </p>
                             ) : null}
                           </button>
@@ -325,6 +334,7 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
               onClick={() => {
                 setActiveTalkId(null);
                 setSelectedCrewId(crewId);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="flex min-h-[92px] w-full items-center gap-3 rounded-sm border border-[#343B32] bg-[#151914] p-2.5 text-left transition-colors hover:border-[#D69A3A]"
             >

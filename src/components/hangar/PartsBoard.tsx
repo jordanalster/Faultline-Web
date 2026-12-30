@@ -92,30 +92,52 @@ export function PartsBoard({
               onClick={() => handleToggleSlot(slot)}
               className="flex min-h-[52px] w-full items-center justify-between gap-2 px-3 py-2 text-left"
             >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-stencil text-[11px] font-semibold tracking-[0.1em] text-[#D69A3A]">
-                    {label}
-                  </span>
-                  <span className="truncate text-xs font-semibold text-[#D8D7C8]">
-                    {slot === 'PDAT'
-                      ? maxPdat === 0
-                        ? 'UNAVAILABLE (SCOUT)'
-                        : `${campaign.loadout.pdatCount}/${maxPdat} fitted`
-                      : equippedPart
-                        ? equippedPart.name
-                        : 'EMPTY'}
-                  </span>
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                {(() => {
+                  const thumbSrc =
+                    slot === 'PDAT'
+                      ? maxPdat > 0
+                        ? PARTS.pd_mg.imageSrc
+                        : undefined
+                      : equippedPart?.imageSrc;
+                  const thumbAlt =
+                    slot === 'PDAT' ? PARTS.pd_mg.name : equippedPart?.name ?? label;
+                  return thumbSrc ? (
+                    <div className="aspect-video w-16 shrink-0 overflow-hidden rounded-sm border border-[#4E5B45]/70 bg-[#0E110E] sm:w-20">
+                      <img
+                        src={thumbSrc}
+                        alt={thumbAlt}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : null;
+                })()}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-stencil text-[11px] font-semibold tracking-[0.1em] text-[#D69A3A]">
+                      {label}
+                    </span>
+                    <span className="truncate text-xs font-semibold text-[#D8D7C8]">
+                      {slot === 'PDAT'
+                        ? maxPdat === 0
+                          ? 'UNAVAILABLE (SCOUT)'
+                          : `${campaign.loadout.pdatCount}/${maxPdat} fitted`
+                        : equippedPart
+                          ? equippedPart.name
+                          : 'EMPTY'}
+                    </span>
+                  </div>
+                  {slot !== 'PDAT' && equippedPart ? (
+                    <p className="mt-0.5 truncate text-[10px] text-[#8C9187]">
+                      FROM: {equippedPart.provenance.source} · {equippedPart.provenance.condition}
+                    </p>
+                  ) : slot === 'PDAT' && maxPdat > 0 ? (
+                    <p className="mt-0.5 text-[10px] text-[#8C9187]">
+                      FROM: Helios stores · 12.7mm point-defense
+                    </p>
+                  ) : null}
                 </div>
-                {slot !== 'PDAT' && equippedPart ? (
-                  <p className="mt-0.5 truncate text-[10px] text-[#8C9187]">
-                    FROM: {equippedPart.provenance.source} · {equippedPart.provenance.condition}
-                  </p>
-                ) : slot === 'PDAT' && maxPdat > 0 ? (
-                  <p className="mt-0.5 text-[10px] text-[#8C9187]">
-                    FROM: Helios stores · 12.7mm point-defense
-                  </p>
-                ) : null}
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
@@ -217,30 +239,42 @@ export function PartsBoard({
                                   : 'border-[#343B32] bg-[#0E110E] text-[#D8D7C8] hover:border-[#4E5B45]'
                             }`}
                           >
-                            <div className="min-w-0">
-                              <p className="truncate font-semibold">{part.name}</p>
-                              <p className="text-[10px] text-[#8C9187]">
-                                {slot === 'LEGS' && typeof part.loadLimitTons === 'number' ? (
-                                  <>
-                                    <span className="tabular-telemetry text-[#A2A496]">
-                                      LOAD {part.loadLimitTons.toFixed(1)}T
-                                    </span>
-                                    {!isEquipped && loadDelta !== 0 ? (
-                                      <span
-                                        className={`ml-1 tabular-telemetry font-semibold ${
-                                          loadDelta > 0 ? 'text-[#7DA36B]' : 'text-[#E08A7E]'
-                                        }`}
-                                      >
-                                        ({loadDelta > 0 ? `+${loadDelta.toFixed(1)}` : loadDelta.toFixed(1)}T)
+                            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                              {part.imageSrc ? (
+                                <div className="aspect-video w-20 shrink-0 overflow-hidden rounded-sm border border-[#4E5B45]/70 bg-[#0E110E] sm:w-24">
+                                  <img
+                                    src={part.imageSrc}
+                                    alt={part.name}
+                                    loading="lazy"
+                                    className="h-full w-full object-cover"
+                                  />
+                                </div>
+                              ) : null}
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate font-semibold">{part.name}</p>
+                                <p className="text-[10px] text-[#8C9187]">
+                                  {slot === 'LEGS' && typeof part.loadLimitTons === 'number' ? (
+                                    <>
+                                      <span className="tabular-telemetry text-[#A2A496]">
+                                        LOAD {part.loadLimitTons.toFixed(1)}T
                                       </span>
-                                    ) : null}
-                                    <span className="mx-1" aria-hidden="true">
-                                      ·
-                                    </span>
-                                  </>
-                                ) : null}
-                                {part.provenance.source} · {part.provenance.condition}
-                              </p>
+                                      {!isEquipped && loadDelta !== 0 ? (
+                                        <span
+                                          className={`ml-1 tabular-telemetry font-semibold ${
+                                            loadDelta > 0 ? 'text-[#7DA36B]' : 'text-[#E08A7E]'
+                                          }`}
+                                        >
+                                          ({loadDelta > 0 ? `+${loadDelta.toFixed(1)}` : loadDelta.toFixed(1)}T)
+                                        </span>
+                                      ) : null}
+                                      <span className="mx-1" aria-hidden="true">
+                                        ·
+                                      </span>
+                                    </>
+                                  ) : null}
+                                  {part.provenance.source} · {part.provenance.condition}
+                                </p>
+                              </div>
                             </div>
                             <span className="tabular-telemetry shrink-0 text-[11px]">
                               {isEquipped ? 'FITTED' : `${part.weightTons.toFixed(1)}T`}
@@ -266,6 +300,7 @@ export function PartsBoard({
                     {activeCandidate ? (
                       <PartCompareBars
                         candidateName={activeCandidate.name}
+                        imageSrc={activeCandidate.imageSrc}
                         current={currentStats}
                         candidate={deriveMechStats(
                           applyPartToLoadout(campaign.loadout, slot, activeCandidate.id),

@@ -106,6 +106,11 @@ export function HangarScreen() {
               <h1 className="font-stencil text-2xl font-bold leading-none text-[#D8D7C8]">
                 {activeCampaign.callsign}
               </h1>
+              {activeCampaign.fullName.trim() ? (
+                <p className="mt-0.5 text-xs font-medium text-[#D8D7C8]/85">
+                  {activeCampaign.fullName.trim()}
+                </p>
+              ) : null}
               <p className="mt-1 text-xs text-[#A2A496]">
                 {origin.code}
                 <span className="mx-1.5" aria-hidden="true">

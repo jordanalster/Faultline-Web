@@ -61,7 +61,7 @@ export function deriveSituationTags(
     beat.title,
     beat.location,
     ...beat.narration,
-    ...beat.dialogue.map((d) => `${d.name} ${d.text}`),
+    ...beat.dialogue.filter((d) => !d.showIfFlag).map((d) => `${d.name} ${d.text}`),
   ]
     .join(' ')
     .toLowerCase();

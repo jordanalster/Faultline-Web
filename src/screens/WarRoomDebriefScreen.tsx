@@ -2,7 +2,7 @@ import { Pause } from 'lucide-react';
 import { CLOSING_REPLIES } from '../data/debriefLines';
 import { buildWarRoomDebrief } from '../engine/debrief';
 import { formatCredits } from '../engine/persistence';
-import { fillPlayerPronouns } from '../engine/pronouns';
+import { displayName, fillPlayerPronouns } from '../engine/pronouns';
 import { useGame } from '../store/gameStore';
 import { PauseModal } from '../components/PauseModal';
 import { StoryViewportImage } from '../components/StoryViewportImage';
@@ -33,6 +33,7 @@ export function WarRoomDebriefScreen() {
   if (!activeCampaign || !snapshot) return null;
 
   const debrief = buildWarRoomDebrief(activeCampaign, snapshot);
+  const playerName = displayName(activeCampaign);
   const pickedReply = debrief.closingReply;
   const hasReplied = Boolean(debrief.closingReplyId);
 
@@ -123,7 +124,7 @@ export function WarRoomDebriefScreen() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[#D8D7C8]">
-                  {fillPlayerPronouns(line.text, activeCampaign.playerSex)}
+                  {fillPlayerPronouns(line.text, activeCampaign.playerSex, playerName)}
                 </p>
               </div>
             ))}
@@ -275,18 +276,18 @@ export function WarRoomDebriefScreen() {
           </div>
 
           <p className="mt-3 border-t border-[#343B32] pt-2.5 text-xs italic text-[#A2A496]">
-            {fillPlayerPronouns(debrief.guntherSummaryLine, activeCampaign.playerSex)}
+            {fillPlayerPronouns(debrief.guntherSummaryLine, activeCampaign.playerSex, playerName)}
           </p>
         </section>
 
-        {/* Panel C: Pilot XP */}
+        {/* Panel C: Rating Points */}
         <section
-          aria-label="Pilot XP breakdown"
+          aria-label="Rating points breakdown"
           className="mt-4 rounded-sm border border-[#343B32] bg-[#151914] p-4"
         >
           <div className="flex items-baseline justify-between gap-2 border-b border-[#343B32] pb-2">
             <h2 className="font-stencil text-sm font-bold tracking-[0.14em] text-[#D69A3A]">
-              PILOT XP
+              RATING POINTS
             </h2>
             <span className="tabular-telemetry text-xs font-semibold text-[#7DA36B]">
               TOTAL +{debrief.xpTotal} (max 5)
@@ -309,12 +310,12 @@ export function WarRoomDebriefScreen() {
             </ul>
           ) : (
             <p className="mt-2.5 text-xs text-[#8C9187]">
-              No XP awarded for this sortie.
+              No rating points this sortie.
             </p>
           )}
 
           <div className="font-mono mt-3 flex items-baseline justify-between border-t border-[#343B32] pt-2 text-xs tabular-nums">
-            <span className="text-[#A2A496]">UNSPENT XP</span>
+            <span className="text-[#A2A496]">UNSPENT POINTS</span>
             <span className="font-semibold text-[#D69A3A]">
               {debrief.unspentXpAfter}
             </span>
@@ -355,7 +356,7 @@ export function WarRoomDebriefScreen() {
                     {option.label}
                   </div>
                   <p className="mt-0.5 text-xs leading-snug text-[#D8D7C8]">
-                    {fillPlayerPronouns(option.playerLine, activeCampaign.playerSex)}
+                    {fillPlayerPronouns(option.playerLine, activeCampaign.playerSex, playerName)}
                   </p>
                 </button>
               );
@@ -373,7 +374,7 @@ export function WarRoomDebriefScreen() {
                 </span>
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#D8D7C8]">
-                {fillPlayerPronouns(pickedReply.replyText, activeCampaign.playerSex)}
+                {fillPlayerPronouns(pickedReply.replyText, activeCampaign.playerSex, playerName)}
               </p>
             </div>
           ) : null}

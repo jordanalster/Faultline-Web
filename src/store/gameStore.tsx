@@ -55,6 +55,7 @@ import type { ChoiceOption } from '../types/story';
 interface CreateCampaignInput {
   slotId?: number;
   callsign: string;
+  fullName: string;
   playerSex: PlayerSex;
   origin: OriginId;
   motivation: MotivationId;
@@ -312,11 +313,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     const originSpec = ORIGINS[input.origin];
     const cleanCallsign = input.callsign.trim().toUpperCase().slice(0, 18) || 'BURNER-7';
+    const cleanFullName = input.fullName.trim().slice(0, 32);
 
     const campaign: CampaignLedger = {
       schemaVersion: 6,
       slotId: targetSlot,
       callsign: cleanCallsign,
+      fullName: cleanFullName,
       playerSex: input.playerSex,
       origin: input.origin,
       motivation: input.motivation,

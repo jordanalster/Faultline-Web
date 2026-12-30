@@ -161,6 +161,7 @@ export interface CampaignLedger {
   schemaVersion: 6;
   slotId: number;
   callsign: string;
+  fullName: string;
   playerSex?: PlayerSex;
   origin: OriginId;
   motivation: MotivationId;

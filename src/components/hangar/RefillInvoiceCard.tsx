@@ -77,7 +77,7 @@ export function RefillInvoiceCard({ invoice, onDismiss }: RefillInvoiceCardProps
         <div className="border-t border-[#343B32] pt-2">
           <div className="flex justify-between gap-2">
             <span className="font-stencil text-xs tracking-[0.1em] text-[#D69A3A]">
-              PILOT XP
+              RATING POINTS
             </span>
             <span className="font-semibold text-[#7DA36B]">+{invoice.xpAwarded}</span>
           </div>

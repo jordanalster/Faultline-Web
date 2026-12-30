@@ -124,16 +124,43 @@ export function ShopTab({ campaign, onBuyPart, onSellPart }: ShopTabProps) {
               key={part.id}
               className="rounded-sm border border-[#343B32] bg-[#151914] p-3"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <h3 className="font-stencil text-base font-bold leading-tight text-[#D8D7C8]">
-                      {part.name}
-                    </h3>
-                    <span className="font-mono text-[10px] text-[#D69A3A]">
-                      {part.slot.replace('_', ' ')}
-                    </span>
+              <div className="flex items-start gap-2.5">
+                {part.imageSrc ? (
+                  <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-sm border border-[#4E5B45]/70 bg-[#0E110E] sm:w-28">
+                    <img
+                      src={part.imageSrc}
+                      alt={part.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
                   </div>
+                ) : null}
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <h3 className="font-stencil text-base font-bold leading-tight text-[#D8D7C8]">
+                          {part.name}
+                        </h3>
+                        <span className="font-mono text-[10px] text-[#D69A3A]">
+                          {part.slot.replace('_', ' ')}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <p className="tabular-telemetry text-xs font-semibold text-[#D8D7C8]">
+                        {formatCredits(part.priceCr)}
+                      </p>
+                      {owned ? (
+                        <p className="mt-0.5 font-mono text-[10px] text-[#7DA36B]">
+                          {equipped ? 'FITTED' : starter ? 'STARTER' : 'OWNED'}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+
                   <p className="mt-0.5 text-[11px] text-[#A2A496]">
                     <span>{getFrameLabelList(part)}</span>
                     <span className="mx-1.5" aria-hidden="true">
@@ -166,17 +193,6 @@ export function ShopTab({ campaign, onBuyPart, onSellPart }: ShopTabProps) {
                   {!fitsFrame ? (
                     <p className="mt-1 text-[10px] text-[#E08A7E]">
                       Does not fit your current frame ({campaign.chassis.replace('_', ' ')}).
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="shrink-0 text-right">
-                  <p className="tabular-telemetry text-xs font-semibold text-[#D8D7C8]">
-                    {formatCredits(part.priceCr)}
-                  </p>
-                  {owned ? (
-                    <p className="mt-0.5 font-mono text-[10px] text-[#7DA36B]">
-                      {equipped ? 'FITTED' : starter ? 'STARTER' : 'OWNED'}
                     </p>
                   ) : null}
                 </div>

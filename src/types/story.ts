@@ -54,6 +54,7 @@ export interface DialogueLine {
   originText?: Partial<Record<OriginId, string>>;
   motivationText?: Partial<Record<MotivationId, string>>;
   flagText?: { flag: string; text: string }[];
+  showIfFlag?: string;
 }
 
 export interface ChoiceDeltas {

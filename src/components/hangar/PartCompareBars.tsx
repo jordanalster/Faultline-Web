@@ -2,6 +2,7 @@ import type { DerivedMechStats } from '../../types/hangar';
 
 interface PartCompareBarsProps {
   candidateName: string;
+  imageSrc?: string;
   current: DerivedMechStats;
   candidate: DerivedMechStats;
   showLoadLimit?: boolean;
@@ -80,6 +81,7 @@ function CompareRow({
 
 export function PartCompareBars({
   candidateName,
+  imageSrc,
   current,
   candidate,
   showLoadLimit = false,
@@ -100,6 +102,17 @@ export function PartCompareBars({
           {candidateName}
         </span>
       </div>
+
+      {imageSrc ? (
+        <div className="mt-2.5 overflow-hidden rounded-sm border border-[#4E5B45]/70 bg-[#0E110E] aspect-video w-full">
+          <img
+            src={imageSrc}
+            alt={candidateName}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+        </div>
+      ) : null}
 
       <div className="mt-2.5 space-y-2">
         <CompareRow label="HULL" curVal={current.hull} candVal={candidate.hull} maxScale={200} />

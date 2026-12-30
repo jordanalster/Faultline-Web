@@ -21,6 +21,7 @@ const STAT_KEYS: StatKey[] = ['gunnery', 'reflexes', 'thermalDiscipline', 'nerve
 export function NewCampaignScreen() {
   const { state, createCampaign, goToStartMenu } = useGame();
   const [callsign, setCallsign] = useState('BURNER-7');
+  const [fullName, setFullName] = useState('');
   const [origin, setOrigin] = useState<OriginId>('LEASE_BOUND');
   const [playerSex, setPlayerSex] = useState<PlayerSex | null>(null);
   const [motivation, setMotivation] = useState<MotivationId>('mot_sinks_ledger');
@@ -40,6 +41,7 @@ export function NewCampaignScreen() {
     createCampaign({
       slotId: targetSlot,
       callsign,
+      fullName,
       playerSex,
       origin,
       motivation,
@@ -70,7 +72,7 @@ export function NewCampaignScreen() {
         alt="Sinks depot rail yard at dusk"
         orientation="landscape"
         heightClass="h-32 sm:h-40"
-        badge="NEW PILOT DOSSIER"
+        badge="NEW BURNER DOSSIER"
       />
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-6">
@@ -79,7 +81,7 @@ export function NewCampaignScreen() {
             htmlFor="callsign-input"
             className="font-stencil block text-sm font-semibold tracking-[0.12em] text-[#D69A3A]"
           >
-            01. Pilot Callsign
+            01. Callsign
           </label>
           <input
             id="callsign-input"
@@ -96,8 +98,31 @@ export function NewCampaignScreen() {
         </section>
 
         <section>
+          <label
+            htmlFor="name-input"
+            className="font-stencil block text-sm font-semibold tracking-[0.12em] text-[#D69A3A]"
+          >
+            02. Name
+          </label>
+          <input
+            id="name-input"
+            type="text"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value.slice(0, 32))}
+            placeholder="First Last"
+            maxLength={32}
+            autoCorrect="off"
+            spellCheck={false}
+            className="mt-2 min-h-[48px] w-full rounded-sm border border-[#4E5B45] bg-[#151914] px-3.5 text-base font-medium text-[#D8D7C8] placeholder-[#8C9187]/60 focus:border-[#D69A3A] focus:outline-none"
+          />
+          <p className="mt-1.5 text-xs text-[#8C9187]">
+            What the crew calls you off the radio.
+          </p>
+        </section>
+
+        <section>
           <h2 className="font-stencil text-sm font-semibold tracking-[0.12em] text-[#D69A3A]">
-            02. Origin Contract
+            03. Origin Contract
           </h2>
           <div className="mt-2 space-y-2.5">
             {ORIGIN_LIST.map((item) => {
@@ -157,7 +182,7 @@ export function NewCampaignScreen() {
 
         <section>
           <h2 className="font-stencil text-sm font-semibold tracking-[0.12em] text-[#D69A3A]">
-            03. Player
+            04. Player
           </h2>
           <div className="mt-2 grid grid-cols-2 gap-2.5">
             {(['male', 'female'] as const).map((option) => {
@@ -186,7 +211,7 @@ export function NewCampaignScreen() {
 
         <section>
           <h2 className="font-stencil text-sm font-semibold tracking-[0.12em] text-[#D69A3A]">
-            04. Motivation
+            05. Motivation
           </h2>
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {MOTIVATION_LIST.map((item) => {
@@ -216,7 +241,7 @@ export function NewCampaignScreen() {
 
         <section>
           <h2 className="font-stencil text-sm font-semibold tracking-[0.12em] text-[#D69A3A]">
-            05. Starting Chassis
+            06. Starting Chassis
           </h2>
           <div className="mt-2 space-y-3">
             {CHASSIS_LIST.map((rig) => {
@@ -274,7 +299,7 @@ export function NewCampaignScreen() {
 
         <section>
           <h2 className="font-stencil text-sm font-semibold tracking-[0.12em] text-[#D69A3A]">
-            06. Stakes Mode
+            07. Stakes Mode
           </h2>
           <div className="mt-2 space-y-2">
             {STAKES_MODE_LIST.map((mode) => {
@@ -326,7 +351,7 @@ export function NewCampaignScreen() {
             ))}
           </div>
           <p className="tabular-telemetry mt-2 text-[11px] text-[#8C9187]">
-            UNSPENT XP: 1
+            UNSPENT POINTS: 1
           </p>
         </div>
 

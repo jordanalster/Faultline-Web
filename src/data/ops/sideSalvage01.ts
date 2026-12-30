@@ -1,6 +1,6 @@
 import type { SortieScript } from '../../types/story';
 
-const SWITCHYARD_IMG = '/assets/aistudio/scene-drowned-switchyard.webp';
+const SWITCHYARD_IMG = '/assets/aistudio/scene-drowned-switchyard_3c179c30.webp';
 const SWITCHYARD_FALLBACK = '/assets/aistudio/scene-viaduct-approach_d6dbd0a2.webp';
 const WAR_ROOM_IMG = '/assets/aistudio/scene-war-room_26370edc.webp';
 const HANGAR_IMG = '/assets/aistudio/hangar-bay_b7e123bf.webp';
@@ -20,7 +20,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
   completionText: {
     victory:
       'The switchyard salvage is aboard and the basin is behind you. Bay 2 logbook is ready for debrief.',
-    defeat: 'Core armor failed. Sortie ended as a defeat; return to Bay 2 for recovery.',
+    defeat: 'Torso armor failed. Sortie ended as a defeat; return to Bay 2 for recovery.',
   },
   beats: [
     // B0 — BRIEFING
@@ -37,7 +37,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
       entryLogSource: 'PDAT',
       entryLogLine: 'K-TRUST SALVAGE TICKET · SECTOR 02 BASIN · 14,000 CR',
       narration: [
-        "Gunther West pins a damp blue freight stub to the steel drafting table with an ink-stained thumb. Last month's thaw tipped a K-Trust haul cart into the flooded Sector 02 sorting basin, and nobody upstairs cared enough to fish out the sealed relay crate.",
+        "Gunther West pins a damp blue freight stub to the steel drafting table with an ink-stained thumb. Last month's thaw tipped a K-Trust haul cart into the flooded Sector 02 sorting basin, and K-Trust suddenly cares a great deal about the sealed relay crate.",
         "Two automated Helios patrol walkers still pace the dry causeway on a flat ninety-second loop. No live pilots inside—just cheap optical drums and welded twin 25mm autocannons bolted above knee-deep runoff.",
       ],
       dialogue: [
@@ -161,7 +161,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
             PARTIAL: "Submerged ballast shifts under your boot—the west turret snaps two 25mm bursts off your shoulder guard.",
             FAIL: "An ankle servo whines on a sunken rail tie; the gantry mount rakes your flank before Rossi pins it down.",
           },
-          nextBeatId: 'side1_b2_turrets',
+          nextBeatId: 'side1_b1b_culvert_run',
         },
         {
           id: 'side1_b1_fire_first',
@@ -184,6 +184,139 @@ export const SIDE_SALVAGE_01: SortieScript = {
             PARTIAL: "Your rounds chew up its upper baffle, but return 25mm chatter hammers hard across your chest plate.",
             FAIL: "Sleet smears the optic feed and ruins your lead; both units lock onto your muzzle flash across the water.",
           },
+          nextBeatId: 'side1_b1b_culvert_run',
+        },
+        {
+          id: 'side1_b1_wingman_read',
+          actionTag: 'OBSERVE',
+          label: 'HAVE ROSSI PIN THE WEST TURRET',
+          subtext: 'Hold your fire while Rossi pins the gantry box and you time the walker loop.',
+          risky: true,
+          stat: 'nerve',
+          baseProfile: 'standard',
+          tactic: 'hold',
+          grantsWingmanCover: true,
+          damageProfile: 'standard',
+          deltas: { heat: -2, stability: 6, enemyProgress: 1 },
+          failDeltas: { hull: -10, heat: 8, stability: -6 },
+          respectDelta: { rossi: 1 },
+          resolutionSpeaker: 'ROSSI',
+          resolutionLines: {
+            CRIT: "Rossi walks three 35mm rounds across the gantry shutter and locks the turret blind; you clock the patrol loop to the half-second.",
+            SUCCESS: "Twin tracers from Rossi's shoulder keep the west mount pinned down while you mark the dead ground between Track 3 and the culvert.",
+            PARTIAL: "Rossi buys you six clean seconds, though a stray burst smacks your right knee guard—hard enough to jolt the pedal before the servo settles.",
+            FAIL: "The automated mount ignores Rossi's suppression and snaps a hard 25mm string straight across your chest plate.",
+          },
+          nextBeatId: 'side1_b1b_culvert_run',
+        },
+      ],
+    },
+
+    // B1b — CULVERT CREEP VS THRUSTER BURST
+    {
+      id: 'side1_b1b_culvert_run',
+      index: 2,
+      phase: 'COMBAT',
+      location: 'SECTOR 02 // FLOODED CULVERT',
+      title: 'CULVERT OR TIE-BED',
+      imageSrc: SWITCHYARD_IMG,
+      fallbackImageSrc: SWITCHYARD_FALLBACK,
+      imageAlt: 'Flooded concrete drainage culvert beneath sunken switchyard rail ties',
+      imageOrientation: 'landscape',
+      imageBadge: 'SIDE-01 // B1b',
+      contacts: ['2 Automated Helios Patrol Walkers', 'Crossfire Turret Lanes'],
+      entryLogSource: 'ROSSI-02',
+      entryLogLine: 'CULVERT CLEARANCE 4.1M · OPEN TIE-BED EXPOSED',
+      narration: [
+        "Between your boots and the derailed haul cart lies forty meters of flooded rail bed swept by overlapping gantry sensors. To your left, a half-submerged concrete drainage culvert yawns under the switching bridge—dark, narrow, and cold enough to drown a thermal plume if you shut down your vents and crawl.",
+        "Inside your helmet, stale sweat-dried foam presses against your cheekbones while the bilge pump whines steadily beneath the seat pan. Freezing black water laps the lower edge of your chest louvers, and every few seconds the cooling fan behind your neck ticks once in the quiet between sleet gusts.",
+        "Up on the open tie-bed, a single ground-locked thruster burn would carry you across before the walkers finish their forty-second pivot—at the cost of hot soot, stressed packs, and every turret barrel in the basin turning your way at once.",
+      ],
+      dialogue: [
+        {
+          speaker: 'STATIC',
+          name: 'Priya Nair',
+          callsign: 'STATIC-4',
+          text: "Burner, both turrets cover the open track. Go low through that drain with your vents shut—climb up top and they'll chew you apart.",
+        },
+        {
+          speaker: 'ROSSI',
+          name: 'Sgt. John Rossi',
+          callsign: 'ROSSI-02',
+          text: "Slow and cold through the drain, or fast and loud across the iron. Pick one before the lead unit turns back.",
+          originText: {
+            RIM_SCAVENGER:
+              "You know sunken drains better than the rest of us, Burner. Call whether that culvert holds our tonnage.",
+          },
+        },
+      ],
+      choices: [
+        {
+          id: 'side1_b1b_culvert_creep',
+          actionTag: 'STEALTH',
+          label: 'KILL THRUSTERS & CREEP THE CULVERT',
+          subtext: 'Shut vents cold and wade bent-knee through the flooded concrete drain; zero thruster wear.',
+          risky: true,
+          stat: 'thermalDiscipline',
+          baseProfile: 'disciplined',
+          tactic: 'flank',
+          damageProfile: 'standard',
+          deltas: { heat: -8, stability: 4, enemyProgress: 1 },
+          failDeltas: { hull: -8, heat: 4, stability: -8 },
+          setFlags: ['side1_stealth_creep'],
+          resolutionSpeaker: 'STATIC',
+          resolutionLines: {
+            CRIT: "Dead cold. Ice-black water closes over your knee seals as you clear the culvert mouth with both Helios optical drums still pointed at empty sleet.",
+            SUCCESS: "Concrete scrapes your shoulder guards in the dark, but your manifold stays quiet and you emerge untouched beneath the switching bridge.",
+            PARTIAL: "A sunken iron pipe wrenches your left ankle servo halfway through; the clang brings two blind 25mm rounds splashing across the drain lip.",
+            FAIL: "Your radiator hiss vents white steam out the far mouth—both gantry mounts chew the concrete arch as you haul yourself out.",
+          },
+          nextBeatId: 'side1_b2_turrets',
+        },
+        {
+          id: 'side1_b1b_rossi_pin',
+          actionTag: 'OBSERVE',
+          label: 'HOLD THE LIP UNDER ROSSI COVER',
+          subtext: 'Let Rossi draw the east pod while you cross the flooded embankment in measured strides.',
+          risky: true,
+          stat: 'nerve',
+          baseProfile: 'standard',
+          tactic: 'hold',
+          grantsWingmanCover: true,
+          damageProfile: 'standard',
+          deltas: { heat: 4, stability: 4, enemyProgress: 1 },
+          failDeltas: { hull: -12, heat: 10, stability: -6 },
+          respectDelta: { rossi: 1 },
+          resolutionSpeaker: 'ROSSI',
+          resolutionLines: {
+            CRIT: "Rossi's heavy bursts pull every optical drum east; you stride clean across the submerged ties without burning a gram of thruster fuel.",
+            SUCCESS: "Dashed tracers crack high over your head-optic housing while Rossi holds the crossfire open long enough to plant at the pillar line.",
+            PARTIAL: "You make the far bank, though one turret snaps back early and rakes stinging ricochets across your forearm.",
+            FAIL: "Both pods split fire—heavy 25mm rounds hammer your sloped torso plate mid-crossing and knock your stance sideways.",
+          },
+          nextBeatId: 'side1_b2_turrets',
+        },
+        {
+          id: 'side1_b1b_thruster_burst',
+          actionTag: 'THRUSTER',
+          label: 'BURST ACROSS THE OPEN TIE-BED',
+          subtext: 'Ground-locked thruster burn straight through the crossfire; spikes heat and thruster wear.',
+          risky: true,
+          stat: 'reflexes',
+          baseProfile: 'aggressive',
+          tactic: 'dodge',
+          usesThrusterBurst: true,
+          requiresMovement: true,
+          damageProfile: 'heavy',
+          deltas: { heat: 16, thrusterConditionPct: -10, stability: -2, enemyProgress: 2 },
+          failDeltas: { hull: -16, heat: 22, thrusterConditionPct: -16, stability: -10 },
+          resolutionSpeaker: 'TIG',
+          resolutionLines: {
+            CRIT: "Roaring exhaust shears a wall of dirty spray behind your heels; you clear the entire tie-bed before the turret gears finish slewing.",
+            SUCCESS: "Yellow tracers hiss into the wake behind your calves as the hard ground burn plants you inside the dead zone beneath the bridge.",
+            PARTIAL: "You beat the walkers to the pillar line, paying for it with screaming radiator alarms and two deep gouges across your hip guard.",
+            FAIL: "Your boot skates off a grease-slick rail tie mid-burn—both gantry pods walk heavy bursts across your chest while the pack redlines.",
+          },
           nextBeatId: 'side1_b2_turrets',
         },
       ],
@@ -192,7 +325,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
     // B2 — TURRETS
     {
       id: 'side1_b2_turrets',
-      index: 2,
+      index: 3,
       phase: 'COMBAT',
       location: 'SECTOR 02 // GANTRY CATWALK',
       title: 'CROSSFIRE OVER TRACK 4',
@@ -269,13 +402,35 @@ export const SIDE_SALVAGE_01: SortieScript = {
           },
           nextBeatId: 'side1_b3_second_walker',
         },
+        {
+          id: 'side1_b2_vent_tig_cut',
+          actionTag: 'THERMAL',
+          label: 'VENT BEHIND THE TENDER FOR TIG',
+          subtext: 'Bleed radiator heat behind the sunken rail tender while Tig cuts the west power conduit.',
+          risky: true,
+          stat: 'thermalDiscipline',
+          baseProfile: 'disciplined',
+          tactic: 'thermal',
+          damageProfile: 'standard',
+          deltas: { heat: -18, stability: 6, enemyProgress: 1, enemiesDown: 1 },
+          failDeltas: { hull: -10, heat: -6, stability: -6 },
+          respectDelta: { tig: 1 },
+          resolutionSpeaker: 'TIG',
+          resolutionLines: {
+            CRIT: "White steam curls off your chest louvers as your gauges fall into the green; Tig shears the junction box and the west pod goes limp.",
+            SUCCESS: "You stay tucked behind six inches of rusted tender iron until Tig snaps the cable and kills the turret's traverse motor.",
+            PARTIAL: "Your reactor temp settles, though a parting burst from the east mount chews concrete dust across your head-optic housing.",
+            FAIL: "The tender shifts on soft silt and exposes your shoulder—sentry fire hammers your arm before Tig finishes the cut.",
+          },
+          nextBeatId: 'side1_b3_second_walker',
+        },
       ],
     },
 
     // B3 — SECOND WALKER
     {
       id: 'side1_b3_second_walker',
-      index: 3,
+      index: 4,
       phase: 'COMBAT',
       location: 'SECTOR 02 // DERAILED HAUL CART',
       title: 'LAST PATROL UNIT',
@@ -344,13 +499,36 @@ export const SIDE_SALVAGE_01: SortieScript = {
           },
           nextBeatId: 'side1_b4_crate',
         },
+        {
+          id: 'side1_b3_sustained_barrage',
+          actionTag: 'PRIMARY',
+          label: 'OFF-PATTERN SUSTAINED FIRE',
+          subtext: 'Dump heavy off-cadence bursts into its leg actuators to break its loop fast.',
+          risky: true,
+          stat: 'gunnery',
+          baseProfile: 'standard',
+          tactic: 'big_gun',
+          fireKind: 'PRIMARY',
+          ammoUses: 2,
+          damageProfile: 'heavy',
+          deltas: { heat: 14, enemyProgress: 2, enemiesDown: 1 },
+          failDeltas: { hull: -14, heat: 20, stability: -8 },
+          resolutionSpeaker: 'ROSSI',
+          resolutionLines: {
+            CRIT: "Your cannon hammers through the floorboards in an unbroken string—both knee housings split and the walker pitches face-first into the flood.",
+            SUCCESS: "Sustained ballistic fire chews through its left hip baffle and locks the machine dead against the tilted haul cart.",
+            PARTIAL: "You shred its drive linkage, taking hot radiator warnings and a solid 25mm thump off your chest plate in trade.",
+            FAIL: "Recoil climbs off target in the slick silt; the automated unit answers with a bruising double burst straight into your torso.",
+          },
+          nextBeatId: 'side1_b4_crate',
+        },
       ],
     },
 
     // B4 — CRATE DECISION
     {
       id: 'side1_b4_crate',
-      index: 4,
+      index: 5,
       phase: 'POST_SORTIE',
       location: 'SECTOR 02 // DERAILED HAUL CART',
       title: 'SEALED HELIOS RELAY',
@@ -376,7 +554,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
           speaker: 'GUNTHER_WEST',
           name: 'Gunther West',
           callsign: 'BAY 2 BROKER',
-          text: "Fair warning: K-Trust tacked an eight-grand intact-seal bonus onto the ticket. Turn it in clean or hide it under the bench—your call.",
+          text: "Fair warning: K-Trust tacked an eight-grand intact-seal bonus onto the ticket. Somebody wants what's inside unread. Turn it in clean or hide it under the bench—your call.",
         },
       ],
       choices: [
@@ -425,7 +603,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
     // B5 — BACKUP SIREN
     {
       id: 'side1_b5_siren',
-      index: 5,
+      index: 6,
       phase: 'COMBAT',
       location: 'SECTOR 02 // SOUTH DRAIN CHANNEL',
       title: 'BACKUP SIREN',
@@ -497,13 +675,37 @@ export const SIDE_SALVAGE_01: SortieScript = {
           },
           nextBeatId: 'side1_b6_extract',
         },
+        {
+          id: 'side1_b5_snap_turret',
+          actionTag: 'PRIMARY',
+          label: 'SNAP-FIRE THE RAMP TURRET',
+          subtext: 'Crack the waking ramp mount yourself while Rossi and Tig haul the salvage pallet.',
+          risky: true,
+          stat: 'gunnery',
+          baseProfile: 'aggressive',
+          tactic: 'small_arms',
+          fireKind: 'PRIMARY',
+          ammoUses: 1,
+          damageProfile: 'standard',
+          deltas: { heat: 10, enemyProgress: 1, enemiesDown: 1 },
+          failDeltas: { hull: -14, heat: 14, stability: -8 },
+          respectDelta: { rossi: 1 },
+          resolutionSpeaker: 'ROSSI',
+          resolutionLines: {
+            CRIT: "One clean thump through the seat bolts snaps the ramp pod off its pedestal before the barrels finish spinning up.",
+            SUCCESS: "Your snap burst shatters the turret's sensor housing, giving Rossi and Tig a dark lane straight up the concrete grade.",
+            PARTIAL: "You silence the mount after it stitches two sharp gouges down your left shoulder guard.",
+            FAIL: "Sleet blurs the red strobe across your optics—the ramp gun beats your shot and rocks your stance back into the water.",
+          },
+          nextBeatId: 'side1_b6_extract',
+        },
       ],
     },
 
     // B6 — EXTRACT (closing beat)
     {
       id: 'side1_b6_extract',
-      index: 6,
+      index: 7,
       phase: 'POST_SORTIE',
       location: 'BAY 2 // LOWER APRON',
       title: 'CLEAR OF THE BASIN',
@@ -522,7 +724,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
           speaker: 'GUNTHER_WEST',
           name: 'Gunther West',
           callsign: 'BAY 2 BROKER',
-          text: "Shut the core down and pull your harness. We'll read the basin sheet upstairs around the table.",
+          text: "Shut the torso down and pull your harness. We'll read the basin sheet upstairs around the table.",
         },
       ],
       choices: [

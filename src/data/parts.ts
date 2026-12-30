@@ -433,6 +433,8 @@ export const PARTS: Record<string, PartDef> = {
     stock: 2,
     bonuses: bonus({ armor: 1 }),
     weaponId: 'pd_mg',
+    imageSrc:
+      '/assets/aistudio/15ae2de58260a6ad338c22cd1e37156bd1c31947b388664c6c7f28ab35c614db_6372086d.webp',
   },
 
   // ARM WEAPONS (RIGHT_ARM primary)
@@ -449,6 +451,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'sc_ac20',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/2bcee7acaefd20961884136be9abf9fa77c7566e2a227c2b28c06be6d392690d_a38907df.webp',
   },
   sc_ac20_lt: {
     id: 'sc_ac20_lt',
@@ -463,6 +467,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'sc_ac20',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/2bcee7acaefd20961884136be9abf9fa77c7566e2a227c2b28c06be6d392690d_a38907df.webp',
   },
   sc_coil: {
     id: 'sc_coil',
@@ -477,6 +483,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'sc_coil',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/34fc4098cffe75a14efedfd5ced69e8e3670257ea1d2852c8bea05c58868c3ed_4313c634.webp',
   },
   as_ac35: {
     id: 'as_ac35',
@@ -491,6 +499,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'as_ac35',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/c0ceeabefdb1536595ca4de668e380936db1b61d9632bf15113b3552dd6a7cef_c0ceeabe.jpg',
   },
   as_heavy_slug: {
     id: 'as_heavy_slug',
@@ -505,6 +515,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'as_heavy_slug',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/8260e8ddaf3ee6aa453617db23eb7221b93a884fdc277dad71e847a0e32a240d_a9529a83.webp',
   },
   ar_120mm: {
     id: 'ar_120mm',
@@ -520,6 +532,8 @@ export const PARTS: Record<string, PartDef> = {
     weaponId: 'ar_120mm',
     isWeapon: true,
     requiresHeavyArms: true,
+    imageSrc:
+      '/assets/aistudio/e1e298d736382ca801540f4df62c054a54431ceefbf902c2645ee7ea7aee4803_3954352c.webp',
   },
   ar_155mm: {
     id: 'ar_155mm',
@@ -535,6 +549,8 @@ export const PARTS: Record<string, PartDef> = {
     weaponId: 'ar_155mm',
     isWeapon: true,
     requiresHeavyArms: true,
+    imageSrc:
+      '/assets/aistudio/be9714700d8f3ef16e21dbaadf1f46486f04bc9e400133219da5f949a0db912e_86f30a27.webp',
   },
 
   // MELEE (LEFT_ARM)
@@ -551,6 +567,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'sc_pile_mk1',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/b349854f2d9d5ac0b10a6281e6fb0c1adc34ec9243f1b797daac8a74bbc92a68_b349854f.jpg',
   },
   sc_pile_mk1_lt: {
     id: 'sc_pile_mk1_lt',
@@ -565,6 +583,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'sc_pile_mk1',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/b349854f2d9d5ac0b10a6281e6fb0c1adc34ec9243f1b797daac8a74bbc92a68_b349854f.jpg',
   },
   sc_pile_mk2: {
     id: 'sc_pile_mk2',
@@ -579,6 +599,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'sc_pile_mk2',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/e0cef880978bba8a5e31fd619a1fadc534c67f957b6e7972db5917d4dc852718_85462c93.webp',
   },
 
   // SHOULDER WEAPONS (can mount on SHOULDER_L or SHOULDER_R)
@@ -595,6 +617,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'as_rkt6',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/b38d132129fd6f9d80d026c98efeddfdd217a02b0d59939dc432134abf67630c_a7b1c5e3.webp',
   },
   as_thermobaric: {
     id: 'as_thermobaric',
@@ -609,6 +633,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'as_thermobaric',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/cdf44ceb33b4823bb5c82c099036ada9c7b88b401d7a876b6d1017bf3da10cb9_6516d41a.webp',
   },
   ar_mortar: {
     id: 'ar_mortar',
@@ -623,6 +649,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'ar_mortar',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/b819691b2d7c535a9b2d6bf291c8b25f56a6a3bbf5b22546644cba74662e125a_543afc46.webp',
   },
   ar_airburst: {
     id: 'ar_airburst',
@@ -637,6 +665,8 @@ export const PARTS: Record<string, PartDef> = {
     bonuses: bonus({}),
     weaponId: 'ar_airburst',
     isWeapon: true,
+    imageSrc:
+      '/assets/aistudio/f2647634277bd3340f626a9d63e484591e7f840a89421f96e484c691377a0aa7_29de04d4.webp',
   },
 };
 

@@ -234,7 +234,7 @@ export const SPEAKER_META: Record<
     accentBorder: 'border-[#8D4E2F]/60',
     accentText: 'text-[#C88462]',
     badgeBg: 'bg-[#8D4E2F]/20 text-[#D8A589]',
-    label: 'BAY MEDIC · F.A.M.E.',
+    label: 'BAY MEDIC',
   },
   STATIC: {
     accentBorder: 'border-[#7DA36B]/45',
@@ -368,7 +368,7 @@ export const CREW_ROSTER = [
     name: 'Doc',
     callsign: 'BAY MEDIC',
     role: 'Medical & Salvage Triage',
-    note: 'Former army medic. Smokes rolled leaf by the drainage grate. Faded F.A.M.E. ink running up one neck tendon.',
+    note: 'Former army medic. Smokes rolled leaf by the drainage grate.',
     accent: 'rust' as const,
   },
 ];

@@ -48,6 +48,7 @@ export interface PartDef {
   setsChassis?: ChassisId;
   loadLimitTons?: number;
   description?: string;
+  imageSrc?: string;
 }
 
 export interface LoadoutConfig {

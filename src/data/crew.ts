@@ -94,7 +94,7 @@ export const CREW_DEFS: Record<CrewId, CrewMemberDef> = {
     name: 'Doc',
     callsign: 'BAY MEDIC',
     role: 'Medical & Salvage Triage',
-    bio: 'Strictly non-combat former army medic. Faded F.A.M.E. ink on his neck, rolled leaf by the grate, and dry patience for bruised ribs.',
+    bio: 'Strictly non-combat former army medic. Rolled leaf by the grate and dry patience for bruised ribs.',
     portraitSrc: '/assets/aistudio/portrait-doc_9cbd4581.webp',
     nonCombat: true,
     accent: 'rust',

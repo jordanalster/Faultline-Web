@@ -4,6 +4,7 @@ import { ORIGINS } from '../data/catalog';
 import { PROLOGUE_SLIDES } from '../data/prologue';
 import { useGame } from '../store/gameStore';
 import { StoryViewportImage } from '../components/StoryViewportImage';
+import { displayName, fillPlayerPronouns } from '../engine/pronouns';
 
 const CHARS_PER_TICK = 1;
 const TICK_MS = 33; // ~30 chars/sec
@@ -29,10 +30,13 @@ export function IntroPrologueScreen() {
 
   const total = PROLOGUE_SLIDES.length;
   const slide = PROLOGUE_SLIDES[slideIdx] ?? PROLOGUE_SLIDES[0];
-  const fullText =
+  const rawText =
     slide.originBody && activeCampaign
       ? slide.originBody[activeCampaign.origin]
       : slide.body;
+  const fullText = activeCampaign
+    ? fillPlayerPronouns(rawText, activeCampaign.playerSex, displayName(activeCampaign))
+    : rawText;
 
   const [visibleChars, setVisibleChars] = useState(() =>
     reducedMotion ? fullText.length : 0
@@ -78,12 +82,14 @@ export function IntroPrologueScreen() {
       finishPrologue();
     } else {
       setSlideIdx((prev) => Math.min(total - 1, prev + 1));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   const handleBack = () => {
     if (isFirst) return;
     setSlideIdx((prev) => Math.max(0, prev - 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
