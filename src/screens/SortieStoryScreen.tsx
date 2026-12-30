@@ -1,9 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pause } from 'lucide-react';
 import { SPEAKER_META } from '../data/catalog';
 import { getSortieScript } from '../data/ops';
+import { WEAPONS } from '../data/weapons';
 import { previewChoiceOdds } from '../engine/actionResolver';
-import { buildDryWeaponOptions, getChoiceDisabledReason } from '../engine/combatSim';
+import {
+  buildDryWeaponOptions,
+  canChassisBrace,
+  getChoiceDisabledReason,
+  getEquippedCombatWeaponIds,
+  getWeaponCooldownRemaining,
+  isAttackChoice,
+  isWeaponArmOffline,
+  isWeaponDry,
+  resolveChoiceWeaponId,
+} from '../engine/combatSim';
+import { getEffectiveChassis } from '../engine/loadoutStats';
 import { formatCredits } from '../engine/persistence';
 import { displayName, fillPlayerPronouns } from '../engine/pronouns';
 import { generateSquadActions } from '../engine/squadActionGenerator';
@@ -16,7 +28,8 @@ import { ResumeBanner, SavedFlash } from '../components/ToastBanner';
 import { CombatHud } from '../components/hud/CombatHud';
 import { OpticsScreenFrame } from '../components/hud/OpticsScreenFrame';
 import { WarRoomDebriefScreen } from './WarRoomDebriefScreen';
-import type { OddsTier, SpeakerId } from '../types/story';
+import type { WeaponFireMode } from '../types/combat';
+import type { ChoiceOption, OddsTier, SpeakerId } from '../types/story';
 
 function oddsBadgeStyle(tier: OddsTier): string {
   if (tier === 'LIKELY') {
@@ -28,11 +41,25 @@ function oddsBadgeStyle(tier: OddsTier): string {
   return 'border-[#B84537]/80 bg-[#B84537]/20 text-[#E08A7E]';
 }
 
-function disabledTagStyle(reason: 'DRY' | 'CYCLING' | 'OFFLINE'): string {
-  if (reason === 'CYCLING') {
+function disabledTagStyle(reason: 'DRY' | 'CYCLING' | 'OFFLINE' | 'COOLDOWN'): string {
+  if (reason === 'CYCLING' || reason === 'COOLDOWN') {
     return 'border-[#D69A3A]/80 bg-[#D69A3A]/15 text-[#D69A3A]';
   }
   return 'border-[#B84537]/80 bg-[#B84537]/20 text-[#E08A7E]';
+}
+
+function fireModeBadge(mode: WeaponFireMode): string {
+  if (mode === 'SEMI_AUTO') return 'SEMI';
+  if (mode === 'ARTILLERY') return 'ARTY';
+  return mode;
+}
+
+function isBraceChoice(choice: ChoiceOption): boolean {
+  return choice.actionTag === 'BRACE' || choice.tactic === 'brace';
+}
+
+function softenBraceText(text: string): string {
+  return text.replace(/\bBracing\b/g, 'Holding').replace(/\bbracing\b/g, 'holding').replace(/\bBrace\b/g, 'Hold').replace(/\bbrace\b/g, 'hold');
 }
 
 export function SortieStoryScreen() {
@@ -52,11 +79,49 @@ export function SortieStoryScreen() {
   const currentBeatId = snapshot?.currentBeatId;
   const currentPhase = snapshot?.phase;
 
+  const [selectedWeaponId, setSelectedWeaponId] = useState<string | null>(null);
+
+  const effectiveChassis = activeCampaign
+    ? getEffectiveChassis(activeCampaign.chassis, activeCampaign.loadout)
+    : null;
+  const equippedWeaponIds =
+    activeCampaign && effectiveChassis
+      ? getEquippedCombatWeaponIds(effectiveChassis, activeCampaign.loadout)
+      : [];
+
+  const readyWeaponIds =
+    activeCampaign && snapshot && effectiveChassis
+      ? equippedWeaponIds.filter((wId) => {
+          const def = WEAPONS[wId];
+          if (!def) return false;
+          if (snapshot.jettisonedWeaponIds.includes(wId)) return false;
+          if (isWeaponArmOffline(effectiveChassis, snapshot, wId)) return false;
+          if (getWeaponCooldownRemaining(snapshot, wId) > 0) return false;
+          if (def.ammoClass !== 'NONE' && isWeaponDry(snapshot, wId)) return false;
+          return true;
+        })
+      : [];
+
+  const firstReadyWeaponId = readyWeaponIds[0] ?? null;
+  const isSelectedReady = selectedWeaponId !== null && readyWeaponIds.includes(selectedWeaponId);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentBeatId, currentPhase]);
 
-  if (!activeCampaign || !snapshot) return null;
+  useEffect(() => {
+    setSelectedWeaponId(firstReadyWeaponId);
+    // Reset to default right-arm/first ready weapon when advancing to a new beat.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentBeatId]);
+
+  useEffect(() => {
+    if (!isSelectedReady) {
+      setSelectedWeaponId(firstReadyWeaponId);
+    }
+  }, [isSelectedReady, firstReadyWeaponId]);
+
+  if (!activeCampaign || !snapshot || !effectiveChassis) return null;
 
   if (snapshot.phase === 'WAR_ROOM') {
     return <WarRoomDebriefScreen />;
@@ -86,6 +151,9 @@ export function SortieStoryScreen() {
   const earnedFlags = Object.keys(snapshot.pendingFlags);
   const alreadyCompleted = activeCampaign.completedContractIds.includes(script.contractId);
 
+  const braceAllowed = canChassisBrace(effectiveChassis);
+  const activeWeaponId = isSelectedReady ? selectedWeaponId : firstReadyWeaponId;
+
   const fallbackNextBeatId = beat.choices[0]?.nextBeatId ?? null;
   const fallbackFinishes = beat.choices[0]?.finishesSortie;
   const dryWeaponChoices = showCombatHud
@@ -98,10 +166,96 @@ export function SortieStoryScreen() {
       )
     : [];
 
-  const filteredBeatChoices = beat.choices.filter(
-    (c) => !c.onlyChassis || c.onlyChassis.includes(activeCampaign.chassis)
+  const chassisFilteredChoices = beat.choices.filter(
+    (c) =>
+      !c.onlyChassis ||
+      c.onlyChassis.includes(activeCampaign.chassis) ||
+      c.onlyChassis.includes(effectiveChassis)
   );
-  const allChoices = [...filteredBeatChoices, ...dryWeaponChoices];
+
+  let relabelBraceAsHold = false;
+  let filteredBeatChoices = chassisFilteredChoices;
+  if (showCombatHud && !braceAllowed) {
+    const withoutBrace = chassisFilteredChoices.filter((c) => !isBraceChoice(c));
+    if (withoutBrace.length >= 2) {
+      filteredBeatChoices = withoutBrace;
+    } else if (withoutBrace.length !== chassisFilteredChoices.length) {
+      relabelBraceAsHold = true;
+    }
+  }
+
+  const directWeaponChoices: ChoiceOption[] = [];
+  if (showCombatHud) {
+    const existingChoices = [...filteredBeatChoices, ...dryWeaponChoices];
+    const hasDedicatedMelee = existingChoices.some(
+      (c) => c.fireKind === 'MELEE' || c.actionTag === 'MELEE' || c.tactic === 'melee'
+    );
+    const hasDedicatedShoulder = existingChoices.some(
+      (c) => c.fireKind === 'SHOULDER' && !c.selectedWeaponId
+    );
+    let addedMelee = false;
+
+    for (const wId of readyWeaponIds) {
+      const def = WEAPONS[wId];
+      if (!def) continue;
+
+      if (def.fireMode === 'ORDNANCE' && !hasDedicatedShoulder) {
+        directWeaponChoices.push({
+          id: `direct_ordnance_${wId}_${snapshot.beatIndex}`,
+          actionTag: 'PRIMARY',
+          label: `Fire ${def.name}`,
+          subtext: `Direct ordnance salvo · ${def.roundsPerUse} ${def.ammoClass === 'ROCKET' ? 'rockets' : 'rounds'}${def.cooldownTurns > 0 ? ` · CD ${def.cooldownTurns}T` : ''}.`,
+          risky: true,
+          stat: 'gunnery',
+          baseProfile: 'aggressive',
+          tactic: 'big_gun',
+          fireKind: 'SHOULDER',
+          selectedWeaponId: wId,
+          ammoUses: 1,
+          deltas: { heat: 12, enemyProgress: 34, enemiesDown: 1 },
+          failDeltas: { hull: -12, stability: -12, heat: 10, enemyProgress: 12 },
+          resolutionSpeaker: 'SYSTEM',
+          resolutionLines: {
+            CRIT: `${def.name} salvo slams dead center through the contact line.`,
+            SUCCESS: `${def.name} salvo breaks across the target zone and scatters cover.`,
+            PARTIAL: `${def.name} blast rattles the lane and forces contacts back a step.`,
+            FAIL: `${def.name} salvo drifts wide in the crosswind as return fire rakes your armor.`,
+          },
+          nextBeatId: fallbackNextBeatId,
+          finishesSortie: fallbackFinishes,
+          victoryOnFinish: true,
+        });
+      } else if (def.fireMode === 'MELEE' && !hasDedicatedMelee && !addedMelee) {
+        addedMelee = true;
+        directWeaponChoices.push({
+          id: `direct_melee_${wId}_${snapshot.beatIndex}`,
+          actionTag: 'MELEE',
+          label: `Strike with ${def.name}`,
+          subtext: `Hydraulic close-quarters strike · Zero ammo${def.cooldownTurns > 0 ? ` · CD ${def.cooldownTurns}T` : ''}.`,
+          risky: true,
+          stat: 'nerve',
+          baseProfile: 'aggressive',
+          tactic: 'melee',
+          fireKind: 'MELEE',
+          selectedWeaponId: wId,
+          deltas: { hull: -8, stability: -10, heat: 6, enemyProgress: 30, enemiesDown: 1 },
+          failDeltas: { hull: -18, stability: -20, heat: 8, enemyProgress: 10 },
+          resolutionSpeaker: 'SYSTEM',
+          resolutionLines: {
+            CRIT: `The ${def.name} punches clean through armor plate—sparks shower the deck.`,
+            SUCCESS: `You drive inside their firing arc and land a staggering ${def.name} blow.`,
+            PARTIAL: `The ${def.name} clips hard enough to buy space, though recoil rings through your frame.`,
+            FAIL: `You lunge short on slick steel and take a heavy grazing hit.`,
+          },
+          nextBeatId: fallbackNextBeatId,
+          finishesSortie: fallbackFinishes,
+          victoryOnFinish: true,
+        });
+      }
+    }
+  }
+
+  const allChoices = [...filteredBeatChoices, ...directWeaponChoices, ...dryWeaponChoices];
   const combinedFlags: Record<string, boolean> = {
     ...activeCampaign.storyFlags,
     ...snapshot.pendingFlags,
@@ -348,6 +502,87 @@ export function SortieStoryScreen() {
               ) : null}
             </article>
 
+            {showCombatHud && equippedWeaponIds.length > 0 ? (
+              <section aria-label="Armament selector" className="mt-4 rounded-sm border border-[#343B32] bg-[#151914] p-2.5">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span className="font-stencil text-[11px] font-semibold tracking-[0.14em] text-[#A2A496]">
+                    ARMAMENT
+                  </span>
+                  {activeWeaponId && WEAPONS[activeWeaponId] ? (
+                    <span className="tabular-telemetry text-[10px] font-semibold tracking-[0.06em] text-[#D69A3A]">
+                      ACTIVE: {WEAPONS[activeWeaponId].name.toUpperCase()}
+                    </span>
+                  ) : (
+                    <span className="tabular-telemetry text-[10px] font-semibold tracking-[0.06em] text-[#E08A7E]">
+                      NO WEAPON READY
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {equippedWeaponIds.map((wId) => {
+                    const def = WEAPONS[wId];
+                    if (!def) return null;
+                    const jettisoned = snapshot.jettisonedWeaponIds.includes(wId);
+                    const offline = isWeaponArmOffline(effectiveChassis, snapshot, wId);
+                    const cd = getWeaponCooldownRemaining(snapshot, wId);
+                    const dry = def.ammoClass !== 'NONE' && isWeaponDry(snapshot, wId);
+                    const isReady = !jettisoned && !offline && cd === 0 && !dry;
+                    const isSelected = activeWeaponId === wId && isReady;
+                    const maxRounds = snapshot.weaponRoundsMax[wId] ?? def.standardRounds;
+                    const currentRounds = snapshot.weaponRounds[wId] ?? 0;
+
+                    return (
+                      <button
+                        key={wId}
+                        type="button"
+                        disabled={!isReady}
+                        onClick={() => {
+                          if (isReady) {
+                            setSelectedWeaponId(wId);
+                          }
+                        }}
+                        className={`flex min-h-[40px] flex-col justify-center rounded-sm border px-2.5 py-1.5 text-left transition-colors ${
+                          !isReady
+                            ? 'cursor-not-allowed border-[#343B32] bg-[#10130F] opacity-55'
+                            : isSelected
+                              ? 'border-[#D69A3A] bg-[#2D3628] text-[#D8D7C8]'
+                              : 'border-[#4E5B45] bg-[#1F251C] text-[#D8D7C8]/85 hover:border-[#D69A3A]/70'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-stencil text-[11px] font-semibold tracking-[0.06em]">
+                            {def.name}
+                          </span>
+                          <span className="tabular-telemetry rounded-sm border border-[#4E5B45]/80 bg-[#151914] px-1 py-0.5 text-[9px] font-semibold tracking-[0.06em] text-[#A2A496]">
+                            {fireModeBadge(def.fireMode)}
+                          </span>
+                        </div>
+                        <div className="tabular-telemetry mt-0.5 flex items-center gap-2 text-[10px]">
+                          <span className="text-[#A2A496]">
+                            {def.ammoClass === 'NONE'
+                              ? 'HYDRAULIC'
+                              : `${currentRounds}/${maxRounds}`}
+                          </span>
+                          {jettisoned ? (
+                            <span className="font-semibold text-[#E08A7E]">JETTISONED</span>
+                          ) : offline ? (
+                            <span className="font-semibold text-[#E08A7E]">OFFLINE</span>
+                          ) : cd > 0 ? (
+                            <span className="font-semibold text-[#D69A3A]">CD: {cd}T</span>
+                          ) : dry ? (
+                            <span className="font-semibold text-[#E08A7E]">DRY</span>
+                          ) : isSelected ? (
+                            <span className="font-semibold text-[#7DA36B]">READY</span>
+                          ) : null}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
+
             <section aria-label="Tactical choices" className="mt-4 space-y-2.5">
               <div className="flex items-center justify-between">
                 <h2 className="font-stencil text-xs font-semibold tracking-[0.14em] text-[#A2A496]">
@@ -361,16 +596,44 @@ export function SortieStoryScreen() {
               </div>
 
               {allChoices.map((choice) => {
+                const choiceSelectedWeaponId =
+                  beat.phase === 'COMBAT'
+                    ? choice.selectedWeaponId
+                      ? choice.selectedWeaponId
+                      : choice.weaponId
+                        ? choice.weaponId
+                        : choice.fireKind === 'SHOULDER' || choice.fireKind === 'MELEE'
+                          ? undefined
+                          : isAttackChoice(choice)
+                            ? activeWeaponId ?? undefined
+                            : undefined
+                    : undefined;
+
                 const disabledReason =
                   beat.phase === 'COMBAT'
                     ? getChoiceDisabledReason(
                         choice,
                         activeCampaign.chassis,
                         snapshot,
-                        activeCampaign.loadout
+                        activeCampaign.loadout,
+                        choiceSelectedWeaponId
                       )
                     : null;
                 const isDisabled = disabledReason !== null;
+                const resolvedWeaponId =
+                  beat.phase === 'COMBAT'
+                    ? resolveChoiceWeaponId(
+                        choice,
+                        activeCampaign.chassis,
+                        snapshot,
+                        activeCampaign.loadout,
+                        choiceSelectedWeaponId
+                      )
+                    : null;
+                const cooldownLeft =
+                  disabledReason === 'COOLDOWN' && resolvedWeaponId
+                    ? getWeaponCooldownRemaining(snapshot, resolvedWeaponId)
+                    : 0;
 
                 const showOdds = !isDisabled && beat.phase === 'COMBAT' && choice.risky;
                 const odds = showOdds
@@ -380,8 +643,14 @@ export function SortieStoryScreen() {
                       snapshot,
                       loadout: activeCampaign.loadout,
                       extraAmmoRacks: activeCampaign.extraAmmoRacks,
+                      selectedWeaponId: choiceSelectedWeaponId,
                     })
                   : null;
+
+                const isRelabeledHold = relabelBraceAsHold && isBraceChoice(choice);
+                const badgeText = isRelabeledHold && choice.actionTag === 'BRACE' ? 'HOLD' : choice.actionTag;
+                const rawLabel = isRelabeledHold ? softenBraceText(choice.label) : choice.label;
+                const rawSubtext = isRelabeledHold ? softenBraceText(choice.subtext) : choice.subtext;
 
                 return (
                   <button
@@ -390,7 +659,7 @@ export function SortieStoryScreen() {
                     disabled={isDisabled}
                     onClick={() => {
                       if (!isDisabled) {
-                        chooseOption(choice);
+                        chooseOption(choice, choiceSelectedWeaponId);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }
                     }}
@@ -402,14 +671,16 @@ export function SortieStoryScreen() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-stencil text-[11px] font-semibold tracking-[0.12em] text-[#A2A496]">
-                        {choice.actionTag}
+                        {badgeText}
                       </span>
 
                       {disabledReason ? (
                         <span
                           className={`font-stencil shrink-0 rounded-sm border px-2 py-0.5 text-[11px] font-bold tracking-[0.08em] ${disabledTagStyle(disabledReason)}`}
                         >
-                          {disabledReason}
+                          {disabledReason === 'COOLDOWN' && cooldownLeft > 0
+                            ? `CD: ${cooldownLeft}T`
+                            : disabledReason}
                         </span>
                       ) : odds ? (
                         <div className="flex items-center gap-2">
@@ -426,10 +697,10 @@ export function SortieStoryScreen() {
                     </div>
 
                     <p className="mt-1.5 text-sm font-semibold leading-snug text-[#D8D7C8]">
-                      {fillPlayerPronouns(choice.label, activeCampaign.playerSex, playerName)}
+                      {fillPlayerPronouns(rawLabel, activeCampaign.playerSex, playerName)}
                     </p>
                     <p className="mt-0.5 text-xs leading-snug text-[#A2A496]">
-                      {fillPlayerPronouns(choice.subtext, activeCampaign.playerSex, playerName)}
+                      {fillPlayerPronouns(rawSubtext, activeCampaign.playerSex, playerName)}
                     </p>
                   </button>
                 );

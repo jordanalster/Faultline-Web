@@ -251,7 +251,7 @@ interface GameContextValue {
   deleteSlot: (slotId: number) => void;
   setHangarTab: (tab: HangarTab) => void;
   launchSortie: (contractId: string, companionIds?: string[]) => void;
-  chooseOption: (choice: ChoiceOption) => void;
+  chooseOption: (choice: ChoiceOption, selectedWeaponId?: string) => void;
   returnToHangarFromSortie: (mode: 'COMPLETE' | 'ABANDON') => void;
   enterWarRoomDebrief: () => void;
   submitClosingReply: (replyId: ClosingReplyId) => void;
@@ -427,7 +427,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   );
 
   const chooseOption = useCallback(
-    (choice: ChoiceOption) => {
+    (choice: ChoiceOption, selectedWeaponId?: string) => {
       if (state.activeSlotId === null || !state.liveSortie) return;
       const campaign = storeRef.current.slots[state.activeSlotId];
       if (!campaign) return;
@@ -435,7 +435,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       if (!script) return;
 
       const nowMs = Date.now();
-      const result = applyChoice(campaign, state.liveSortie, script, choice, nowMs);
+      const result = applyChoice(campaign, state.liveSortie, script, choice, nowMs, selectedWeaponId);
 
       let nextStore = storeRef.current;
       if (result.shouldPersistCheckpoint) {

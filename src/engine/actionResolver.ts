@@ -1,9 +1,10 @@
 import { CHASSIS } from '../data/catalog';
 import { PARTS } from '../data/parts';
+import { WEAPONS } from '../data/weapons';
 import type { ActiveSortieSnapshot, ChassisId, PilotStats } from '../types/game';
 import type { LoadoutConfig } from '../types/hangar';
 import type { ChoiceOption, OddsPreview, OddsTier, RollOutcomeTier, RollResult } from '../types/story';
-import { deriveMechStats } from './loadoutStats';
+import { deriveMechStats, getEffectiveChassis } from './loadoutStats';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -64,11 +65,13 @@ export interface OddsContext {
   snapshot: ActiveSortieSnapshot;
   loadout?: LoadoutConfig;
   extraAmmoRacks?: Record<string, number>;
+  selectedWeaponId?: string;
 }
 
 export function previewChoiceOdds(choice: ChoiceOption, ctx: OddsContext): OddsPreview {
-  const { stats, chassisId, snapshot, loadout, extraAmmoRacks = {} } = ctx;
-  const chassis = CHASSIS[chassisId];
+  const { stats, chassisId, snapshot, loadout, extraAmmoRacks = {}, selectedWeaponId } = ctx;
+  const effectiveChassis = loadout ? getEffectiveChassis(chassisId, loadout) : chassisId;
+  const chassis = CHASSIS[effectiveChassis];
 
   const baseMap = {
     disciplined: 56,
@@ -244,6 +247,44 @@ export function previewChoiceOdds(choice: ChoiceOption, ctx: OddsContext): OddsP
   } else if (snapshot.priyaSignal < 30) {
     chance -= 8;
     hurtTags.push('weak signal');
+  }
+
+  const activeWeaponId = selectedWeaponId ?? choice.selectedWeaponId ?? choice.weaponId;
+  const activeWeapon = activeWeaponId ? WEAPONS[activeWeaponId] : undefined;
+  const isAttack =
+    choice.fireKind === 'PRIMARY' ||
+    choice.fireKind === 'BIG_GUN' ||
+    choice.fireKind === 'SHOULDER' ||
+    choice.fireKind === 'MELEE' ||
+    choice.actionTag === 'PRIMARY' ||
+    choice.actionTag === 'MELEE';
+  if (activeWeapon && isAttack) {
+    if (activeWeapon.fireMode === 'AUTO' && isDroneOrAmbush) {
+      chance += 4;
+      helpedTags.push('auto track');
+    } else if (activeWeapon.fireMode === 'SEMI_AUTO') {
+      chance += 5;
+      helpedTags.push('semi-auto precision');
+    } else if (activeWeapon.fireMode === 'ARTILLERY') {
+      if (effectiveChassis === 'HEAVY_BIPED') {
+        if (snapshot.isBraced) {
+          chance += 6;
+          helpedTags.push('braced artillery');
+        } else {
+          chance -= 14;
+          hurtTags.push('unbraced artillery');
+        }
+      } else if (effectiveChassis === 'HEAVY_QUAD') {
+        chance += 2;
+        helpedTags.push('quad stance');
+      }
+    } else if (activeWeapon.fireMode === 'ORDNANCE') {
+      chance += 4;
+      helpedTags.push('ordnance salvo');
+    } else if (activeWeapon.fireMode === 'MELEE') {
+      chance += 4;
+      helpedTags.push('hydraulic spike');
+    }
   }
 
   const chancePct = clamp(Math.round(chance), 15, 92);

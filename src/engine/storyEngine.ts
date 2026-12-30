@@ -10,6 +10,7 @@ import { isPartnerLost, isRomanceEligible } from './crewRelations';
 import {
   addResupplyRounds,
   applyStability,
+  canChassisBrace,
   computeHullFromSections,
   createFullArmor,
   createInitialPdat,
@@ -17,6 +18,7 @@ import {
   createInitialWingmen,
   cycleAutoloaders,
   getSourceForSpeaker,
+  isAttackChoice,
   pushCombatLog,
   resolveChoiceWeaponId,
   routeSectionDamage,
@@ -24,7 +26,7 @@ import {
   spendRounds,
   syncLegacyAmmoTotals,
 } from './combatSim';
-import { deriveMechStats } from './loadoutStats';
+import { deriveMechStats, getEffectiveChassis } from './loadoutStats';
 import { generateSquadActions } from './squadActionGenerator';
 
 function clamp(value: number, min: number, max: number): number {
@@ -103,6 +105,7 @@ export function startSortie(
     staggeredTurns: 0,
     weaponRounds,
     weaponRoundsMax,
+    weaponCooldowns: {},
     cyclingWeaponIds: [],
     jettisonedWeaponIds: [],
     pdat,
@@ -222,11 +225,53 @@ export function applyChoice(
   snapshot: ActiveSortieSnapshot,
   script: SortieScript,
   choice: ChoiceOption,
-  nowMs = Date.now()
+  nowMs = Date.now(),
+  selectedWeaponId?: string
 ): ApplyChoiceResult {
+  const effectiveChassis = getEffectiveChassis(ledger.chassis, ledger.loadout);
+  const allowBrace = canChassisBrace(effectiveChassis);
   const currentBeat = getCurrentBeat(script, snapshot);
   const shouldRoll = currentBeat.phase === 'COMBAT' && choice.risky;
   const newLogs: CombatLogEntry[] = [];
+  const prevCooldowns: Record<string, number> = { ...(snapshot.weaponCooldowns ?? {}) };
+
+  // Guard: refuse firing a weapon that is currently on cooldown.
+  const attackSelected = Boolean(
+    currentBeat.phase === 'COMBAT' &&
+      (isAttackChoice(choice) || choice.selectedWeaponId)
+  );
+  const firedWeaponId = attackSelected
+    ? resolveChoiceWeaponId(choice, effectiveChassis, snapshot, ledger.loadout, selectedWeaponId)
+    : resolveChoiceWeaponId(choice, effectiveChassis, snapshot, ledger.loadout);
+
+  if (firedWeaponId && currentBeat.phase === 'COMBAT' && (prevCooldowns[firedWeaponId] ?? 0) > 0) {
+    const cdDef = WEAPONS[firedWeaponId];
+    const rem = prevCooldowns[firedWeaponId];
+    const cooldownNote: CombatLogEntry = {
+      beatIndex: currentBeat.index,
+      source: 'RIG',
+      text: `${cdDef?.name ?? firedWeaponId} on cooldown (${rem}T remaining)`,
+    };
+    return {
+      snapshot: {
+        ...snapshot,
+        weaponCooldowns: prevCooldowns,
+        combatLog: pushCombatLog(snapshot.combatLog, [cooldownNote]),
+      },
+      shouldPersistCheckpoint: false,
+      checkpointLabel: null,
+      permadied: false,
+    };
+  }
+
+  // Decrement existing weapon cooldowns for the new beat/turn.
+  const nextCooldowns: Record<string, number> = {};
+  for (const [wId, turns] of Object.entries(prevCooldowns)) {
+    const next = Math.max(0, Math.round(turns) - 1);
+    if (next > 0) {
+      nextCooldowns[wId] = next;
+    }
+  }
 
   // 0. Generate deterministic squad actions for this combat beat before updating history.
   const beatSquadActions = currentBeat.phase === 'COMBAT' ? generateSquadActions(currentBeat, snapshot) : [];
@@ -273,29 +318,82 @@ export function applyChoice(
     newLogs.push(...pdatRes.logs);
   }
 
-  // 2. Spend ballistic weapon rounds & detect autoloader firing.
-  const firedWeaponId = resolveChoiceWeaponId(choice, ledger.chassis, snapshot, ledger.loadout);
+  // 2. Spend weapon rounds, apply fire-mode logs/bonuses, & set cooldowns.
   let nextRounds = { ...snapshot.weaponRounds };
   const nextJettisoned = [...snapshot.jettisonedWeaponIds];
   let redlineHeatExtra = 0;
+  let fireModeHeatDelta = 0;
+  let fireModeProgressBonus = 0;
 
   if (firedWeaponId && !nextJettisoned.includes(firedWeaponId)) {
-    const uses = choice.ammoUses ?? 1;
-    const spentRes = spendRounds(nextRounds, firedWeaponId, uses);
-    nextRounds = spentRes.nextRounds;
-    if (spentRes.spent > 0) {
-      newLogs.push({
-        beatIndex: currentBeat.index,
-        source: 'RIG',
-        text: `${spentRes.hudLabel} -${spentRes.spent}`,
-      });
-      // Radiator strain: firing above 75% heat redline adds +6 extra heat.
-      if (snapshot.heatCap > 0 && workingHeat / snapshot.heatCap >= 0.75) {
-        redlineHeatExtra = 6;
+    const wDef = WEAPONS[firedWeaponId];
+    const isOverride = Boolean(selectedWeaponId && selectedWeaponId === firedWeaponId && !choice.weaponId);
+    const uses = isOverride ? 1 : (choice.ammoUses ?? 1);
+    if (wDef && wDef.ammoClass !== 'NONE') {
+      const spentRes = spendRounds(nextRounds, firedWeaponId, uses);
+      nextRounds = spentRes.nextRounds;
+      if (spentRes.spent > 0) {
         newLogs.push({
           beatIndex: currentBeat.index,
           source: 'RIG',
-          text: 'REDLINE strain (+6 heat)',
+          text: `${spentRes.hudLabel} -${spentRes.spent}`,
+        });
+        // Radiator strain: firing above 75% heat redline adds +6 extra heat.
+        if (snapshot.heatCap > 0 && workingHeat / snapshot.heatCap >= 0.75) {
+          redlineHeatExtra = 6;
+          newLogs.push({
+            beatIndex: currentBeat.index,
+            source: 'RIG',
+            text: 'REDLINE strain (+6 heat)',
+          });
+        }
+      }
+    }
+
+    if (wDef) {
+      if (wDef.fireMode === 'AUTO') {
+        newLogs.push({
+          beatIndex: currentBeat.index,
+          source: 'RIG',
+          text: `${wDef.name} — auto burst`,
+        });
+      } else if (wDef.fireMode === 'SEMI_AUTO') {
+        newLogs.push({
+          beatIndex: currentBeat.index,
+          source: 'RIG',
+          text: `${wDef.name} — semi-auto burst`,
+        });
+      } else if (wDef.fireMode === 'ARTILLERY') {
+        fireModeHeatDelta += 4;
+        fireModeProgressBonus += effectiveChassis === 'HEAVY_BIPED' && snapshot.isBraced ? 7 : 4;
+        newLogs.push({
+          beatIndex: currentBeat.index,
+          source: 'RIG',
+          text: `${wDef.name} — artillery fire`,
+        });
+      } else if (wDef.fireMode === 'ORDNANCE') {
+        fireModeHeatDelta += 3;
+        fireModeProgressBonus += 6;
+        newLogs.push({
+          beatIndex: currentBeat.index,
+          source: 'RIG',
+          text: `${wDef.name} — rocket salvo`,
+        });
+      } else if (wDef.fireMode === 'MELEE') {
+        fireModeProgressBonus += 5;
+        newLogs.push({
+          beatIndex: currentBeat.index,
+          source: 'RIG',
+          text: `Closed distance — ${wDef.name} strike`,
+        });
+      }
+
+      if (wDef.cooldownTurns > 0) {
+        nextCooldowns[firedWeaponId] = wDef.cooldownTurns;
+        newLogs.push({
+          beatIndex: currentBeat.index,
+          source: 'RIG',
+          text: `${wDef.name} cooldown: ${wDef.cooldownTurns}T`,
         });
       }
     }
@@ -338,10 +436,11 @@ export function applyChoice(
   if (shouldRoll) {
     const roll = resolveChoiceRoll(choice, {
       stats: ledger.stats,
-      chassisId: ledger.chassis,
+      chassisId: effectiveChassis,
       snapshot: preRollSnapshot,
       loadout: ledger.loadout,
       extraAmmoRacks: ledger.extraAmmoRacks,
+      selectedWeaponId: firedWeaponId ?? undefined,
     });
     rollCount = roll.nextRollCount;
     rolledTier = roll.tier;
@@ -377,15 +476,21 @@ export function applyChoice(
     });
   }
 
-  // Apply extra redline heat after firing.
-  outcome.heat = clamp(outcome.heat + redlineHeatExtra, 0, snapshot.heatCap);
+  // Apply extra redline & fire-mode heat/progress after firing.
+  outcome.heat = clamp(outcome.heat + redlineHeatExtra + fireModeHeatDelta, 0, snapshot.heatCap);
+  if (fireModeProgressBonus > 0) {
+    outcome.enemyProgress = clamp(outcome.enemyProgress + fireModeProgressBonus, 0, 100);
+  }
 
   // Brace/hold cools a touch extra heat and gives +35..45 stability recovery.
+  // Only HEAVY_BIPED may enter braced stance.
   if (choice.tactic === 'brace' || choice.tactic === 'hold') {
     outcome.stabilityDelta = Math.max(outcome.stabilityDelta, 38);
-    outcome.isBraced = true;
+    outcome.isBraced = allowBrace;
     outcome.heat = clamp(outcome.heat - 4, 0, snapshot.heatCap);
   } else if (choice.requiresMovement || choice.usesThrusterBurst) {
+    outcome.isBraced = false;
+  } else if (!allowBrace) {
     outcome.isBraced = false;
   }
 
@@ -623,6 +728,7 @@ export function applyChoice(
     staggeredTurns: stabRes.staggeredTurns,
     weaponRounds: nextRounds,
     weaponRoundsMax: snapshot.weaponRoundsMax,
+    weaponCooldowns: nextCooldowns,
     cyclingWeaponIds: nextCyclingIds,
     jettisonedWeaponIds: nextJettisoned,
     pdat: workingPdat,

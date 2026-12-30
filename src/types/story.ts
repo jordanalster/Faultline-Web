@@ -103,6 +103,7 @@ export interface ChoiceOption {
   usesThrusterBurst?: boolean;
   requiresMovement?: boolean;
   weaponId?: string;
+  selectedWeaponId?: string;
   ammoUses?: number;
   fireKind?: 'PRIMARY' | 'BIG_GUN' | 'SHOULDER' | 'MELEE' | 'NONE';
   jettisonWeaponId?: string;

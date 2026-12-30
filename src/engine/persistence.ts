@@ -343,6 +343,14 @@ function normalizeSnapshot(
     staggeredTurns: typeof s.staggeredTurns === 'number' ? Math.max(0, s.staggeredTurns) : 0,
     weaponRounds,
     weaponRoundsMax,
+    weaponCooldowns:
+      s.weaponCooldowns && typeof s.weaponCooldowns === 'object'
+        ? Object.fromEntries(
+            Object.entries(s.weaponCooldowns)
+              .filter(([, v]) => typeof v === 'number' && Number.isFinite(v) && v > 0)
+              .map(([k, v]) => [k, Math.max(0, Math.round(v as number))])
+          )
+        : {},
     cyclingWeaponIds: Array.isArray(s.cyclingWeaponIds)
       ? s.cyclingWeaponIds.filter((x): x is string => typeof x === 'string')
       : [],

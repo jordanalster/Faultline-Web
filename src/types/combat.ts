@@ -11,6 +11,7 @@ export interface ArmorSections {
 export type WeaponKind = 'BALLISTIC' | 'MELEE';
 export type WeaponMount = 'ARM' | 'SHOULDER' | 'PDAT';
 export type WeaponAmmoClass = 'ROUND' | 'SHELL' | 'ROCKET' | 'NONE';
+export type WeaponFireMode = 'AUTO' | 'SEMI_AUTO' | 'ARTILLERY' | 'ORDNANCE' | 'MELEE' | 'PDAT';
 
 export interface WeaponDef {
   id: string;
@@ -18,6 +19,8 @@ export interface WeaponDef {
   hudLabel: string;
   kind: WeaponKind;
   mount: WeaponMount;
+  fireMode: WeaponFireMode;
+  cooldownTurns: number;
   standardRounds: number;
   roundsPerUse: number;
   rackRounds: number;

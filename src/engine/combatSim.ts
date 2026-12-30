@@ -217,8 +217,49 @@ export function isWeaponArmOffline(chassisId: ChassisId, snapshot: ActiveSortieS
   return snapshot.armorSections[armKey] <= 0;
 }
 
+export function canChassisBrace(chassisId: ChassisId): boolean {
+  return chassisId === 'HEAVY_BIPED';
+}
+
+export function getWeaponCooldownRemaining(
+  snapshot: ActiveSortieSnapshot,
+  weaponId: string
+): number {
+  return Math.max(0, Math.round(snapshot.weaponCooldowns?.[weaponId] ?? 0));
+}
+
+export function isWeaponOnCooldown(
+  snapshot: ActiveSortieSnapshot,
+  weaponId: string
+): boolean {
+  return getWeaponCooldownRemaining(snapshot, weaponId) > 0;
+}
+
 export function isWeaponCycling(snapshot: ActiveSortieSnapshot, weaponId: string): boolean {
-  return snapshot.cyclingWeaponIds.includes(weaponId);
+  return snapshot.cyclingWeaponIds.includes(weaponId) || isWeaponOnCooldown(snapshot, weaponId);
+}
+
+export function isAttackChoice(choice: ChoiceOption): boolean {
+  if (choice.fireKind === 'NONE') return false;
+  return (
+    choice.fireKind === 'PRIMARY' ||
+    choice.fireKind === 'BIG_GUN' ||
+    choice.fireKind === 'SHOULDER' ||
+    choice.fireKind === 'MELEE' ||
+    choice.actionTag === 'PRIMARY' ||
+    choice.actionTag === 'MELEE'
+  );
+}
+
+export function getEquippedCombatWeaponIds(
+  chassisId: ChassisId,
+  loadout?: LoadoutConfig
+): string[] {
+  const ids = loadout ? buildLoadoutWeaponIds(loadout) : STARTER_LOADOUTS[chassisId].weaponIds;
+  return ids.filter((id) => {
+    const def = WEAPONS[id];
+    return Boolean(def && def.fireMode !== 'PDAT');
+  });
 }
 
 export function hasLowAmmoWarning(snapshot: ActiveSortieSnapshot): boolean {
@@ -509,8 +550,15 @@ export function resolveChoiceWeaponId(
   choice: ChoiceOption,
   chassisId: ChassisId,
   snapshot: ActiveSortieSnapshot,
-  loadout?: LoadoutConfig
+  loadout?: LoadoutConfig,
+  selectedWeaponId?: string
 ): string | null {
+  if (selectedWeaponId && WEAPONS[selectedWeaponId]?.fireMode !== 'PDAT' && isAttackChoice(choice)) {
+    return selectedWeaponId;
+  }
+  if (choice.selectedWeaponId && WEAPONS[choice.selectedWeaponId]?.fireMode !== 'PDAT') {
+    return choice.selectedWeaponId;
+  }
   if (choice.weaponId) return choice.weaponId;
   if (
     choice.fireKind === 'MELEE' ||
@@ -544,17 +592,22 @@ export function getChoiceDisabledReason(
   choice: ChoiceOption,
   chassisId: ChassisId,
   snapshot: ActiveSortieSnapshot,
-  loadout?: LoadoutConfig
-): 'DRY' | 'CYCLING' | 'OFFLINE' | null {
-  const weaponId = resolveChoiceWeaponId(choice, chassisId, snapshot, loadout);
+  loadout?: LoadoutConfig,
+  selectedWeaponId?: string
+): 'DRY' | 'CYCLING' | 'OFFLINE' | 'COOLDOWN' | null {
+  const weaponId = resolveChoiceWeaponId(choice, chassisId, snapshot, loadout, selectedWeaponId);
   if (!weaponId) return null;
   const def = WEAPONS[weaponId];
-  if (!def || def.ammoClass === 'NONE') return null;
+  if (!def) return null;
 
   if (snapshot.jettisonedWeaponIds.includes(weaponId)) return 'DRY';
   if (isWeaponArmOffline(chassisId, snapshot, weaponId)) return 'OFFLINE';
-  if (isWeaponCycling(snapshot, weaponId)) return 'CYCLING';
-  const neededUses = choice.ammoUses ?? 1;
+  if (isWeaponOnCooldown(snapshot, weaponId)) return 'COOLDOWN';
+  if (def.ammoClass === 'NONE') return null;
+
+  if (snapshot.cyclingWeaponIds.includes(weaponId)) return 'CYCLING';
+  const isOverriding = Boolean(selectedWeaponId && selectedWeaponId !== choice.weaponId && !choice.weaponId && isAttackChoice(choice));
+  const neededUses = isOverriding ? 1 : (choice.ammoUses ?? 1);
   const remaining = snapshot.weaponRounds[weaponId] ?? 0;
   if (remaining < neededUses * def.roundsPerUse) return 'DRY';
   return null;
