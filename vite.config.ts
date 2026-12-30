@@ -5,10 +5,28 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const isGhPages = process.env.GITHUB_PAGES === 'true';
+
   return {
+    base: isGhPages ? '/Faultline-Web/' : '/',
     plugins: [
       react(),
       tailwindcss(),
+      ...(isGhPages
+        ? [
+            {
+              name: 'rewrite-gh-pages-asset-paths',
+              transform(code: string, id: string) {
+                if (!/\.(ts|tsx|js|jsx|css|html)$/.test(id) || id.includes('node_modules')) return null;
+                if (!code.includes('/assets/')) return null;
+                return {
+                  code: code.replace(/(["'`])\/assets\//g, '$1/Faultline-Web/assets/'),
+                  map: null,
+                };
+              },
+            },
+          ]
+        : []),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
