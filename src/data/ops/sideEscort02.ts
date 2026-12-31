@@ -127,6 +127,7 @@ export const SIDE_ESCORT_02: SortieScript = {
       imageAlt: 'The Lower Cut in Sector 04 lower rail cut',
       imageOrientation: 'landscape',
       imageBadge: 'SIDE-02 // B1',
+      incomingDrones: 3,
       entryLogSource: 'STATIC-4',
       entryLogLine:
         'Sector 04 rail cut. Thermal spikes on north berm, armored hull at the grade crossing, and culvert power-line noise on the waterfall.',
@@ -249,6 +250,7 @@ export const SIDE_ESCORT_02: SortieScript = {
       imageAlt: 'Breaking the Crossfire in Sector 04 lower rail cut',
       imageOrientation: 'landscape',
       imageBadge: 'SIDE-02 // B2',
+      incomingDrones: 2,
       entryLogSource: 'ROSSI-02',
       entryLogLine:
         'Crawler stalled 140m short of the crossing. Remaining scav positions shifting fire.',
