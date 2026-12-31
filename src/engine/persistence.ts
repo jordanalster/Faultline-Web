@@ -285,9 +285,7 @@ function normalizeSnapshot(
   let debrief: SnapshotDebriefState | null = null;
   if (rawDebrief && typeof rawDebrief === 'object') {
     const validReply: ClosingReplyId | null =
-      rawDebrief.closingReplyId === 'CREW_FIRST' ||
-      rawDebrief.closingReplyId === 'PRAGMATIC' ||
-      rawDebrief.closingReplyId === 'QUIET'
+      typeof rawDebrief.closingReplyId === 'string' && rawDebrief.closingReplyId.trim()
         ? rawDebrief.closingReplyId
         : null;
     debrief = { closingReplyId: validReply };

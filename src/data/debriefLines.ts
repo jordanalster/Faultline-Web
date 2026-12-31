@@ -33,6 +33,19 @@ export const CLOSING_REPLIES: ClosingReplyOption[] = [
   },
 ];
 
+export type ReplyOutcomeGroup = 'VICTORY' | 'RETREAT_OR_EJECT' | 'KIA';
+
+export const GENERIC_CLOSING_REPLIES: Record<ReplyOutcomeGroup, ClosingReplyOption[]> = {
+  VICTORY: [],
+  RETREAT_OR_EJECT: [],
+  KIA: [],
+};
+
+export const CONTRACT_CLOSING_REPLIES: Record<
+  string,
+  Partial<Record<ReplyOutcomeGroup, ClosingReplyOption[]>>
+> = {};
+
 export const GUNTHER_SUMMARY_LINES = [
   'Ammo and steel. Both went up again this month.',
   "Nobody pays extra for a pretty paint job. Sign it.",

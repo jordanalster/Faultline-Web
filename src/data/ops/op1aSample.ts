@@ -310,7 +310,7 @@ export const OP_1A_SAMPLE: SortieScript = {
         {
           id: 'b1_brace_with_rossi',
           actionTag: 'BRACE',
-          label: 'Plant frame and brace with Ross on the approach',
+          label: 'Take cover with Ross on the approach',
           subtext: 'Set hydraulic locks, steady balance, let Ross screen the angle.',
           risky: false,
           tactic: 'brace',
@@ -699,7 +699,7 @@ export const OP_1A_SAMPLE: SortieScript = {
         {
           id: 'b2b_cycle_optic_bus',
           actionTag: 'BRACE',
-          label: 'Brace behind the pier and cycle the optic bus',
+          label: 'Hunker behind the pier and cycle the optic bus',
           subtext: 'Reset camera relays cleanly and dump radiator heat.',
           risky: true,
           stat: 'thermalDiscipline',

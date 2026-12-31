@@ -1,5 +1,4 @@
 import {
-  CLOSING_REPLIES,
   DOC_DEBRIEF_LINES,
   GUNTHER_SUMMARY_LINES,
   PILOT_DEBRIEF_LINES,
@@ -10,6 +9,7 @@ import { getSortieScript } from '../data/ops';
 import { PILOT_META } from '../data/squadActions';
 import { PARTS } from '../data/parts';
 import { AMMO_REFILL_PRICES, PDAT_MOUNTS, WEAPONS, computeAmmoRefillCost } from '../data/weapons';
+import { findClosingReplyById, getClosingReplies } from './closingReplies';
 import { applyRomanceGateCosts, recordGate } from './crewRelations';
 import { hashString } from './actionResolver';
 import { computeBrokerInterest, createLedgerEntry, prependLedgerEntry } from './hangarEconomy';
@@ -296,10 +296,14 @@ export function buildWarRoomDebrief(
     : campaign.stats.unspentXp + xpBreak.total;
 
   // 4. Closing reply state
+  const closingOptions = getClosingReplies(
+    snapshot.contractId,
+    outcome,
+    { ...campaign.storyFlags, ...snapshot.pendingFlags },
+    settlementKey
+  );
   const closingReplyId: ClosingReplyId | null = snapshot.debrief?.closingReplyId ?? null;
-  const closingReply = closingReplyId
-    ? CLOSING_REPLIES.find((r) => r.id === closingReplyId) ?? null
-    : null;
+  const closingReply = closingReplyId ? findClosingReplyById(closingReplyId) : null;
 
   return {
     contractId: snapshot.contractId,
@@ -326,6 +330,7 @@ export function buildWarRoomDebrief(
     unspentXpAfter,
     closingReplyId,
     closingReply,
+    closingOptions,
     isAlreadySettled,
   };
 }

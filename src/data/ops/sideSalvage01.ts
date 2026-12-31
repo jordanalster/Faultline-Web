@@ -359,7 +359,7 @@ export const SIDE_SALVAGE_01: SortieScript = {
         {
           id: 'side1_b2_brace_fire',
           actionTag: 'BRACE',
-          label: 'BRACE & SILENCE THE NEST',
+          label: 'HOLD COVER & SILENCE THE NEST',
           subtext: 'Plant both heels behind the abutment and shred the gantry mount.',
           risky: true,
           stat: 'gunnery',
@@ -372,10 +372,10 @@ export const SIDE_SALVAGE_01: SortieScript = {
           failDeltas: { hull: -14, heat: 14, stability: -8 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Harness webbing bites your collarbone as you brace; twin bursts snap the feed chute and leave the pod hanging dead.",
+            CRIT: "Harness straps dig across your chest as you settle behind cover; twin bursts snap the feed chute and leave the pod hanging dead.",
             SUCCESS: "Wet concrete dust blooms along the catwalk as your controlled burst silences the west gun mount.",
             PARTIAL: "You kill one barrel, though stinging shrapnel rattles hard across your head-optic housing.",
-            FAIL: "Sentry bursts stitch your braced shins through the spray before your sight picture settles.",
+            FAIL: "Sentry bursts stitch your shins through the spray before your sight picture settles.",
           },
           nextBeatId: 'side1_b3_second_walker',
         },

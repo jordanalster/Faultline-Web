@@ -3,7 +3,7 @@ import type { SpeakerId } from './story';
 
 export type DebriefOutcome = 'VICTORY' | 'RETREAT' | 'EJECTED' | 'KIA';
 
-export type ClosingReplyId = 'CREW_FIRST' | 'PRAGMATIC' | 'QUIET';
+export type ClosingReplyId = string;
 
 export interface DebriefTableLine {
   id: string;
@@ -36,6 +36,8 @@ export interface ClosingReplyOption {
   speakerCallsign: string;
   replyText: string;
   flag: 'wr_crew_first' | 'wr_pragmatic' | 'wr_quiet';
+  requiresFlag?: string;
+  hideIfFlag?: string;
 }
 
 export interface WarRoomDebrief {
@@ -63,6 +65,7 @@ export interface WarRoomDebrief {
   unspentXpAfter: number;
   closingReplyId: ClosingReplyId | null;
   closingReply: ClosingReplyOption | null;
+  closingOptions: ClosingReplyOption[];
   isAlreadySettled: boolean;
 }
 

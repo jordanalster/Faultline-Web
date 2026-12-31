@@ -187,7 +187,7 @@ export function SortieStoryScreen() {
 
   let relabelBraceAsHold = false;
   let filteredBeatChoices = chassisFilteredChoices;
-  if (showCombatHud && !braceAllowed) {
+  if (!braceAllowed) {
     const withoutBrace = chassisFilteredChoices.filter((c) => !isBraceChoice(c));
     if (withoutBrace.length >= 2) {
       filteredBeatChoices = withoutBrace;
@@ -195,6 +195,15 @@ export function SortieStoryScreen() {
       relabelBraceAsHold = true;
     }
   }
+
+  const lastChoiceId = snapshot.choiceHistory[snapshot.choiceHistory.length - 1];
+  const lastChoice = lastChoiceId
+    ? script.beats.flatMap((b) => b.choices).find((c) => c.id === lastChoiceId)
+    : undefined;
+  const displayedResolutionLine =
+    snapshot.lastResolutionLine && !braceAllowed && lastChoice && isBraceChoice(lastChoice)
+      ? softenBraceText(snapshot.lastResolutionLine)
+      : snapshot.lastResolutionLine;
 
   const directWeaponChoices: ChoiceOption[] = [];
   if (showCombatHud && isDirectCombatActionAllowed(beat, filteredBeatChoices)) {
@@ -342,7 +351,7 @@ export function SortieStoryScreen() {
           />
         )}
 
-        {snapshot.lastResolutionLine ? (
+        {displayedResolutionLine ? (
           <section
             aria-label="Previous exchange outcome"
             className={`mt-3 rounded-sm border bg-[#1F251C] p-3 ${resolutionMeta.accentBorder}`}
@@ -351,7 +360,7 @@ export function SortieStoryScreen() {
               {resolutionMeta.label}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#D8D7C8]">
-              {fillPlayerPronouns(snapshot.lastResolutionLine, activeCampaign.playerSex, playerName)}
+              {fillPlayerPronouns(displayedResolutionLine, activeCampaign.playerSex, playerName)}
             </p>
             {snapshot.lastRollBreakdown ? (
               <p className="tabular-telemetry mt-1.5 border-t border-[#343B32] pt-1.5 text-[11px] text-[#A2A496]">
@@ -664,6 +673,22 @@ export function SortieStoryScreen() {
                 const rawLabel = isRelabeledHold ? softenBraceText(choice.label) : choice.label;
                 const rawSubtext = isRelabeledHold ? softenBraceText(choice.subtext) : choice.subtext;
 
+                const choiceToRun: ChoiceOption = isRelabeledHold
+                  ? {
+                      ...choice,
+                      resolutionLines: {
+                        CRIT: softenBraceText(choice.resolutionLines.CRIT),
+                        SUCCESS: softenBraceText(choice.resolutionLines.SUCCESS),
+                        PARTIAL: softenBraceText(choice.resolutionLines.PARTIAL),
+                        FAIL: softenBraceText(choice.resolutionLines.FAIL),
+                      },
+                      nonRiskyResolutionLine:
+                        choice.nonRiskyResolutionLine !== undefined
+                          ? softenBraceText(choice.nonRiskyResolutionLine)
+                          : undefined,
+                    }
+                  : choice;
+
                 return (
                   <button
                     key={choice.id}
@@ -671,7 +696,7 @@ export function SortieStoryScreen() {
                     disabled={isDisabled}
                     onClick={() => {
                       if (!isDisabled) {
-                        chooseOption(choice, choiceSelectedWeaponId);
+                        chooseOption(choiceToRun, choiceSelectedWeaponId);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }
                     }}

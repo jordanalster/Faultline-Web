@@ -412,7 +412,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
         {
           id: 'op1c_b3_thermal_scan',
           actionTag: 'OBSERVE',
-          label: 'Brace behind a stanchion and read their patrol loop through the wash.',
+          label: 'Hold behind a stanchion and read their patrol loop through the wash.',
           subtext: 'Nerve · Times their 30-degree sensor notches',
           risky: true,
           stat: 'nerve',
@@ -522,7 +522,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           id: 'op1c_b4_braced_sweep',
           actionTag: 'BRACE',
           label: 'Plant legs behind a pipe stanchion and walk cool bursts across both drums.',
-          subtext: 'Thermal Discipline · Steady braced fire · Saves heat',
+          subtext: 'Thermal Discipline · Steady fire from cover · Saves heat',
           risky: true,
           stat: 'thermalDiscipline',
           baseProfile: 'disciplined',
@@ -537,7 +537,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
             SUCCESS:
               'You and Ross pin both automated walkers in a clean crossfire until the first one collapses.',
             PARTIAL:
-              'Your brace holds, though 25mm splinters chip concrete and steel across your shoulder guard.',
+              'Your cover holds, though 25mm splinters chip concrete and steel across your shoulder guard.',
             FAIL: 'Overlapping bursts from both drums force you behind the stanchion with bruised armor.',
           },
           nextBeatId: 'op1c_b5_sinkhole_split',
@@ -883,7 +883,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           resolutionLines: {
             CRIT: 'Your angled chest slab deflects his sabot dart in a shriek of torn steel without budging your footing.',
             SUCCESS:
-              'Braced iron takes the shockwave; your hands stay steady on the sticks despite the snow-filled screens.',
+              'Your frame takes the shockwave; your hands stay steady on the sticks despite the snow-filled screens.',
             PARTIAL:
               'You stay upright, but the dart hits like a hammer and drives the seat straps into your ribs. The frame shudders, cracks spread across the outer plate, and warnings flood the backup cams.',
             FAIL: 'Rourke reads your angle and puts the dart straight into your hip actuator instead. The leg folds under you, stability alarms scream, and you catch the rig on one knee with your heart hammering.',
@@ -1153,7 +1153,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           flagText: [
             {
               flag: '1c_held_rourke',
-              text: "You didn't blink when your optics went dark. Keep your knees braced—you're going to need them when Helios pulls the pin on Sector 06.",
+              text: "You didn't blink when your optics went dark. Keep that nerve—you're going to need it when Helios pulls the pin on Sector 06.",
             },
             {
               flag: '1c_lost_to_rourke',
@@ -1248,7 +1248,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
         {
           id: 'op1c_b11_flush',
           actionTag: 'PRIMARY',
-          label: 'Rake the pump-house roof mount with braced ballistic fire.',
+          label: 'Rake the pump-house roof mount with steady ballistic fire.',
           subtext: 'Gunnery · Destroys the turret and breaks the drone spool · Uses 2 ammo',
           risky: true,
           stat: 'gunnery',

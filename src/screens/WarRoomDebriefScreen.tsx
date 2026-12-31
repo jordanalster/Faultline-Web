@@ -1,5 +1,4 @@
 import { Pause } from 'lucide-react';
-import { CLOSING_REPLIES } from '../data/debriefLines';
 import { buildWarRoomDebrief } from '../engine/debrief';
 import { formatCredits } from '../engine/persistence';
 import { displayName, fillPlayerPronouns } from '../engine/pronouns';
@@ -334,7 +333,7 @@ export function WarRoomDebriefScreen() {
           </div>
 
           <div className="mt-3 space-y-2">
-            {CLOSING_REPLIES.map((option) => {
+            {debrief.closingOptions.map((option) => {
               const isSelected = debrief.closingReplyId === option.id;
               const isLockedOut = hasReplied && !isSelected;
 
