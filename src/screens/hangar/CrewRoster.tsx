@@ -66,9 +66,9 @@ export function CrewRoster({ campaign, onSelectTalkChoice }: CrewRosterProps) {
   const [selectedCrewId, setSelectedCrewId] = useState<CrewId | null>(null);
   const [activeTalkId, setActiveTalkId] = useState<string | null>(null);
   const playerName = displayName(campaign);
-  const visibleActiveCrew: CrewId[] = campaign.storyFlags.recruited_droz
-    ? [...ACTIVE_CREW_ORDER, 'droz']
-    : [...ACTIVE_CREW_ORDER];
+  const visibleActiveCrew: CrewId[] = [...ACTIVE_CREW_ORDER];
+  if (campaign.storyFlags.recruited_droz) visibleActiveCrew.push('droz');
+  if (campaign.storyFlags.recruited_sato) visibleActiveCrew.push('sato');
   const visibleLockedCrew = LOCKED_CREW_DEFS.filter(
     (locked) =>
       !(

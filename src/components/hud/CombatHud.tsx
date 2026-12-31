@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { STARTER_LOADOUTS, WEAPONS } from '../../data/weapons';
-import { isWeaponArmOffline, isWeaponCycling, isWeaponDry, isWeaponLowAmmo } from '../../engine/combatSim';
-import { buildLoadoutWeaponIds } from '../../engine/loadoutStats';
+import { WEAPONS } from '../../data/weapons';
+import {
+  getMountCooldownRemaining,
+  getMountRounds,
+  getMountTagLabel,
+  getMountedCombatWeapons,
+  isMountArmOffline,
+  isMountDry,
+  isMountLowAmmo,
+} from '../../engine/combatSim';
 import type { ActiveSortieSnapshot, ChassisId } from '../../types/game';
 import type { LoadoutConfig } from '../../types/hangar';
 import { CombatLog } from './CombatLog';
@@ -32,7 +39,7 @@ function useBarPulse(value: number): boolean {
 }
 
 export function CombatHud({ chassisId, snapshot, loadout }: CombatHudProps) {
-  const weaponIds = loadout ? buildLoadoutWeaponIds(loadout) : STARTER_LOADOUTS[chassisId].weaponIds;
+  const mountedWeapons = getMountedCombatWeapons(chassisId, loadout);
   const hullPct = snapshot.maxHull > 0 ? Math.max(0, Math.min(100, (snapshot.hull / snapshot.maxHull) * 100)) : 0;
   const heatRatio = snapshot.heatCap > 0 ? snapshot.heat / snapshot.heatCap : 0;
   const heatPct = Math.max(0, Math.min(100, heatRatio * 100));
@@ -48,9 +55,16 @@ export function CombatHud({ chassisId, snapshot, loadout }: CombatHudProps) {
   const heatPulse = useBarPulse(snapshot.heat);
   const stabPulse = useBarPulse(snapshot.stability);
 
-  const ammoWeapons = weaponIds
-    .map((id) => WEAPONS[id])
-    .filter((w): w is NonNullable<typeof w> => Boolean(w && w.ammoClass !== 'NONE'));
+  const ammoMounts = mountedWeapons
+    .map((mount) => ({ mount, def: WEAPONS[mount.weaponId] }))
+    .filter((entry): entry is { mount: (typeof mountedWeapons)[number]; def: NonNullable<(typeof WEAPONS)[string]> } =>
+      Boolean(entry.def && entry.def.ammoClass !== 'NONE')
+    );
+
+  const weaponCounts: Record<string, number> = {};
+  for (const entry of ammoMounts) {
+    weaponCounts[entry.def.id] = (weaponCounts[entry.def.id] ?? 0) + 1;
+  }
 
   return (
     <section
@@ -145,15 +159,20 @@ export function CombatHud({ chassisId, snapshot, loadout }: CombatHudProps) {
             </div>
           </div>
 
-          {/* Per-weapon ballistic round counters */}
+          {/* Per-mount ballistic round counters */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 font-mono text-[10px] leading-none">
-            {ammoWeapons.map((w) => {
+            {ammoMounts.map(({ mount, def: w }) => {
               const jettisoned = snapshot.jettisonedWeaponIds.includes(w.id);
-              const offline = isWeaponArmOffline(chassisId, snapshot, w.id);
-              const cycling = isWeaponCycling(snapshot, w.id);
-              const dry = isWeaponDry(snapshot, w.id);
-              const low = isWeaponLowAmmo(snapshot, w.id);
-              const rounds = snapshot.weaponRounds[w.id] ?? 0;
+              const offline = isMountArmOffline(snapshot, mount.mountKey);
+              const cd = getMountCooldownRemaining(snapshot, mount.mountKey);
+              const cycling = snapshot.cyclingWeaponIds.includes(w.id) || cd > 0;
+              const dry = isMountDry(snapshot, mount.mountKey, w.id);
+              const low = isMountLowAmmo(snapshot, mount.mountKey, w.id);
+              const rounds = getMountRounds(snapshot, mount.mountKey, w.id).current;
+              const isDup = (weaponCounts[w.id] ?? 0) > 1;
+              const displayLabel = isDup
+                ? `${getMountTagLabel(mount.mountKey)} ${w.hudLabel}`
+                : w.hudLabel;
 
               let textColor = 'text-[#D8D7C8]';
               let suffix = String(rounds);
@@ -168,14 +187,14 @@ export function CombatHud({ chassisId, snapshot, loadout }: CombatHudProps) {
                 suffix = 'DRY';
               } else if (cycling) {
                 textColor = 'text-[#D69A3A]';
-                suffix = `${rounds} CYCLING`;
+                suffix = cd > 0 ? `${rounds} CD:${cd}T` : `${rounds} CYCLING`;
               } else if (low) {
                 textColor = 'text-[#D69A3A] font-semibold';
               }
 
               return (
-                <span key={w.id} className={`tabular-telemetry whitespace-nowrap ${textColor}`}>
-                  <span className="text-[#8C9187]">{w.hudLabel}</span> {suffix}
+                <span key={mount.mountKey} className={`tabular-telemetry whitespace-nowrap ${textColor}`}>
+                  <span className="text-[#8C9187]">{displayLabel}</span> {suffix}
                 </span>
               );
             })}

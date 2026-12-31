@@ -14,6 +14,7 @@ import { applyRomanceGateCosts, recordGate } from './crewRelations';
 import { hashString } from './actionResolver';
 import { computeBrokerInterest, createLedgerEntry, prependLedgerEntry } from './hangarEconomy';
 import { calculateSortieXp } from './leveling';
+import { getMountedCombatWeapons } from './combatSim';
 import { buildLoadoutWeaponIds } from './loadoutStats';
 import type { ActiveSortieSnapshot, CampaignLedger } from '../types/game';
 import type {
@@ -229,21 +230,26 @@ export function buildWarRoomDebrief(
       ? Math.max(0, Math.round(snapshot.pendingBonusCreditsCr ?? 0))
       : 0;
   const weaponIds = buildLoadoutWeaponIds(campaign.loadout);
+  const mountedWeapons = getMountedCombatWeapons(campaign.chassis, campaign.loadout);
   const pdatMounts = Math.min(PDAT_MOUNTS[campaign.chassis], campaign.loadout.pdatCount);
-  const refillSummary = computeAmmoRefillCost(snapshot, {
-    weaponIds,
-    rightArmWeaponId: campaign.loadout.rightArmId
-      ? PARTS[campaign.loadout.rightArmId]?.weaponId ?? null
-      : null,
-    leftArmWeaponId: campaign.loadout.leftArmId
-      ? PARTS[campaign.loadout.leftArmId]?.weaponId ?? null
-      : null,
-    shoulderWeaponId: campaign.loadout.shoulderRightId
-      ? PARTS[campaign.loadout.shoulderRightId]?.weaponId ?? null
-      : null,
-    pdatMounts,
-    pdatWeightTons: 0,
-  });
+  const refillSummary = computeAmmoRefillCost(
+    snapshot,
+    {
+      weaponIds,
+      rightArmWeaponId: campaign.loadout.rightArmId
+        ? PARTS[campaign.loadout.rightArmId]?.weaponId ?? null
+        : null,
+      leftArmWeaponId: campaign.loadout.leftArmId
+        ? PARTS[campaign.loadout.leftArmId]?.weaponId ?? null
+        : null,
+      shoulderWeaponId: campaign.loadout.shoulderRightId
+        ? PARTS[campaign.loadout.shoulderRightId]?.weaponId ?? null
+        : null,
+      pdatMounts,
+      pdatWeightTons: 0,
+    },
+    mountedWeapons
+  );
 
   const refillLines: RefillInvoiceLine[] = [];
   for (const [weaponId, missing] of Object.entries(refillSummary.roundsByWeapon)) {

@@ -7,12 +7,15 @@ import {
   getInitialShopStock,
   getStarterOwnedPartIds,
 } from '../data/parts';
+import { WEAPONS } from '../data/weapons';
 import {
   createInitialPdat,
   createInitialWeaponRounds,
   createInitialWingmen,
   createScaledArmorFromHull,
+  getMountedCombatWeapons,
   syncLegacyAmmoTotals,
+  syncWeaponTotalsFromMounts,
 } from './combatSim';
 import {
   ALL_ROMANCE_IDS,
@@ -125,9 +128,16 @@ function normalizeLog(raw: unknown): CombatLogEntry[] {
       source:
         entry.source === 'ROSSI-02' ||
         entry.source === 'TIG-09' ||
+        entry.source === 'ANVIL-4' ||
         entry.source === 'STATIC-4' ||
         entry.source === 'PDAT' ||
         entry.source === 'ASHHOUND' ||
+        entry.source === 'WEST' ||
+        entry.source === 'BAY 2' ||
+        entry.source === 'OKAFOR' ||
+        entry.source === 'DROZ' ||
+        entry.source === 'NEEDLE-3' ||
+        entry.source === 'SYSTEM' ||
         entry.source === 'RIG'
           ? entry.source
           : 'RIG',
@@ -247,7 +257,8 @@ function normalizeSnapshot(
   raw: unknown,
   chassisId: ChassisId,
   extraAmmoRacks: Record<string, number>,
-  fromV1: boolean
+  fromV1: boolean,
+  loadout?: LoadoutConfig
 ): ActiveSortieSnapshot | null {
   if (!raw || typeof raw !== 'object') return null;
   const s = raw as Partial<ActiveSortieSnapshot>;
@@ -259,7 +270,7 @@ function normalizeSnapshot(
   const legacyAmmo = typeof s.ammo === 'number' ? s.ammo : legacyMaxAmmo;
   const ammoRatio = legacyMaxAmmo > 0 ? Math.max(0, Math.min(1, legacyAmmo / legacyMaxAmmo)) : 1;
 
-  const defaultRounds = createInitialWeaponRounds(chassisId, extraAmmoRacks);
+  const defaultRounds = createInitialWeaponRounds(chassisId, extraAmmoRacks, loadout);
   let weaponRounds: Record<string, number>;
   let weaponRoundsMax: Record<string, number>;
 
@@ -278,6 +289,52 @@ function normalizeSnapshot(
         : weaponRoundsMax[key];
     }
   }
+
+  const mounts = getMountedCombatWeapons(chassisId, loadout);
+  let mountRounds: Record<string, number> = {};
+  let mountRoundsMax: Record<string, number> = {};
+  if (
+    s.mountRounds &&
+    typeof s.mountRounds === 'object' &&
+    Object.keys(s.mountRounds).length > 0
+  ) {
+    mountRounds = { ...s.mountRounds };
+    mountRoundsMax =
+      s.mountRoundsMax && typeof s.mountRoundsMax === 'object'
+        ? { ...s.mountRoundsMax }
+        : { ...s.mountRounds };
+  } else {
+    // Mid-fight save migration: copy legacy weaponRounds[weaponId] into each mount carrying that weapon.
+    for (const mount of mounts) {
+      const def = WEAPONS[mount.weaponId];
+      if (!def || def.ammoClass === 'NONE') continue;
+      if (Object.prototype.hasOwnProperty.call(weaponRounds, mount.weaponId)) {
+        mountRounds[mount.mountKey] = weaponRounds[mount.weaponId];
+      } else {
+        mountRounds[mount.mountKey] = defaultRounds.weaponRounds[mount.weaponId] ?? 0;
+      }
+      if (Object.prototype.hasOwnProperty.call(weaponRoundsMax, mount.weaponId)) {
+        mountRoundsMax[mount.mountKey] = weaponRoundsMax[mount.weaponId];
+      } else {
+        mountRoundsMax[mount.mountKey] = defaultRounds.weaponRoundsMax[mount.weaponId] ?? 0;
+      }
+    }
+  }
+
+  if (Object.keys(mountRoundsMax).length > 0) {
+    const syncedTotals = syncWeaponTotalsFromMounts(mounts, mountRounds, mountRoundsMax);
+    weaponRounds = syncedTotals.weaponRounds;
+    weaponRoundsMax = syncedTotals.weaponRoundsMax;
+  }
+
+  const mountCooldowns: Record<string, number> =
+    s.mountCooldowns && typeof s.mountCooldowns === 'object'
+      ? Object.fromEntries(
+          Object.entries(s.mountCooldowns)
+            .filter(([, v]) => typeof v === 'number' && Number.isFinite(v) && v > 0)
+            .map(([k, v]) => [k, Math.max(0, Math.round(v as number))])
+        )
+      : {};
 
   const syncedLegacy = syncLegacyAmmoTotals(weaponRounds, weaponRoundsMax);
 
@@ -349,6 +406,9 @@ function normalizeSnapshot(
               .map(([k, v]) => [k, Math.max(0, Math.round(v as number))])
           )
         : {},
+    mountRounds,
+    mountRoundsMax,
+    mountCooldowns,
     cyclingWeaponIds: Array.isArray(s.cyclingWeaponIds)
       ? s.cyclingWeaponIds.filter((x): x is string => typeof x === 'string')
       : [],
@@ -543,7 +603,7 @@ function normalizeCampaign(
     ? c.billedSortieKeys.filter((k): k is string => typeof k === 'string')
     : [];
   const pendingInvoice = normalizeInvoice(c.pendingInvoice);
-  const activeSortie = normalizeSnapshot(c.activeSortie, chassis, extraAmmoRacks, fromV1);
+  const activeSortie = normalizeSnapshot(c.activeSortie, chassis, extraAmmoRacks, fromV1, loadout);
 
   const settledSet = new Set<string>(
     Array.isArray(c.settledSortieKeys)

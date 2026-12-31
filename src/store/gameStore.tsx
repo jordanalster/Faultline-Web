@@ -607,7 +607,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         if (!part || !campaign.ownedPartIds.includes(partId)) return;
         if (!isPartAllowedInSlot(part, slot, campaign.chassis)) return;
         // Heavy arm cannon check
-        if (slot === 'RIGHT_ARM' && part.requiresHeavyArms && campaign.loadout.armsId !== 'arm_hvy_loader') {
+        if (
+          (slot === 'RIGHT_ARM' || slot === 'LEFT_ARM') &&
+          part.requiresHeavyArms &&
+          campaign.loadout.armsId !== 'arm_hvy_loader'
+        ) {
           return;
         }
       }

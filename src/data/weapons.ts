@@ -1,5 +1,5 @@
 import type { ChassisId, ActiveSortieSnapshot } from '../types/game';
-import type { AmmoRefillSummary, LoadoutSpec, WeaponAmmoClass, WeaponDef } from '../types/combat';
+import type { AmmoRefillSummary, LoadoutSpec, MountedWeapon, WeaponAmmoClass, WeaponDef } from '../types/combat';
 
 export const WEAPONS: Record<string, WeaponDef> = {
   sc_ac20: {
@@ -316,20 +316,40 @@ export function getWeaponArmKey(chassisId: ChassisId, weaponId: string): 'leftAr
 
 export function computeAmmoRefillCost(
   snapshot: ActiveSortieSnapshot,
-  loadout: LoadoutSpec
+  loadout: LoadoutSpec,
+  mountedWeapons?: MountedWeapon[]
 ): AmmoRefillSummary {
   const roundsByWeapon: Record<string, number> = {};
   let totalCr = 0;
 
-  for (const weaponId of loadout.weaponIds) {
-    const def = WEAPONS[weaponId];
-    if (!def || def.ammoClass === 'NONE') continue;
-    const maxRounds = snapshot.weaponRoundsMax[weaponId] ?? def.standardRounds;
-    const currentRounds = snapshot.weaponRounds[weaponId] ?? maxRounds;
-    const missing = Math.max(0, maxRounds - currentRounds);
-    if (missing > 0) {
-      roundsByWeapon[weaponId] = missing;
-      totalCr += missing * AMMO_REFILL_PRICES[def.ammoClass];
+  const hasMountMaps =
+    Boolean(snapshot.mountRoundsMax) &&
+    Object.keys(snapshot.mountRoundsMax).length > 0 &&
+    Boolean(mountedWeapons && mountedWeapons.length > 0);
+
+  if (hasMountMaps && mountedWeapons) {
+    for (const mount of mountedWeapons) {
+      const def = WEAPONS[mount.weaponId];
+      if (!def || def.ammoClass === 'NONE') continue;
+      const maxRounds = snapshot.mountRoundsMax[mount.mountKey] ?? def.standardRounds;
+      const currentRounds = snapshot.mountRounds[mount.mountKey] ?? maxRounds;
+      const missing = Math.max(0, maxRounds - currentRounds);
+      if (missing > 0) {
+        roundsByWeapon[mount.weaponId] = (roundsByWeapon[mount.weaponId] ?? 0) + missing;
+        totalCr += missing * AMMO_REFILL_PRICES[def.ammoClass];
+      }
+    }
+  } else {
+    for (const weaponId of loadout.weaponIds) {
+      const def = WEAPONS[weaponId];
+      if (!def || def.ammoClass === 'NONE') continue;
+      const maxRounds = snapshot.weaponRoundsMax[weaponId] ?? def.standardRounds;
+      const currentRounds = snapshot.weaponRounds[weaponId] ?? maxRounds;
+      const missing = Math.max(0, maxRounds - currentRounds);
+      if (missing > 0) {
+        roundsByWeapon[weaponId] = (roundsByWeapon[weaponId] ?? 0) + missing;
+        totalCr += missing * AMMO_REFILL_PRICES[def.ammoClass];
+      }
     }
   }
 

@@ -10,19 +10,88 @@ import type {
   ArmorSections,
   CombatLogEntry,
   CombatLogSource,
+  MountedWeapon,
   PdatState,
   SectionDamageProfile,
+  WeaponDef,
+  WeaponMountKey,
   WingmanChip,
 } from '../types/combat';
 import type { ActiveSortieSnapshot, ChassisId } from '../types/game';
 import type { LoadoutConfig } from '../types/hangar';
-import type { ChoiceOption } from '../types/story';
+import type { ChoiceOption, SortieBeat } from '../types/story';
 import { buildLoadoutWeaponIds, getWeaponRackLoad } from './loadoutStats';
 
 const MAX_COMBAT_LOG = 12;
 
+export const WEAPON_MOUNT_KEYS: WeaponMountKey[] = [
+  'RIGHT_ARM',
+  'LEFT_ARM',
+  'SHOULDER_L',
+  'SHOULDER_R',
+];
+
+const CLOSE_RANGE_RE = /close[\s-]quarters|boarding|knife[\s-]range|inside[\s-]range/i;
+
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
+}
+
+export function isWeaponMountKey(value: string | null | undefined): value is WeaponMountKey {
+  return (
+    value === 'RIGHT_ARM' ||
+    value === 'LEFT_ARM' ||
+    value === 'SHOULDER_L' ||
+    value === 'SHOULDER_R'
+  );
+}
+
+export function getMountTagLabel(mountKey: WeaponMountKey): string {
+  switch (mountKey) {
+    case 'RIGHT_ARM':
+      return 'R-ARM';
+    case 'LEFT_ARM':
+      return 'L-ARM';
+    case 'SHOULDER_L':
+      return 'SHLD L';
+    case 'SHOULDER_R':
+      return 'SHLD R';
+  }
+}
+
+export function getFireModeLabel(def: WeaponDef): string {
+  switch (def.fireMode) {
+    case 'ARTILLERY':
+      return def.roundsPerUse === 1 ? 'SINGLE SHOT' : 'ARTILLERY';
+    case 'SEMI_AUTO':
+      return 'SEMI-AUTO';
+    case 'AUTO':
+      return 'FULL-AUTO';
+    case 'ORDNANCE':
+      return 'ROCKETS';
+    case 'MELEE':
+      return 'MELEE';
+    default:
+      return def.fireMode;
+  }
+}
+
+export function isBeatCloseRange(beat: SortieBeat): boolean {
+  if (
+    beat.choices.some(
+      (c) => c.tactic === 'melee' || c.fireKind === 'MELEE' || c.actionTag === 'MELEE'
+    )
+  ) {
+    return true;
+  }
+  const combined = [
+    beat.title,
+    beat.narration.join(' '),
+    beat.dialogue.map((d) => d.text).join(' '),
+    beat.entryLogLine ?? '',
+    (beat.contacts ?? []).join(' '),
+  ].join(' ');
+  return CLOSE_RANGE_RE.test(combined);
 }
 
 /** Deterministic PRNG step isolated from player rollCount sequence. */
@@ -57,26 +126,127 @@ export function computeHullFromSections(sections: ArmorSections, maxHull: number
   return clamp(Math.round((weightedPct / 100) * maxHull), 1, maxHull);
 }
 
+export function getMountedCombatWeapons(
+  chassisId: ChassisId,
+  loadout?: LoadoutConfig
+): MountedWeapon[] {
+  const result: MountedWeapon[] = [];
+
+  if (loadout) {
+    const slots: { mountKey: WeaponMountKey; partId: string | null }[] = [
+      { mountKey: 'RIGHT_ARM', partId: loadout.rightArmId },
+      { mountKey: 'LEFT_ARM', partId: loadout.leftArmId },
+      { mountKey: 'SHOULDER_L', partId: loadout.shoulderLeftId },
+      { mountKey: 'SHOULDER_R', partId: loadout.shoulderRightId },
+    ];
+    for (const slot of slots) {
+      if (!slot.partId) continue;
+      const part = PARTS[slot.partId];
+      const weaponId = part?.weaponId;
+      if (!weaponId) continue;
+      const def = WEAPONS[weaponId];
+      if (!def || def.fireMode === 'PDAT') continue;
+      result.push({ mountKey: slot.mountKey, partId: slot.partId, weaponId });
+    }
+    return result;
+  }
+
+  const starter = STARTER_LOADOUTS[chassisId];
+  const starterSlots: { mountKey: WeaponMountKey; weaponId: string | null }[] = [
+    { mountKey: 'RIGHT_ARM', weaponId: starter.rightArmWeaponId },
+    { mountKey: 'LEFT_ARM', weaponId: starter.leftArmWeaponId },
+    { mountKey: 'SHOULDER_R', weaponId: starter.shoulderWeaponId },
+  ];
+  for (const slot of starterSlots) {
+    if (!slot.weaponId) continue;
+    const def = WEAPONS[slot.weaponId];
+    if (!def || def.fireMode === 'PDAT') continue;
+    result.push({ mountKey: slot.mountKey, partId: slot.weaponId, weaponId: slot.weaponId });
+  }
+  return result;
+}
+
+export function getMountWeaponId(
+  mountKey: string | null | undefined,
+  chassisId: ChassisId,
+  loadout?: LoadoutConfig
+): string | null {
+  if (!isWeaponMountKey(mountKey)) return null;
+  const mounts = getMountedCombatWeapons(chassisId, loadout);
+  return mounts.find((m) => m.mountKey === mountKey)?.weaponId ?? null;
+}
+
+export function createInitialMountRounds(
+  chassisId: ChassisId,
+  extraAmmoRacks: Record<string, number> = {},
+  loadout?: LoadoutConfig
+): {
+  mountRounds: Record<string, number>;
+  mountRoundsMax: Record<string, number>;
+  mounts: MountedWeapon[];
+} {
+  const mounts = getMountedCombatWeapons(chassisId, loadout);
+  const mountRounds: Record<string, number> = {};
+  const mountRoundsMax: Record<string, number> = {};
+
+  for (const mount of mounts) {
+    const def = WEAPONS[mount.weaponId];
+    if (!def || def.ammoClass === 'NONE') continue;
+    const cap = loadout
+      ? getWeaponRackLoad(mount.weaponId, extraAmmoRacks, chassisId).totalRounds
+      : getWeaponLoadCapacity(mount.weaponId, extraAmmoRacks);
+    mountRounds[mount.mountKey] = cap;
+    mountRoundsMax[mount.mountKey] = cap;
+  }
+
+  return { mountRounds, mountRoundsMax, mounts };
+}
+
+export function syncWeaponTotalsFromMounts(
+  mounts: MountedWeapon[],
+  mountRounds: Record<string, number>,
+  mountRoundsMax: Record<string, number>
+): { weaponRounds: Record<string, number>; weaponRoundsMax: Record<string, number> } {
+  const weaponRounds: Record<string, number> = {};
+  const weaponRoundsMax: Record<string, number> = {};
+
+  for (const mount of mounts) {
+    const def = WEAPONS[mount.weaponId];
+    if (!def || def.ammoClass === 'NONE') continue;
+    const cur = mountRounds[mount.mountKey] ?? 0;
+    const max = mountRoundsMax[mount.mountKey] ?? 0;
+    weaponRounds[mount.weaponId] = (weaponRounds[mount.weaponId] ?? 0) + cur;
+    weaponRoundsMax[mount.weaponId] = (weaponRoundsMax[mount.weaponId] ?? 0) + max;
+  }
+
+  return { weaponRounds, weaponRoundsMax };
+}
+
+export function syncWeaponCooldownsFromMounts(
+  mounts: MountedWeapon[],
+  mountCooldowns: Record<string, number>
+): Record<string, number> {
+  const weaponCooldowns: Record<string, number> = {};
+  for (const mount of mounts) {
+    const cd = Math.max(0, Math.round(mountCooldowns[mount.mountKey] ?? 0));
+    if (cd > 0) {
+      weaponCooldowns[mount.weaponId] = Math.max(weaponCooldowns[mount.weaponId] ?? 0, cd);
+    }
+  }
+  return weaponCooldowns;
+}
+
 export function createInitialWeaponRounds(
   chassisId: ChassisId,
   extraAmmoRacks: Record<string, number> = {},
   loadout?: LoadoutConfig
 ): { weaponRounds: Record<string, number>; weaponRoundsMax: Record<string, number> } {
-  const weaponIds = loadout ? buildLoadoutWeaponIds(loadout) : STARTER_LOADOUTS[chassisId].weaponIds;
-  const weaponRounds: Record<string, number> = {};
-  const weaponRoundsMax: Record<string, number> = {};
-
-  for (const weaponId of weaponIds) {
-    const def = WEAPONS[weaponId];
-    if (!def || def.ammoClass === 'NONE') continue;
-    const cap = loadout
-      ? getWeaponRackLoad(weaponId, extraAmmoRacks, chassisId).totalRounds
-      : getWeaponLoadCapacity(weaponId, extraAmmoRacks);
-    weaponRounds[weaponId] = cap;
-    weaponRoundsMax[weaponId] = cap;
-  }
-
-  return { weaponRounds, weaponRoundsMax };
+  const { mountRounds, mountRoundsMax, mounts } = createInitialMountRounds(
+    chassisId,
+    extraAmmoRacks,
+    loadout
+  );
+  return syncWeaponTotalsFromMounts(mounts, mountRounds, mountRoundsMax);
 }
 
 export function createInitialPdat(
@@ -85,7 +255,10 @@ export function createInitialPdat(
   fittedPdatCount?: number
 ): PdatState {
   const maxMounts = PDAT_MOUNTS[chassisId];
-  const mounts = typeof fittedPdatCount === 'number' ? Math.max(0, Math.min(maxMounts, fittedPdatCount)) : maxMounts;
+  const mounts =
+    typeof fittedPdatCount === 'number'
+      ? Math.max(0, Math.min(maxMounts, fittedPdatCount))
+      : maxMounts;
   if (mounts <= 0) {
     return { mounts: 0, turretsOnline: 0, rounds: 0, roundsMax: 0, heatAdded: 0 };
   }
@@ -174,25 +347,129 @@ export function syncLegacyAmmoTotals(
   return { ammo: clamp(remainingUses, 0, maxUses), maxAmmo: maxUses };
 }
 
+export function getMountRounds(
+  snapshot: ActiveSortieSnapshot,
+  mountKey: WeaponMountKey,
+  weaponId: string
+): { current: number; max: number } {
+  const def = WEAPONS[weaponId];
+  const hasMountRounds =
+    snapshot.mountRounds &&
+    Object.prototype.hasOwnProperty.call(snapshot.mountRounds, mountKey);
+  const hasMountMax =
+    snapshot.mountRoundsMax &&
+    Object.prototype.hasOwnProperty.call(snapshot.mountRoundsMax, mountKey);
+
+  const max = hasMountMax
+    ? snapshot.mountRoundsMax[mountKey]
+    : snapshot.weaponRoundsMax[weaponId] ?? def?.standardRounds ?? 0;
+  const current = hasMountRounds
+    ? snapshot.mountRounds[mountKey]
+    : snapshot.weaponRounds[weaponId] ?? 0;
+  return { current, max };
+}
+
+export function isMountLowAmmo(
+  snapshot: ActiveSortieSnapshot,
+  mountKey: WeaponMountKey,
+  weaponId: string
+): boolean {
+  const def = WEAPONS[weaponId];
+  if (!def || def.ammoClass === 'NONE') return false;
+  const { current, max } = getMountRounds(snapshot, mountKey, weaponId);
+  if (max <= 0) return false;
+  return current > 0 && current / max <= 0.25;
+}
+
+export function isMountDry(
+  snapshot: ActiveSortieSnapshot,
+  mountKey: WeaponMountKey,
+  weaponId: string
+): boolean {
+  const def = WEAPONS[weaponId];
+  if (!def || def.ammoClass === 'NONE') return false;
+  const { current } = getMountRounds(snapshot, mountKey, weaponId);
+  return current < def.roundsPerUse;
+}
+
+export function isMountArmOffline(
+  snapshot: ActiveSortieSnapshot,
+  mountKey: WeaponMountKey
+): boolean {
+  if (mountKey === 'RIGHT_ARM') return snapshot.armorSections.rightArm <= 0;
+  if (mountKey === 'LEFT_ARM') return snapshot.armorSections.leftArm <= 0;
+  return false;
+}
+
+export function getMountCooldownRemaining(
+  snapshot: ActiveSortieSnapshot,
+  mountKey: WeaponMountKey
+): number {
+  return Math.max(0, Math.round(snapshot.mountCooldowns?.[mountKey] ?? 0));
+}
+
+export function isMountOnCooldown(
+  snapshot: ActiveSortieSnapshot,
+  mountKey: WeaponMountKey
+): boolean {
+  return getMountCooldownRemaining(snapshot, mountKey) > 0;
+}
+
+export function isMountReady(
+  snapshot: ActiveSortieSnapshot,
+  mount: MountedWeapon
+): boolean {
+  const def = WEAPONS[mount.weaponId];
+  if (!def) return false;
+  if (snapshot.jettisonedWeaponIds.includes(mount.weaponId)) return false;
+  if (isMountArmOffline(snapshot, mount.mountKey)) return false;
+  if (getMountCooldownRemaining(snapshot, mount.mountKey) > 0) return false;
+  if (def.ammoClass !== 'NONE' && isMountDry(snapshot, mount.mountKey, mount.weaponId)) {
+    return false;
+  }
+  return true;
+}
+
+export function getReadyNonMeleeMounts(
+  snapshot: ActiveSortieSnapshot,
+  chassisId: ChassisId,
+  loadout?: LoadoutConfig
+): MountedWeapon[] {
+  return getMountedCombatWeapons(chassisId, loadout).filter((mount) => {
+    const def = WEAPONS[mount.weaponId];
+    if (!def || def.fireMode === 'MELEE') return false;
+    return isMountReady(snapshot, mount);
+  });
+}
+
+export function getPrimaryMount(
+  chassisId: ChassisId,
+  snapshot: ActiveSortieSnapshot,
+  loadout?: LoadoutConfig
+): MountedWeapon | null {
+  const mounts = getMountedCombatWeapons(chassisId, loadout);
+  const rightMount = mounts.find(
+    (m) =>
+      m.mountKey === 'RIGHT_ARM' &&
+      WEAPONS[m.weaponId]?.ammoClass !== 'NONE' &&
+      !snapshot.jettisonedWeaponIds.includes(m.weaponId)
+  );
+  if (rightMount) return rightMount;
+  return (
+    mounts.find(
+      (m) =>
+        WEAPONS[m.weaponId]?.ammoClass !== 'NONE' &&
+        !snapshot.jettisonedWeaponIds.includes(m.weaponId)
+    ) ?? null
+  );
+}
+
 export function getPrimaryAmmoWeaponId(
   chassisId: ChassisId,
   snapshot: ActiveSortieSnapshot,
   loadout?: LoadoutConfig
 ): string | null {
-  if (loadout) {
-    const rightWeaponId = loadout.rightArmId ? PARTS[loadout.rightArmId]?.weaponId ?? null : null;
-    if (rightWeaponId && WEAPONS[rightWeaponId]?.ammoClass !== 'NONE' && !snapshot.jettisonedWeaponIds.includes(rightWeaponId)) {
-      return rightWeaponId;
-    }
-    const ids = buildLoadoutWeaponIds(loadout);
-    const fallback = ids.find((id) => WEAPONS[id]?.ammoClass !== 'NONE' && !snapshot.jettisonedWeaponIds.includes(id)) ?? null;
-    return fallback;
-  }
-  const starter = STARTER_LOADOUTS[chassisId];
-  const candidate = starter.rightArmWeaponId ?? starter.weaponIds.find((id) => WEAPONS[id]?.ammoClass !== 'NONE') ?? null;
-  if (!candidate) return null;
-  if (snapshot.jettisonedWeaponIds.includes(candidate)) return null;
-  return candidate;
+  return getPrimaryMount(chassisId, snapshot, loadout)?.weaponId ?? null;
 }
 
 export function isWeaponLowAmmo(snapshot: ActiveSortieSnapshot, weaponId: string): boolean {
@@ -211,7 +488,11 @@ export function isWeaponDry(snapshot: ActiveSortieSnapshot, weaponId: string): b
   return current < def.roundsPerUse;
 }
 
-export function isWeaponArmOffline(chassisId: ChassisId, snapshot: ActiveSortieSnapshot, weaponId: string): boolean {
+export function isWeaponArmOffline(
+  chassisId: ChassisId,
+  snapshot: ActiveSortieSnapshot,
+  weaponId: string
+): boolean {
   const armKey = getWeaponArmKey(chassisId, weaponId);
   if (!armKey) return false;
   return snapshot.armorSections[armKey] <= 0;
@@ -270,6 +551,29 @@ export function hasLowAmmoWarning(snapshot: ActiveSortieSnapshot): boolean {
   return false;
 }
 
+export function spendMountRounds(
+  mountRounds: Record<string, number>,
+  mountKey: WeaponMountKey,
+  weaponId: string,
+  ammoUses: number
+): { nextMountRounds: Record<string, number>; spent: number; hudLabel: string } {
+  const def = WEAPONS[weaponId];
+  if (!def || def.ammoClass === 'NONE' || ammoUses <= 0) {
+    return { nextMountRounds: { ...mountRounds }, spent: 0, hudLabel: '' };
+  }
+  const current = mountRounds[mountKey] ?? 0;
+  const cost = ammoUses * def.roundsPerUse;
+  const actualSpent = Math.min(current, cost);
+  return {
+    nextMountRounds: {
+      ...mountRounds,
+      [mountKey]: Math.max(0, current - cost),
+    },
+    spent: actualSpent,
+    hudLabel: def.hudLabel,
+  };
+}
+
 export function spendRounds(
   weaponRounds: Record<string, number>,
   weaponId: string,
@@ -289,6 +593,37 @@ export function spendRounds(
     },
     spent: actualSpent,
     hudLabel: def.hudLabel,
+  };
+}
+
+export function addResupplyMountRounds(
+  mountRounds: Record<string, number>,
+  mountRoundsMax: Record<string, number>,
+  mounts: MountedWeapon[],
+  flag: 'AMMO_CACHE' | 'AMMO_WRECK'
+): { nextMountRounds: Record<string, number>; logText: string } {
+  const nextMountRounds = { ...mountRounds };
+  const addedNotes: string[] = [];
+
+  for (const mount of mounts) {
+    const def = WEAPONS[mount.weaponId];
+    if (!def || def.ammoClass === 'NONE') continue;
+    const cap = mountRoundsMax[mount.mountKey] ?? def.standardRounds;
+    const cur = nextMountRounds[mount.mountKey] ?? 0;
+    const gain = def.ammoClass === 'SHELL' ? 2 : def.ammoClass === 'ROCKET' ? 2 : 60;
+    const next = clamp(cur + gain, 0, cap);
+    if (next > cur) {
+      nextMountRounds[mount.mountKey] = next;
+      addedNotes.push(`${getMountTagLabel(mount.mountKey)} ${def.hudLabel} +${next - cur}`);
+    }
+  }
+
+  return {
+    nextMountRounds,
+    logText:
+      addedNotes.length > 0
+        ? `${flag === 'AMMO_CACHE' ? 'CACHE' : 'WRECK'}: ${addedNotes.join(', ')}`
+        : `${flag === 'AMMO_CACHE' ? 'CACHE' : 'WRECK'}: racks already full`,
   };
 }
 
@@ -433,13 +768,23 @@ export interface PointDefenseResult {
   intercepted: number;
   leakedDrones: number;
   droneDamage: number;
+  leakedRockets: number;
+  rocketDamage: number;
   logs: CombatLogEntry[];
+}
+
+function getWingmanLogSource(wingman: WingmanChip): CombatLogSource {
+  if (wingman.callsign === 'ROSS-02' || wingman.callsign === 'ROSSI-02') return 'ROSSI-02';
+  if (wingman.callsign === 'TIG-09') return 'TIG-09';
+  if (wingman.callsign === 'ANVIL-4') return 'ANVIL-4';
+  return 'RIG';
 }
 
 export function runPointDefense(
   snapshot: ActiveSortieSnapshot,
   incomingDrones: number,
-  beatIndex: number
+  incomingRockets = 0,
+  beatIndex = 0
 ): PointDefenseResult {
   const pdat: PdatState = { ...snapshot.pdat, heatAdded: 0 };
   const wingmen: WingmanChip[] = snapshot.wingmen.map((w) => ({
@@ -448,7 +793,7 @@ export function runPointDefense(
   }));
   const logs: CombatLogEntry[] = [];
 
-  if (incomingDrones <= 0) {
+  if (incomingDrones <= 0 && incomingRockets <= 0) {
     return {
       pdat,
       wingmen,
@@ -456,65 +801,128 @@ export function runPointDefense(
       intercepted: 0,
       leakedDrones: 0,
       droneDamage: 0,
+      leakedRockets: 0,
+      rocketDamage: 0,
       logs,
     };
   }
 
   const baseChance =
     60 + (snapshot.priyaSignal >= 70 ? 10 : 0) - (snapshot.staggeredTurns > 0 ? 10 : 0);
-  const interceptChance = clamp(baseChance, 25, 90);
+  const droneChance = clamp(baseChance, 25, 90);
+  const rocketChance = clamp(droneChance - 10, 15, 90);
 
-  let remainingDrones = incomingDrones;
+  let remainingDrones = Math.max(0, incomingDrones);
+  let remainingRockets = Math.max(0, incomingRockets);
   let intercepted = 0;
   let heatAdded = 0;
   let burstIdx = 0;
 
-  // 1. Player PDAT turrets fire one 30-round burst each before choice resolves.
-  if (pdat.mounts > 0 && pdat.turretsOnline > 0 && snapshot.staggeredTurns === 0) {
-    for (let t = 0; t < pdat.turretsOnline && remainingDrones > 0; t += 1) {
-      if (pdat.rounds < 30) {
-        logs.push({ beatIndex, source: 'PDAT', text: 'PDAT turret DRY — out of 12.7mm belt' });
-        break;
-      }
-      pdat.rounds -= 30;
-      heatAdded += 3;
-      pdat.heatAdded += 3;
-      const roll = pdatRoll100(snapshot.rngSeed, snapshot.rollCount, burstIdx++);
-      if (roll <= interceptChance) {
-        remainingDrones -= 1;
-        intercepted += 1;
-        logs.push({ beatIndex, source: 'PDAT', text: '12.7mm burst — diving drone destroyed' });
-      } else {
-        logs.push({ beatIndex, source: 'PDAT', text: '12.7mm burst — drone slipped tether arc' });
+  // 1. Player PDAT turrets engage drones first, then rockets.
+  if (pdat.mounts > 0 && pdat.turretsOnline > 0) {
+    if (snapshot.staggeredTurns > 0) {
+      logs.push({ beatIndex, source: 'PDAT', text: 'PDAT offline — rig staggered' });
+    } else if (pdat.rounds < 30) {
+      logs.push({ beatIndex, source: 'PDAT', text: 'PDAT turret DRY — out of 12.7mm belt' });
+    } else {
+      let loggedDry = false;
+      for (
+        let t = 0;
+        t < pdat.turretsOnline && (remainingDrones > 0 || remainingRockets > 0);
+        t += 1
+      ) {
+        if (pdat.rounds < 30) {
+          if (!loggedDry) {
+            logs.push({ beatIndex, source: 'PDAT', text: 'PDAT turret DRY — out of 12.7mm belt' });
+            loggedDry = true;
+          }
+          break;
+        }
+        pdat.rounds -= 30;
+        heatAdded += 3;
+        pdat.heatAdded += 3;
+        const roll = pdatRoll100(snapshot.rngSeed, snapshot.rollCount, burstIdx++);
+
+        if (remainingDrones > 0) {
+          if (roll <= droneChance) {
+            remainingDrones -= 1;
+            intercepted += 1;
+            logs.push({
+              beatIndex,
+              source: 'PDAT',
+              text: 'PDAT: 12.7mm burst — diving drone destroyed',
+            });
+          } else {
+            logs.push({
+              beatIndex,
+              source: 'PDAT',
+              text: 'PDAT: burst missed — drone slipped through',
+            });
+          }
+        } else if (remainingRockets > 0) {
+          if (roll <= rocketChance) {
+            remainingRockets -= 1;
+            intercepted += 1;
+            logs.push({
+              beatIndex,
+              source: 'PDAT',
+              text: 'PDAT: 12.7mm burst — incoming rocket shot down',
+            });
+          } else {
+            logs.push({
+              beatIndex,
+              source: 'PDAT',
+              text: 'PDAT: rocket slipped past',
+            });
+          }
+        }
       }
     }
   }
 
-  // 2. Wingman PDAT cover: ROSSI-02 (Assault, 2 turrets) may intercept remaining drones aimed at the player with normal intercept rolls.
-  if (remainingDrones > 0) {
-    const rossi = wingmen.find((w) => w.companionId === 'rossi' && w.status !== 'OUT' && w.pdatMounts > 0);
-    if (rossi) {
-      let rossiFired = false;
-      for (let t = 0; t < rossi.pdatMounts && remainingDrones > 0; t += 1) {
-        if (rossi.pdatRounds < 30) {
-          rossi.pdatState = 'DRY';
-          break;
-        }
-        rossiFired = true;
-        rossi.pdatRounds -= 30;
-        rossi.heatPct = clamp(rossi.heatPct + 5, 0, 100);
-        const roll = pdatRoll100(snapshot.rngSeed, snapshot.rollCount, burstIdx++);
-        if (roll <= interceptChance) {
+  // 2. Wingman PDAT cover: any deployed wingman with turrets online may engage remaining threats.
+  for (const wingman of wingmen) {
+    if (remainingDrones <= 0 && remainingRockets <= 0) break;
+    if (wingman.status === 'OUT' || wingman.pdatMounts <= 0) continue;
+    const source = getWingmanLogSource(wingman);
+    const label = wingman.callsign === 'ROSSI-02' ? 'ROSS-02' : wingman.callsign;
+    let fired = false;
+
+    for (
+      let t = 0;
+      t < wingman.pdatMounts && (remainingDrones > 0 || remainingRockets > 0);
+      t += 1
+    ) {
+      if (wingman.pdatRounds < 30) {
+        wingman.pdatState = 'DRY';
+        break;
+      }
+      fired = true;
+      wingman.pdatRounds -= 30;
+      wingman.heatPct = clamp(wingman.heatPct + 5, 0, 100);
+      const roll = pdatRoll100(snapshot.rngSeed, snapshot.rollCount, burstIdx++);
+
+      if (remainingDrones > 0) {
+        if (roll <= droneChance) {
           remainingDrones -= 1;
           intercepted += 1;
-          logs.push({ beatIndex, source: 'ROSSI-02', text: 'PDAT // ROSS-02: burst, drone down' });
+          logs.push({ beatIndex, source, text: `PDAT // ${label}: burst, drone down` });
         } else {
-          logs.push({ beatIndex, source: 'ROSSI-02', text: 'PDAT // ROSS-02: covering burst missed' });
+          logs.push({ beatIndex, source, text: `PDAT // ${label}: covering burst missed` });
+        }
+      } else if (remainingRockets > 0) {
+        if (roll <= rocketChance) {
+          remainingRockets -= 1;
+          intercepted += 1;
+          logs.push({ beatIndex, source, text: `PDAT // ${label}: burst, rocket shot down` });
+        } else {
+          logs.push({ beatIndex, source, text: `PDAT // ${label}: rocket slipped past` });
         }
       }
-      if (rossiFired) {
-        rossi.pdatState = rossi.pdatRounds >= 30 ? 'ENGAGING' : 'DRY';
-      }
+    }
+
+    if (fired) {
+      wingman.pdatState = wingman.pdatRounds >= 30 ? 'ENGAGING' : 'DRY';
     }
   }
 
@@ -523,7 +931,16 @@ export function runPointDefense(
     logs.push({
       beatIndex,
       source: 'RIG',
-      text: `${remainingDrones} tethered drone${remainingDrones > 1 ? 's' : ''} hit & detonated`,
+      text: `${remainingDrones} drone${remainingDrones > 1 ? 's' : ''} hit & detonated`,
+    });
+  }
+
+  const rocketDamage = remainingRockets * 6;
+  if (remainingRockets > 0) {
+    logs.push({
+      beatIndex,
+      source: 'RIG',
+      text: `${remainingRockets} rocket${remainingRockets > 1 ? 's' : ''} hit`,
     });
   }
 
@@ -534,6 +951,8 @@ export function runPointDefense(
     intercepted,
     leakedDrones: remainingDrones,
     droneDamage,
+    leakedRockets: remainingRockets,
+    rocketDamage,
     logs,
   };
 }
@@ -546,20 +965,41 @@ export function pushCombatLog(
   return [...existing, ...entries].slice(-MAX_COMBAT_LOG);
 }
 
-export function resolveChoiceWeaponId(
+function findMountByKeyOrWeapon(
+  mounts: MountedWeapon[],
+  snapshot: ActiveSortieSnapshot,
+  target: string
+): MountedWeapon | null {
+  if (isWeaponMountKey(target)) {
+    return mounts.find((m) => m.mountKey === target) ?? null;
+  }
+  const matching = mounts.filter((m) => m.weaponId === target);
+  if (matching.length === 0) return null;
+  return matching.find((m) => isMountReady(snapshot, m)) ?? matching[0];
+}
+
+export function resolveChoiceMountKey(
   choice: ChoiceOption,
   chassisId: ChassisId,
   snapshot: ActiveSortieSnapshot,
   loadout?: LoadoutConfig,
-  selectedWeaponId?: string
-): string | null {
-  if (selectedWeaponId && WEAPONS[selectedWeaponId]?.fireMode !== 'PDAT' && isAttackChoice(choice)) {
-    return selectedWeaponId;
+  selectedKey?: string
+): WeaponMountKey | null {
+  if (choice.alphaStrike) return null;
+  const mounts = getMountedCombatWeapons(chassisId, loadout);
+
+  if (selectedKey && isAttackChoice(choice)) {
+    const resolved = findMountByKeyOrWeapon(mounts, snapshot, selectedKey);
+    if (resolved) return resolved.mountKey;
   }
-  if (choice.selectedWeaponId && WEAPONS[choice.selectedWeaponId]?.fireMode !== 'PDAT') {
-    return choice.selectedWeaponId;
+  if (choice.selectedWeaponId) {
+    const resolved = findMountByKeyOrWeapon(mounts, snapshot, choice.selectedWeaponId);
+    if (resolved) return resolved.mountKey;
   }
-  if (choice.weaponId) return choice.weaponId;
+  if (choice.weaponId) {
+    const resolved = findMountByKeyOrWeapon(mounts, snapshot, choice.weaponId);
+    if (resolved) return resolved.mountKey;
+  }
   if (
     choice.fireKind === 'MELEE' ||
     choice.fireKind === 'NONE' ||
@@ -577,15 +1017,53 @@ export function resolveChoiceWeaponId(
   ) {
     return null;
   }
-  // Map shoulder fireKind to equipped shoulder weapon when present
-  if (choice.fireKind === 'SHOULDER' && loadout) {
-    const shId = loadout.shoulderRightId ?? loadout.shoulderLeftId;
-    const shWeapon = shId ? PARTS[shId]?.weaponId ?? null : null;
-    if (shWeapon && !snapshot.jettisonedWeaponIds.includes(shWeapon)) {
-      return shWeapon;
-    }
+  // Map shoulder fireKind to equipped shoulder mount when present.
+  if (choice.fireKind === 'SHOULDER') {
+    const shoulderMounts = mounts.filter(
+      (m) => m.mountKey === 'SHOULDER_R' || m.mountKey === 'SHOULDER_L'
+    );
+    const readyShoulder = shoulderMounts.find((m) => isMountReady(snapshot, m));
+    if (readyShoulder) return readyShoulder.mountKey;
+    const unjettisonedShoulder = shoulderMounts.find(
+      (m) => !snapshot.jettisonedWeaponIds.includes(m.weaponId)
+    );
+    if (unjettisonedShoulder) return unjettisonedShoulder.mountKey;
   }
-  return getPrimaryAmmoWeaponId(chassisId, snapshot, loadout);
+  return getPrimaryMount(chassisId, snapshot, loadout)?.mountKey ?? null;
+}
+
+export function resolveChoiceWeaponId(
+  choice: ChoiceOption,
+  chassisId: ChassisId,
+  snapshot: ActiveSortieSnapshot,
+  loadout?: LoadoutConfig,
+  selectedKey?: string
+): string | null {
+  if (choice.alphaStrike) return null;
+  const mountKey = resolveChoiceMountKey(choice, chassisId, snapshot, loadout, selectedKey);
+  if (mountKey) {
+    return getMountWeaponId(mountKey, chassisId, loadout);
+  }
+  // Fallback when a direct weaponId is referenced without a matching mount.
+  if (
+    selectedKey &&
+    !isWeaponMountKey(selectedKey) &&
+    WEAPONS[selectedKey]?.fireMode !== 'PDAT' &&
+    isAttackChoice(choice)
+  ) {
+    return selectedKey;
+  }
+  if (
+    choice.selectedWeaponId &&
+    !isWeaponMountKey(choice.selectedWeaponId) &&
+    WEAPONS[choice.selectedWeaponId]?.fireMode !== 'PDAT'
+  ) {
+    return choice.selectedWeaponId;
+  }
+  if (choice.weaponId && !isWeaponMountKey(choice.weaponId)) {
+    return choice.weaponId;
+  }
+  return null;
 }
 
 export function getChoiceDisabledReason(
@@ -593,21 +1071,36 @@ export function getChoiceDisabledReason(
   chassisId: ChassisId,
   snapshot: ActiveSortieSnapshot,
   loadout?: LoadoutConfig,
-  selectedWeaponId?: string
+  selectedKey?: string
 ): 'DRY' | 'CYCLING' | 'OFFLINE' | 'COOLDOWN' | null {
-  const weaponId = resolveChoiceWeaponId(choice, chassisId, snapshot, loadout, selectedWeaponId);
+  if (choice.alphaStrike) {
+    const readyCount = getReadyNonMeleeMounts(snapshot, chassisId, loadout).length;
+    return readyCount < 2 ? 'DRY' : null;
+  }
+
+  const mountKey = resolveChoiceMountKey(choice, chassisId, snapshot, loadout, selectedKey);
+  const weaponId = mountKey
+    ? getMountWeaponId(mountKey, chassisId, loadout)
+    : resolveChoiceWeaponId(choice, chassisId, snapshot, loadout, selectedKey);
   if (!weaponId) return null;
   const def = WEAPONS[weaponId];
   if (!def) return null;
 
   if (snapshot.jettisonedWeaponIds.includes(weaponId)) return 'DRY';
-  if (isWeaponArmOffline(chassisId, snapshot, weaponId)) return 'OFFLINE';
-  if (isWeaponOnCooldown(snapshot, weaponId)) return 'COOLDOWN';
+  if (mountKey) {
+    if (isMountArmOffline(snapshot, mountKey)) return 'OFFLINE';
+    if (isMountOnCooldown(snapshot, mountKey)) return 'COOLDOWN';
+  } else {
+    if (isWeaponArmOffline(chassisId, snapshot, weaponId)) return 'OFFLINE';
+    if (isWeaponOnCooldown(snapshot, weaponId)) return 'COOLDOWN';
+  }
   if (def.ammoClass === 'NONE') return null;
 
   if (snapshot.cyclingWeaponIds.includes(weaponId)) return 'CYCLING';
   const neededUses = choice.ammoUses ?? 1;
-  const remaining = snapshot.weaponRounds[weaponId] ?? 0;
+  const remaining = mountKey
+    ? getMountRounds(snapshot, mountKey, weaponId).current
+    : snapshot.weaponRounds[weaponId] ?? 0;
   if (remaining < neededUses * def.roundsPerUse) return 'DRY';
   return null;
 }
@@ -617,20 +1110,23 @@ export function buildDryWeaponOptions(
   snapshot: ActiveSortieSnapshot,
   nextBeatId: string | null,
   finishesSortie?: boolean,
-  loadout?: LoadoutConfig
+  loadout?: LoadoutConfig,
+  isCloseRange = false
 ): ChoiceOption[] {
-  const primaryId = getPrimaryAmmoWeaponId(chassisId, snapshot, loadout);
-  if (!primaryId) return [];
+  const primaryMount = getPrimaryMount(chassisId, snapshot, loadout);
+  if (!primaryMount) return [];
+  const primaryId = primaryMount.weaponId;
   const def = WEAPONS[primaryId];
   if (!def || def.ammoClass === 'NONE') return [];
-  if (!isWeaponDry(snapshot, primaryId)) return [];
+  if (!isMountDry(snapshot, primaryMount.mountKey, primaryId)) return [];
 
   const equippedIds = loadout ? buildLoadoutWeaponIds(loadout) : STARTER_LOADOUTS[chassisId].weaponIds;
   const hasPileSpike = equippedIds.includes('sc_pile_mk1') || equippedIds.includes('sc_pile_mk2');
   const wingman = snapshot.wingmen.find((w) => w.status !== 'OUT');
+  const options: ChoiceOption[] = [];
 
-  const options: ChoiceOption[] = [
-    {
+  if (isCloseRange) {
+    options.push({
       id: `dry_melee_${snapshot.beatIndex}`,
       actionTag: 'MELEE',
       label: hasPileSpike ? 'Drive in with the Pile Spike' : 'Close in for a blunt shoulder strike',
@@ -652,7 +1148,10 @@ export function buildDryWeaponOptions(
       nextBeatId,
       finishesSortie,
       victoryOnFinish: true,
-    },
+    });
+  }
+
+  options.push(
     {
       id: `dry_jettison_${primaryId}_${snapshot.beatIndex}`,
       actionTag: 'DISCIPLINE',
@@ -696,8 +1195,8 @@ export function buildDryWeaponOptions(
       nextBeatId,
       finishesSortie,
       victoryOnFinish: true,
-    },
-  ];
+    }
+  );
 
   return options;
 }
@@ -705,6 +1204,7 @@ export function buildDryWeaponOptions(
 export function getSourceForSpeaker(speaker: string): CombatLogSource {
   if (speaker === 'ROSSI') return 'ROSSI-02';
   if (speaker === 'TIG') return 'TIG-09';
+  if (speaker === 'DROZ') return 'ANVIL-4';
   if (speaker === 'STATIC') return 'STATIC-4';
   return 'RIG';
 }

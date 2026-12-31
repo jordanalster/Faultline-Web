@@ -272,6 +272,36 @@ export const SPEAKER_META: Record<
     badgeBg: 'bg-[#B84537]/15 text-[#E08A7E]',
     label: 'K-TRUST · AUDIT CLERK',
   },
+  NEEDLE_3: {
+    accentBorder: 'border-[#7DA36B]/55',
+    accentText: 'text-[#9BB88A]',
+    badgeBg: 'bg-[#7DA36B]/15 text-[#9BB88A]',
+    label: 'SCOUT · NEEDLE-3',
+  },
+  DELGADO: {
+    accentBorder: 'border-[#D69A3A]/45',
+    accentText: 'text-[#D69A3A]',
+    badgeBg: 'bg-[#D69A3A]/15 text-[#D69A3A]',
+    label: 'TAPROOM · SECTOR 04',
+  },
+  BAILIFF: {
+    accentBorder: 'border-[#B84537]/55',
+    accentText: 'text-[#E08A7E]',
+    badgeBg: 'bg-[#B84537]/15 text-[#E08A7E]',
+    label: 'K-TRUST · LIQUIDATION',
+  },
+  DANNY: {
+    accentBorder: 'border-[#D69A3A]/45',
+    accentText: 'text-[#D69A3A]',
+    badgeBg: 'bg-[#D69A3A]/15 text-[#D69A3A]',
+    label: 'BURNER · WICK-7',
+  },
+  TOMMY: {
+    accentBorder: 'border-[#4E5B45]',
+    accentText: 'text-[#A2A496]',
+    badgeBg: 'bg-[#2D3628] text-[#D8D7C8]',
+    label: 'YARD HAND · SPARE SCOUT LIST',
+  },
   SYSTEM: {
     accentBorder: 'border-[#4E5B45]',
     accentText: 'text-[#A2A496]',

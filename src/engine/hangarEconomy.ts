@@ -9,6 +9,7 @@ import type {
   RefillInvoice,
   RefillInvoiceLine,
 } from '../types/hangar';
+import { getMountedCombatWeapons } from './combatSim';
 import { buildLoadoutWeaponIds } from './loadoutStats';
 
 const MAX_LEDGER_ENTRIES = 60;
@@ -165,15 +166,20 @@ export function buildSortieRefillInvoice(
   nowMs = Date.now()
 ): { invoice: RefillInvoice; refillCostCr: number; debtAddedCr: number; finalCredits: number } {
   const weaponIds = buildLoadoutWeaponIds(loadout);
+  const mountedWeapons = getMountedCombatWeapons(chassisId, loadout);
   const pdatMounts = Math.min(PDAT_MOUNTS[chassisId], loadout.pdatCount);
-  const refillSummary = computeAmmoRefillCost(snapshot, {
-    weaponIds,
-    rightArmWeaponId: loadout.rightArmId ? PARTS[loadout.rightArmId]?.weaponId ?? null : null,
-    leftArmWeaponId: loadout.leftArmId ? PARTS[loadout.leftArmId]?.weaponId ?? null : null,
-    shoulderWeaponId: loadout.shoulderRightId ? PARTS[loadout.shoulderRightId]?.weaponId ?? null : null,
-    pdatMounts,
-    pdatWeightTons: 0,
-  });
+  const refillSummary = computeAmmoRefillCost(
+    snapshot,
+    {
+      weaponIds,
+      rightArmWeaponId: loadout.rightArmId ? PARTS[loadout.rightArmId]?.weaponId ?? null : null,
+      leftArmWeaponId: loadout.leftArmId ? PARTS[loadout.leftArmId]?.weaponId ?? null : null,
+      shoulderWeaponId: loadout.shoulderRightId ? PARTS[loadout.shoulderRightId]?.weaponId ?? null : null,
+      pdatMounts,
+      pdatWeightTons: 0,
+    },
+    mountedWeapons
+  );
 
   const lines: RefillInvoiceLine[] = [];
   for (const [weaponId, missing] of Object.entries(refillSummary.roundsByWeapon)) {

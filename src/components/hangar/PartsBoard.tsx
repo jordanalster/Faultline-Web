@@ -71,7 +71,7 @@ export function PartsBoard({
         const candidateValidation = (() => {
           if (!activeCandidate) return { ok: true, reason: undefined };
           if (
-            slot === 'RIGHT_ARM' &&
+            (slot === 'RIGHT_ARM' || slot === 'LEFT_ARM') &&
             activeCandidate.requiresHeavyArms &&
             campaign.loadout.armsId !== 'arm_hvy_loader'
           ) {

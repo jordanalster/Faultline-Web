@@ -48,6 +48,15 @@ const EXPLICIT_BEAT_TAGS: Record<string, SquadTag[]> = {
   side1_b2_turrets: ['TURRETS'],
   side1_b3_second_walker: ['ENEMY_MECH'],
   side1_b5_siren: ['DISENGAGE', 'TURRETS'],
+  side2_b1_cut_approach: ['APPROACH', 'DRONES', 'ARMOR', 'INFANTRY'],
+  side2_b2_break_net: ['PINNED', 'ARMOR', 'INFANTRY', 'OBJECTIVE'],
+  side2_b3_slag_ditch: ['CIVILIAN', 'INFANTRY', 'OBJECTIVE'],
+  side2_b4_crossing_push: ['DISENGAGE', 'AFTERMATH'],
+  sato_b1_turret_causeway: ['APPROACH', 'TURRETS', 'ENEMY_MECH'],
+  sato_b2_dismount_hatch: ['OBJECTIVE'],
+  sato_b3_blockhouse_catwalk: ['INFANTRY'],
+  sato_b4_bailiff_standoff: ['INFANTRY', 'PINNED'],
+  sato_b5_causeway_exfil: ['ENEMY_MECH', 'TURRETS', 'DISENGAGE'],
 };
 
 function detectReactionKind(

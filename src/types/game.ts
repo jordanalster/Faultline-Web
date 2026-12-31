@@ -135,6 +135,9 @@ export interface ActiveSortieSnapshot {
   weaponRounds: Record<string, number>;
   weaponRoundsMax: Record<string, number>;
   weaponCooldowns: Record<string, number>;
+  mountRounds: Record<string, number>;
+  mountRoundsMax: Record<string, number>;
+  mountCooldowns: Record<string, number>;
   cyclingWeaponIds: string[];
   jettisonedWeaponIds: string[];
   pdat: PdatState;

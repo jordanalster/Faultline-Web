@@ -828,6 +828,12 @@ export function isPartAllowedInSlot(part: PartDef, slot: PartSlot, chassisId: Ch
     }
     return false;
   }
+  if (slot === 'LEFT_ARM') {
+    if (part.slot === 'LEFT_ARM' || part.slot === 'RIGHT_ARM') {
+      return isPartCompatibleWithFrame(part, chassisId);
+    }
+    return false;
+  }
   if (part.slot !== slot) return false;
   return isPartCompatibleWithFrame(part, chassisId);
 }

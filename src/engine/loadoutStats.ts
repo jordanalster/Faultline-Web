@@ -224,6 +224,10 @@ export function validateLoadout(
     if (rightPart?.requiresHeavyArms && loadout.armsId !== 'arm_hvy_loader') {
       issues.push(`${rightPart.name} requires AN-9 Heavy Loader Arms.`);
     }
+    const leftPart = loadout.leftArmId ? PARTS[loadout.leftArmId] : null;
+    if (leftPart?.requiresHeavyArms && loadout.armsId !== 'arm_hvy_loader') {
+      issues.push(`${leftPart.name} requires AN-9 Heavy Loader Arms.`);
+    }
   }
 
   return {

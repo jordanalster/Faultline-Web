@@ -1,6 +1,6 @@
 import type { OriginId } from './game';
 
-export type CrewId = 'west' | 'rossi' | 'tig' | 'priya' | 'doc' | 'droz';
+export type CrewId = 'west' | 'rossi' | 'tig' | 'priya' | 'doc' | 'droz' | 'sato';
 
 export type LockedCrewId = 'droz' | 'sato' | 'bram';
 

@@ -10,8 +10,15 @@ export interface ArmorSections {
 
 export type WeaponKind = 'BALLISTIC' | 'MELEE';
 export type WeaponMount = 'ARM' | 'SHOULDER' | 'PDAT';
+export type WeaponMountKey = 'RIGHT_ARM' | 'LEFT_ARM' | 'SHOULDER_L' | 'SHOULDER_R';
 export type WeaponAmmoClass = 'ROUND' | 'SHELL' | 'ROCKET' | 'NONE';
 export type WeaponFireMode = 'AUTO' | 'SEMI_AUTO' | 'ARTILLERY' | 'ORDNANCE' | 'MELEE' | 'PDAT';
+
+export interface MountedWeapon {
+  mountKey: WeaponMountKey;
+  partId: string;
+  weaponId: string;
+}
 
 export interface WeaponDef {
   id: string;
@@ -64,7 +71,20 @@ export interface WingmanChip {
   pdatState: WingmanPdatState;
 }
 
-export type CombatLogSource = 'RIG' | 'ROSSI-02' | 'TIG-09' | 'STATIC-4' | 'PDAT' | 'ASHHOUND';
+export type CombatLogSource =
+  | 'RIG'
+  | 'ROSSI-02'
+  | 'TIG-09'
+  | 'ANVIL-4'
+  | 'STATIC-4'
+  | 'PDAT'
+  | 'ASHHOUND'
+  | 'WEST'
+  | 'BAY 2'
+  | 'OKAFOR'
+  | 'DROZ'
+  | 'NEEDLE-3'
+  | 'SYSTEM';
 
 export interface CombatLogEntry {
   beatIndex: number;

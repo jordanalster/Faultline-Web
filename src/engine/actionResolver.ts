@@ -4,6 +4,7 @@ import { WEAPONS } from '../data/weapons';
 import type { ActiveSortieSnapshot, ChassisId, PilotStats } from '../types/game';
 import type { LoadoutConfig } from '../types/hangar';
 import type { ChoiceOption, OddsPreview, OddsTier, RollOutcomeTier, RollResult } from '../types/story';
+import { getReadyNonMeleeMounts, resolveChoiceWeaponId } from './combatSim';
 import { deriveMechStats, getEffectiveChassis } from './loadoutStats';
 
 function clamp(value: number, min: number, max: number): number {
@@ -66,6 +67,7 @@ export interface OddsContext {
   loadout?: LoadoutConfig;
   extraAmmoRacks?: Record<string, number>;
   selectedWeaponId?: string;
+  dismounted?: boolean;
 }
 
 export function previewChoiceOdds(choice: ChoiceOption, ctx: OddsContext): OddsPreview {
@@ -108,6 +110,19 @@ export function previewChoiceOdds(choice: ChoiceOption, ctx: OddsContext): OddsP
       };
       hurtTags.push(weakTagMap[choice.stat]);
     }
+  }
+
+  if (ctx.dismounted) {
+    const chancePct = clamp(Math.round(chance), 15, 92);
+    const tier = getTier(chancePct);
+    const reason = formatShortReason(helpedTags, hurtTags);
+    return {
+      tier,
+      reason,
+      chancePct,
+      helpedTags,
+      hurtTags,
+    };
   }
 
   // Chassis handling modifiers
@@ -249,41 +264,56 @@ export function previewChoiceOdds(choice: ChoiceOption, ctx: OddsContext): OddsP
     hurtTags.push('weak signal');
   }
 
-  const activeWeaponId = selectedWeaponId ?? choice.selectedWeaponId ?? choice.weaponId;
-  const activeWeapon = activeWeaponId ? WEAPONS[activeWeaponId] : undefined;
-  const isAttack =
-    choice.fireKind === 'PRIMARY' ||
-    choice.fireKind === 'BIG_GUN' ||
-    choice.fireKind === 'SHOULDER' ||
-    choice.fireKind === 'MELEE' ||
-    choice.actionTag === 'PRIMARY' ||
-    choice.actionTag === 'MELEE';
-  if (activeWeapon && isAttack) {
-    if (activeWeapon.fireMode === 'AUTO' && isDroneOrAmbush) {
-      chance += 4;
-      helpedTags.push('auto track');
-    } else if (activeWeapon.fireMode === 'SEMI_AUTO') {
-      chance += 5;
-      helpedTags.push('semi-auto precision');
-    } else if (activeWeapon.fireMode === 'ARTILLERY') {
-      if (effectiveChassis === 'HEAVY_BIPED') {
-        if (snapshot.isBraced) {
-          chance += 6;
-          helpedTags.push('braced artillery');
-        } else {
-          chance -= 14;
-          hurtTags.push('unbraced artillery');
+  if (choice.alphaStrike) {
+    const readyCount = getReadyNonMeleeMounts(snapshot, effectiveChassis, loadout).length;
+    const alphaBonus = Math.min(9, Math.max(0, readyCount - 1) * 3);
+    if (alphaBonus > 0) {
+      chance += alphaBonus;
+      helpedTags.push('alpha strike');
+    }
+  } else {
+    const activeWeaponId = resolveChoiceWeaponId(
+      choice,
+      effectiveChassis,
+      snapshot,
+      loadout,
+      selectedWeaponId
+    );
+    const activeWeapon = activeWeaponId ? WEAPONS[activeWeaponId] : undefined;
+    const isAttack =
+      choice.fireKind === 'PRIMARY' ||
+      choice.fireKind === 'BIG_GUN' ||
+      choice.fireKind === 'SHOULDER' ||
+      choice.fireKind === 'MELEE' ||
+      choice.actionTag === 'PRIMARY' ||
+      choice.actionTag === 'MELEE';
+    if (activeWeapon && isAttack) {
+      if (activeWeapon.fireMode === 'AUTO' && isDroneOrAmbush) {
+        chance += 4;
+        helpedTags.push('auto track');
+      } else if (activeWeapon.fireMode === 'SEMI_AUTO') {
+        chance += 5;
+        helpedTags.push('semi-auto precision');
+      } else if (activeWeapon.fireMode === 'ARTILLERY') {
+        if (effectiveChassis === 'HEAVY_BIPED') {
+          if (snapshot.isBraced) {
+            chance += 6;
+            helpedTags.push('braced artillery');
+          } else {
+            chance -= 14;
+            hurtTags.push('unbraced artillery');
+          }
+        } else if (effectiveChassis === 'HEAVY_QUAD') {
+          chance += 2;
+          helpedTags.push('quad stance');
         }
-      } else if (effectiveChassis === 'HEAVY_QUAD') {
-        chance += 2;
-        helpedTags.push('quad stance');
+      } else if (activeWeapon.fireMode === 'ORDNANCE') {
+        chance += 4;
+        helpedTags.push('ordnance salvo');
+      } else if (activeWeapon.fireMode === 'MELEE') {
+        chance += 4;
+        helpedTags.push('hydraulic spike');
       }
-    } else if (activeWeapon.fireMode === 'ORDNANCE') {
-      chance += 4;
-      helpedTags.push('ordnance salvo');
-    } else if (activeWeapon.fireMode === 'MELEE') {
-      chance += 4;
-      helpedTags.push('hydraulic spike');
     }
   }
 

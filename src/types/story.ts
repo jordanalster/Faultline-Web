@@ -17,6 +17,11 @@ export type SpeakerId =
   | 'DROZ'
   | 'OKAFOR'
   | 'CLERK'
+  | 'NEEDLE_3'
+  | 'DELGADO'
+  | 'BAILIFF'
+  | 'DANNY'
+  | 'TOMMY'
   | 'SYSTEM';
 
 export type OddsTier = 'LIKELY' | 'RISKY' | 'LONG SHOT';
@@ -106,6 +111,7 @@ export interface ChoiceOption {
   selectedWeaponId?: string;
   ammoUses?: number;
   fireKind?: 'PRIMARY' | 'BIG_GUN' | 'SHOULDER' | 'MELEE' | 'NONE';
+  alphaStrike?: boolean;
   jettisonWeaponId?: string;
   grantsWingmanCover?: boolean;
   damageProfile?: SectionDamageProfile;
@@ -146,7 +152,22 @@ export interface SortieBeat {
   headOpticsFlicker?: boolean;
   contacts?: string[];
   incomingDrones?: number;
-  entryLogSource?: 'RIG' | 'ROSSI-02' | 'TIG-09' | 'STATIC-4' | 'PDAT' | 'ASHHOUND';
+  incomingRockets?: number;
+  dismounted?: boolean;
+  entryLogSource?:
+    | 'RIG'
+    | 'ROSSI-02'
+    | 'TIG-09'
+    | 'ANVIL-4'
+    | 'STATIC-4'
+    | 'PDAT'
+    | 'ASHHOUND'
+    | 'WEST'
+    | 'BAY 2'
+    | 'OKAFOR'
+    | 'DROZ'
+    | 'NEEDLE-3'
+    | 'SYSTEM';
   entryLogLine?: string;
   narration: string[];
   dialogue: DialogueLine[];

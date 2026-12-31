@@ -1,36 +1,69 @@
 import { CHASSIS } from '../data/catalog';
 import { getSortieScript } from '../data/ops';
 import { WEAPONS } from '../data/weapons';
-import type { CombatLogEntry, SectionDamageProfile } from '../types/combat';
+import type { CombatLogEntry, MountedWeapon, SectionDamageProfile, WeaponDef } from '../types/combat';
 import type { CrewId, RomanceId } from '../types/crew';
 import type { ActiveSortieSnapshot, CampaignLedger, StakesMode } from '../types/game';
 import type { ChoiceDeltas, ChoiceOption, RollOutcomeTier, SortieBeat, SortieScript } from '../types/story';
 import { createSortieSeed, resolveChoiceRoll } from './actionResolver';
 import { isPartnerLost, isRomanceEligible } from './crewRelations';
 import {
-  addResupplyRounds,
+  addResupplyMountRounds,
   applyStability,
   canChassisBrace,
   computeHullFromSections,
   createFullArmor,
+  createInitialMountRounds,
   createInitialPdat,
-  createInitialWeaponRounds,
   createInitialWingmen,
   cycleAutoloaders,
+  getMountTagLabel,
+  getMountedCombatWeapons,
+  getReadyNonMeleeMounts,
   getSourceForSpeaker,
   isAttackChoice,
   pushCombatLog,
+  resolveChoiceMountKey,
   resolveChoiceWeaponId,
   routeSectionDamage,
   runPointDefense,
-  spendRounds,
+  spendMountRounds,
   syncLegacyAmmoTotals,
+  syncWeaponCooldownsFromMounts,
+  syncWeaponTotalsFromMounts,
 } from './combatSim';
 import { deriveMechStats, getEffectiveChassis } from './loadoutStats';
 import { generateSquadActions } from './squadActionGenerator';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
+}
+
+function extractCaliber(weaponName: string): string {
+  const match = weaponName.match(/\b\d+mm\b/i);
+  return match ? match[0].toLowerCase() : 'shell';
+}
+
+function formatFireLogLine(def: WeaponDef): string {
+  if (def.fireMode === 'ARTILLERY') {
+    if (def.roundsPerUse === 1) {
+      return `${def.name} — single ${extractCaliber(def.name)} shell`;
+    }
+    return `${def.name} — artillery salvo, ${def.roundsPerUse} shells`;
+  }
+  if (def.fireMode === 'SEMI_AUTO') {
+    return `${def.name} — semi-auto aimed shots`;
+  }
+  if (def.fireMode === 'AUTO') {
+    return `${def.name} — full-auto burst`;
+  }
+  if (def.fireMode === 'ORDNANCE') {
+    return `${def.name} — rocket salvo`;
+  }
+  if (def.fireMode === 'MELEE') {
+    return `Closed distance — ${def.name} strike`;
+  }
+  return `${def.name} — fire`;
 }
 
 export function startSortie(
@@ -47,10 +80,15 @@ export function startSortie(
   const derived = deriveMechStats(ledger.loadout, ledger.extraAmmoRacks, ledger.chassis);
   const chassis = CHASSIS[derived.effectiveChassis];
   const firstBeat = script.beats[0];
-  const { weaponRounds, weaponRoundsMax } = createInitialWeaponRounds(
+  const { mountRounds, mountRoundsMax, mounts } = createInitialMountRounds(
     derived.effectiveChassis,
     ledger.extraAmmoRacks,
     ledger.loadout
+  );
+  const { weaponRounds, weaponRoundsMax } = syncWeaponTotalsFromMounts(
+    mounts,
+    mountRounds,
+    mountRoundsMax
   );
   const legacyAmmo = syncLegacyAmmoTotals(weaponRounds, weaponRoundsMax);
   const pdat = createInitialPdat(
@@ -106,6 +144,9 @@ export function startSortie(
     weaponRounds,
     weaponRoundsMax,
     weaponCooldowns: {},
+    mountRounds,
+    mountRoundsMax,
+    mountCooldowns: {},
     cyclingWeaponIds: [],
     jettisonedWeaponIds: [],
     pdat,
@@ -226,36 +267,54 @@ export function applyChoice(
   script: SortieScript,
   choice: ChoiceOption,
   nowMs = Date.now(),
-  selectedWeaponId?: string
+  selectedWeaponOrMountKey?: string
 ): ApplyChoiceResult {
   const effectiveChassis = getEffectiveChassis(ledger.chassis, ledger.loadout);
   const allowBrace = canChassisBrace(effectiveChassis);
   const currentBeat = getCurrentBeat(script, snapshot);
   const shouldRoll = currentBeat.phase === 'COMBAT' && choice.risky;
   const newLogs: CombatLogEntry[] = [];
-  const prevCooldowns: Record<string, number> = { ...(snapshot.weaponCooldowns ?? {}) };
+  const isDismounted = Boolean(currentBeat.dismounted);
+  const mounts = getMountedCombatWeapons(effectiveChassis, ledger.loadout);
+  const prevMountCooldowns: Record<string, number> = { ...(snapshot.mountCooldowns ?? {}) };
 
-  // Guard: refuse firing a weapon that is currently on cooldown.
   const attackSelected = Boolean(
-    currentBeat.phase === 'COMBAT' &&
-      (isAttackChoice(choice) || choice.selectedWeaponId)
+    !isDismounted &&
+      currentBeat.phase === 'COMBAT' &&
+      (isAttackChoice(choice) || choice.selectedWeaponId || choice.alphaStrike)
   );
-  const firedWeaponId = attackSelected
-    ? resolveChoiceWeaponId(choice, effectiveChassis, snapshot, ledger.loadout, selectedWeaponId)
-    : resolveChoiceWeaponId(choice, effectiveChassis, snapshot, ledger.loadout);
+  const firedMountKey =
+    isDismounted || choice.alphaStrike
+      ? null
+      : attackSelected
+        ? resolveChoiceMountKey(choice, effectiveChassis, snapshot, ledger.loadout, selectedWeaponOrMountKey)
+        : resolveChoiceMountKey(choice, effectiveChassis, snapshot, ledger.loadout);
+  const firedWeaponId =
+    isDismounted || choice.alphaStrike
+      ? null
+      : firedMountKey
+        ? mounts.find((m) => m.mountKey === firedMountKey)?.weaponId ?? null
+        : resolveChoiceWeaponId(choice, effectiveChassis, snapshot, ledger.loadout, selectedWeaponOrMountKey);
 
-  if (firedWeaponId && currentBeat.phase === 'COMBAT' && (prevCooldowns[firedWeaponId] ?? 0) > 0) {
-    const cdDef = WEAPONS[firedWeaponId];
-    const rem = prevCooldowns[firedWeaponId];
+  // Guard: refuse firing a mount that is currently on cooldown.
+  if (
+    !choice.alphaStrike &&
+    firedMountKey &&
+    currentBeat.phase === 'COMBAT' &&
+    (prevMountCooldowns[firedMountKey] ?? 0) > 0
+  ) {
+    const cdDef = firedWeaponId ? WEAPONS[firedWeaponId] : undefined;
+    const rem = prevMountCooldowns[firedMountKey];
     const cooldownNote: CombatLogEntry = {
       beatIndex: currentBeat.index,
       source: 'RIG',
-      text: `${cdDef?.name ?? firedWeaponId} on cooldown (${rem}T remaining)`,
+      text: `${cdDef?.name ?? firedWeaponId ?? firedMountKey} (${getMountTagLabel(firedMountKey)}) on cooldown (${rem}T remaining)`,
     };
     return {
       snapshot: {
         ...snapshot,
-        weaponCooldowns: prevCooldowns,
+        mountCooldowns: prevMountCooldowns,
+        weaponCooldowns: syncWeaponCooldownsFromMounts(mounts, prevMountCooldowns),
         combatLog: pushCombatLog(snapshot.combatLog, [cooldownNote]),
       },
       shouldPersistCheckpoint: false,
@@ -264,12 +323,37 @@ export function applyChoice(
     };
   }
 
-  // Decrement existing weapon cooldowns for the new beat/turn.
-  const nextCooldowns: Record<string, number> = {};
-  for (const [wId, turns] of Object.entries(prevCooldowns)) {
-    const next = Math.max(0, Math.round(turns) - 1);
-    if (next > 0) {
-      nextCooldowns[wId] = next;
+  // Guard: refuse alpha strike when fewer than 2 ready non-melee mounts exist.
+  const alphaReadyMounts: MountedWeapon[] =
+    !isDismounted && choice.alphaStrike && currentBeat.phase === 'COMBAT'
+      ? getReadyNonMeleeMounts(snapshot, effectiveChassis, ledger.loadout)
+      : [];
+  if (!isDismounted && choice.alphaStrike && currentBeat.phase === 'COMBAT' && alphaReadyMounts.length < 2) {
+    return {
+      snapshot: {
+        ...snapshot,
+        combatLog: pushCombatLog(snapshot.combatLog, [
+          {
+            beatIndex: currentBeat.index,
+            source: 'RIG',
+            text: 'ALPHA STRIKE unavailable — fewer than 2 ready ranged mounts',
+          },
+        ]),
+      },
+      shouldPersistCheckpoint: false,
+      checkpointLabel: null,
+      permadied: false,
+    };
+  }
+
+  // Keep weapon cooldowns untouched on dismounted beats; otherwise decrement by 1.
+  const nextMountCooldowns: Record<string, number> = isDismounted ? { ...prevMountCooldowns } : {};
+  if (!isDismounted) {
+    for (const [mKey, turns] of Object.entries(prevMountCooldowns)) {
+      const next = Math.max(0, Math.round(turns) - 1);
+      if (next > 0) {
+        nextMountCooldowns[mKey] = next;
+      }
     }
   }
 
@@ -301,104 +385,149 @@ export function applyChoice(
   const clampedSquadEnemyDelta = clamp(squadEnemyProgressDelta, 0, 8);
   const clampedSquadHullDelta = clamp(squadHullDelta, -6, 6);
 
-  // 1. Run automatic PDAT point-defense before incoming damage resolves on drone beats.
+  // 1. Working state (PDAT runs on the arrival beat AFTER this choice resolves).
   let workingPdat = { ...snapshot.pdat };
   let workingWingmen = snapshot.wingmen.map((w) => ({ ...w }));
   let workingDronesIntercepted = snapshot.dronesIntercepted;
-  let workingHeat = snapshot.heat;
-  let pdatHullLoss = 0;
+  const workingHeat = snapshot.heat;
 
-  if (currentBeat.incomingDrones && currentBeat.incomingDrones > 0) {
-    const pdatRes = runPointDefense(snapshot, currentBeat.incomingDrones, currentBeat.index);
-    workingPdat = pdatRes.pdat;
-    workingWingmen = pdatRes.wingmen;
-    workingDronesIntercepted += pdatRes.intercepted;
-    workingHeat = clamp(workingHeat + pdatRes.heatAdded, 0, snapshot.heatCap);
-    pdatHullLoss = pdatRes.droneDamage;
-    newLogs.push(...pdatRes.logs);
-  }
-
-  // 2. Spend weapon rounds, apply fire-mode logs/bonuses, & set cooldowns.
-  let nextRounds = { ...snapshot.weaponRounds };
+  // 2. Spend mount rounds, apply fire-mode logs/bonuses, & set mount cooldowns.
+  let nextMountRounds: Record<string, number> = { ...(snapshot.mountRounds ?? {}) };
+  const nextMountRoundsMax: Record<string, number> = { ...(snapshot.mountRoundsMax ?? {}) };
   const nextJettisoned = [...snapshot.jettisonedWeaponIds];
   let redlineHeatExtra = 0;
   let fireModeHeatDelta = 0;
   let fireModeProgressBonus = 0;
+  let alphaStabilityPenalty = 0;
+  const alphaCyclingIds: string[] = [];
 
-  if (firedWeaponId && !nextJettisoned.includes(firedWeaponId)) {
-    const wDef = WEAPONS[firedWeaponId];
-    const uses = choice.ammoUses ?? 1;
-    if (wDef && wDef.ammoClass !== 'NONE') {
-      const spentRes = spendRounds(nextRounds, firedWeaponId, uses);
-      nextRounds = spentRes.nextRounds;
-      if (spentRes.spent > 0) {
-        newLogs.push({
-          beatIndex: currentBeat.index,
-          source: 'RIG',
-          text: `${spentRes.hudLabel} -${spentRes.spent}`,
-        });
-        // Radiator strain: firing above 75% heat redline adds +6 extra heat.
-        if (snapshot.heatCap > 0 && workingHeat / snapshot.heatCap >= 0.75) {
-          redlineHeatExtra = 6;
+  if (!isDismounted && choice.alphaStrike && alphaReadyMounts.length >= 2) {
+    let spentAnyAboveRedline = false;
+    alphaReadyMounts.forEach((mount, idx) => {
+      const wDef = WEAPONS[mount.weaponId];
+      if (!wDef) return;
+      const tag = getMountTagLabel(mount.mountKey);
+
+      if (wDef.ammoClass !== 'NONE') {
+        const spentRes = spendMountRounds(nextMountRounds, mount.mountKey, mount.weaponId, 1);
+        nextMountRounds = spentRes.nextMountRounds;
+        if (spentRes.spent > 0) {
           newLogs.push({
             beatIndex: currentBeat.index,
             source: 'RIG',
-            text: 'REDLINE strain (+6 heat)',
+            text: `${tag} ${spentRes.hudLabel} -${spentRes.spent}`,
           });
+          if (snapshot.heatCap > 0 && workingHeat / snapshot.heatCap >= 0.75) {
+            spentAnyAboveRedline = true;
+          }
+        }
+      }
+
+      newLogs.push({
+        beatIndex: currentBeat.index,
+        source: 'RIG',
+        text: `${tag}: ${formatFireLogLine(wDef)}`,
+      });
+
+      const isUnbracedHeavyArty =
+        wDef.fireMode === 'ARTILLERY' &&
+        effectiveChassis === 'HEAVY_BIPED' &&
+        !snapshot.isBraced;
+
+      if (wDef.fireMode === 'ARTILLERY') {
+        fireModeHeatDelta += 4;
+        fireModeProgressBonus += effectiveChassis === 'HEAVY_BIPED' && snapshot.isBraced ? 7 : 4;
+      } else if (wDef.fireMode === 'ORDNANCE') {
+        fireModeHeatDelta += 3;
+        fireModeProgressBonus += 6;
+      }
+
+      // -6 stability per weapon after the first, doubled for unbraced ARTILLERY on HEAVY_BIPED.
+      if (idx > 0) {
+        alphaStabilityPenalty -= isUnbracedHeavyArty ? 12 : 6;
+      } else if (isUnbracedHeavyArty) {
+        alphaStabilityPenalty -= 6;
+      }
+
+      if (wDef.autoloaderCycle && !alphaCyclingIds.includes(wDef.id)) {
+        alphaCyclingIds.push(wDef.id);
+      }
+
+      if (wDef.cooldownTurns > 0) {
+        nextMountCooldowns[mount.mountKey] = wDef.cooldownTurns;
+        newLogs.push({
+          beatIndex: currentBeat.index,
+          source: 'RIG',
+          text: `${wDef.name} (${tag}) cooldown: ${wDef.cooldownTurns}T`,
+        });
+      }
+    });
+
+    fireModeHeatDelta += Math.max(0, alphaReadyMounts.length - 1) * 4;
+    fireModeProgressBonus = Math.min(45, fireModeProgressBonus);
+
+    if (spentAnyAboveRedline) {
+      redlineHeatExtra = 6;
+      newLogs.push({
+        beatIndex: currentBeat.index,
+        source: 'RIG',
+        text: 'REDLINE strain (+6 heat)',
+      });
+    }
+  } else if (firedWeaponId && !nextJettisoned.includes(firedWeaponId)) {
+    const wDef = WEAPONS[firedWeaponId];
+    const uses = choice.ammoUses ?? 1;
+    if (wDef && wDef.ammoClass !== 'NONE') {
+      if (firedMountKey) {
+        const spentRes = spendMountRounds(nextMountRounds, firedMountKey, firedWeaponId, uses);
+        nextMountRounds = spentRes.nextMountRounds;
+        if (spentRes.spent > 0) {
+          newLogs.push({
+            beatIndex: currentBeat.index,
+            source: 'RIG',
+            text: `${getMountTagLabel(firedMountKey)} ${spentRes.hudLabel} -${spentRes.spent}`,
+          });
+          if (snapshot.heatCap > 0 && workingHeat / snapshot.heatCap >= 0.75) {
+            redlineHeatExtra = 6;
+            newLogs.push({
+              beatIndex: currentBeat.index,
+              source: 'RIG',
+              text: 'REDLINE strain (+6 heat)',
+            });
+          }
         }
       }
     }
 
     if (wDef) {
-      if (wDef.fireMode === 'AUTO') {
-        newLogs.push({
-          beatIndex: currentBeat.index,
-          source: 'RIG',
-          text: `${wDef.name} — auto burst`,
-        });
-      } else if (wDef.fireMode === 'SEMI_AUTO') {
-        newLogs.push({
-          beatIndex: currentBeat.index,
-          source: 'RIG',
-          text: `${wDef.name} — semi-auto burst`,
-        });
-      } else if (wDef.fireMode === 'ARTILLERY') {
+      if (wDef.fireMode === 'ARTILLERY') {
         fireModeHeatDelta += 4;
         fireModeProgressBonus += effectiveChassis === 'HEAVY_BIPED' && snapshot.isBraced ? 7 : 4;
-        newLogs.push({
-          beatIndex: currentBeat.index,
-          source: 'RIG',
-          text: `${wDef.name} — artillery fire`,
-        });
       } else if (wDef.fireMode === 'ORDNANCE') {
         fireModeHeatDelta += 3;
         fireModeProgressBonus += 6;
-        newLogs.push({
-          beatIndex: currentBeat.index,
-          source: 'RIG',
-          text: `${wDef.name} — rocket salvo`,
-        });
       } else if (wDef.fireMode === 'MELEE') {
         fireModeProgressBonus += 5;
-        newLogs.push({
-          beatIndex: currentBeat.index,
-          source: 'RIG',
-          text: `Closed distance — ${wDef.name} strike`,
-        });
       }
 
-      if (wDef.cooldownTurns > 0) {
-        nextCooldowns[firedWeaponId] = wDef.cooldownTurns;
+      newLogs.push({
+        beatIndex: currentBeat.index,
+        source: 'RIG',
+        text: formatFireLogLine(wDef),
+      });
+
+      if (wDef.cooldownTurns > 0 && firedMountKey) {
+        nextMountCooldowns[firedMountKey] = wDef.cooldownTurns;
         newLogs.push({
           beatIndex: currentBeat.index,
           source: 'RIG',
-          text: `${wDef.name} cooldown: ${wDef.cooldownTurns}T`,
+          text: `${wDef.name} (${getMountTagLabel(firedMountKey)}) cooldown: ${wDef.cooldownTurns}T`,
         });
       }
     }
   }
 
-  if (choice.jettisonWeaponId && !nextJettisoned.includes(choice.jettisonWeaponId)) {
+  if (!isDismounted && choice.jettisonWeaponId && !nextJettisoned.includes(choice.jettisonWeaponId)) {
     nextJettisoned.push(choice.jettisonWeaponId);
     const wDef = WEAPONS[choice.jettisonWeaponId];
     newLogs.push({
@@ -408,7 +537,7 @@ export function applyChoice(
     });
   }
 
-  // 3. Roll resolution (keeping exact Prompt 01 deterministic RNG sequence).
+  // 3. Roll resolution (keeping exact deterministic RNG sequence).
   const preRollSnapshot: ActiveSortieSnapshot = {
     ...snapshot,
     heat: workingHeat,
@@ -416,7 +545,15 @@ export function applyChoice(
     wingmen: workingWingmen,
   };
 
-  let outcome = applyDeltaSet(preRollSnapshot, choice.deltas, 1, 0);
+  const stripMechDeltas = (deltas?: ChoiceDeltas): ChoiceDeltas | undefined => {
+    if (!deltas || !isDismounted) return deltas;
+    return {
+      enemyProgress: deltas.enemyProgress,
+      enemiesDown: deltas.enemiesDown,
+    };
+  };
+
+  let outcome = applyDeltaSet(preRollSnapshot, stripMechDeltas(choice.deltas), 1, 0);
   let rollCount = snapshot.rollCount;
   let critCount = snapshot.critCount;
   const combinedStoryFlags: Record<string, boolean> = {
@@ -439,7 +576,8 @@ export function applyChoice(
       snapshot: preRollSnapshot,
       loadout: ledger.loadout,
       extraAmmoRacks: ledger.extraAmmoRacks,
-      selectedWeaponId: firedWeaponId ?? undefined,
+      selectedWeaponId: isDismounted || choice.alphaStrike ? undefined : (firedMountKey ?? firedWeaponId ?? undefined),
+      dismounted: isDismounted,
     });
     rollCount = roll.nextRollCount;
     rolledTier = roll.tier;
@@ -449,22 +587,26 @@ export function applyChoice(
 
     if (roll.tier === 'CRIT') {
       critCount += 1;
-      outcome = applyDeltaSet(preRollSnapshot, choice.deltas, 0.5, 10);
+      outcome = applyDeltaSet(preRollSnapshot, stripMechDeltas(choice.deltas), 0.5, 10);
     } else if (roll.tier === 'SUCCESS') {
-      outcome = applyDeltaSet(preRollSnapshot, choice.deltas, 1, 0);
+      outcome = applyDeltaSet(preRollSnapshot, stripMechDeltas(choice.deltas), 1, 0);
     } else if (roll.tier === 'PARTIAL') {
-      outcome = applyDeltaSet(preRollSnapshot, choice.deltas, 1, -6);
-      if (choice.tactic === 'dodge' || choice.tactic === 'skip_hop' || choice.tactic === 'melee') {
-        outcome.stabilityDelta -= 16;
-      } else {
-        outcome.heat = clamp(outcome.heat + 8, 0, snapshot.heatCap);
+      outcome = applyDeltaSet(preRollSnapshot, stripMechDeltas(choice.deltas), 1, -6);
+      if (!isDismounted) {
+        if (choice.tactic === 'dodge' || choice.tactic === 'skip_hop' || choice.tactic === 'melee') {
+          outcome.stabilityDelta -= 16;
+        } else {
+          outcome.heat = clamp(outcome.heat + 8, 0, snapshot.heatCap);
+        }
       }
     } else {
-      const failBase = choice.failDeltas ?? {
-        hull: -16,
-        stability: -22,
-        heat: 10,
-      };
+      const failBase = isDismounted
+        ? stripMechDeltas(choice.failDeltas)
+        : (choice.failDeltas ?? {
+            hull: -16,
+            stability: -22,
+            heat: 10,
+          });
       outcome = applyDeltaSet(preRollSnapshot, failBase, 1, 0);
     }
   } else {
@@ -475,39 +617,32 @@ export function applyChoice(
     });
   }
 
-  // Apply extra redline & fire-mode heat/progress after firing.
-  outcome.heat = clamp(outcome.heat + redlineHeatExtra + fireModeHeatDelta, 0, snapshot.heatCap);
-  if (fireModeProgressBonus > 0) {
-    outcome.enemyProgress = clamp(outcome.enemyProgress + fireModeProgressBonus, 0, 100);
-  }
+  if (!isDismounted) {
+    // Apply extra redline, fire-mode heat/progress, and alpha stability recoil.
+    outcome.heat = clamp(outcome.heat + redlineHeatExtra + fireModeHeatDelta, 0, snapshot.heatCap);
+    if (fireModeProgressBonus > 0) {
+      outcome.enemyProgress = clamp(outcome.enemyProgress + fireModeProgressBonus, 0, 100);
+    }
+    if (alphaStabilityPenalty !== 0) {
+      outcome.stabilityDelta += alphaStabilityPenalty;
+    }
 
-  // Brace/hold cools a touch extra heat and gives +35..45 stability recovery.
-  // Only HEAVY_BIPED may enter braced stance.
-  if (choice.tactic === 'brace' || choice.tactic === 'hold') {
-    outcome.stabilityDelta = Math.max(outcome.stabilityDelta, 38);
-    outcome.isBraced = allowBrace;
-    outcome.heat = clamp(outcome.heat - 4, 0, snapshot.heatCap);
-  } else if (choice.requiresMovement || choice.usesThrusterBurst) {
-    outcome.isBraced = false;
-  } else if (!allowBrace) {
-    outcome.isBraced = false;
-  }
-
-  // 4. Route armor section damage (PDAT leaked drones + choice damage) and sync hull aggregate.
-  let nextSections = { ...snapshot.armorSections };
-  if (pdatHullLoss > 0) {
-    const droneHit = routeSectionDamage(nextSections, pdatHullLoss, 'drone');
-    nextSections = droneHit.nextSections;
-    if (droneHit.damagedNotes.length > 0) {
-      newLogs.push({
-        beatIndex: currentBeat.index,
-        source: 'RIG',
-        text: `SECTION OUT: ${droneHit.damagedNotes.join(', ')}`,
-      });
+    // Brace/hold cools a touch extra heat and gives +35..45 stability recovery.
+    // Only HEAVY_BIPED may enter braced stance.
+    if (choice.tactic === 'brace' || choice.tactic === 'hold') {
+      outcome.stabilityDelta = Math.max(outcome.stabilityDelta, 38);
+      outcome.isBraced = allowBrace;
+      outcome.heat = clamp(outcome.heat - 4, 0, snapshot.heatCap);
+    } else if (choice.requiresMovement || choice.usesThrusterBurst) {
+      outcome.isBraced = false;
+    } else if (!allowBrace) {
+      outcome.isBraced = false;
     }
   }
 
-  if (outcome.rawHullLoss > 0) {
+  // 4. Route armor section damage from the choice and sync hull aggregate.
+  let nextSections = { ...snapshot.armorSections };
+  if (!isDismounted && outcome.rawHullLoss > 0) {
     const profile: SectionDamageProfile = choice.damageProfile ?? (currentBeat.incomingDrones ? 'drone' : 'standard');
     const hitRes = routeSectionDamage(nextSections, outcome.rawHullLoss, profile);
     nextSections = hitRes.nextSections;
@@ -520,9 +655,9 @@ export function applyChoice(
     }
   }
 
-  let nextHull = computeHullFromSections(nextSections, snapshot.maxHull);
+  let nextHull = isDismounted ? snapshot.hull : computeHullFromSections(nextSections, snapshot.maxHull);
   // Apply small protective squad action hull delta (positive only when player hull < 50% and alive).
-  if (nextHull > 0 && currentBeat.phase === 'COMBAT') {
+  if (!isDismounted && nextHull > 0 && currentBeat.phase === 'COMBAT') {
     const lowHull = snapshot.maxHull > 0 && snapshot.hull / snapshot.maxHull < 0.5;
     if (clampedSquadHullDelta > 0 && lowHull) {
       nextHull = clamp(nextHull + Math.min(4, clampedSquadHullDelta), 1, snapshot.maxHull);
@@ -535,13 +670,20 @@ export function applyChoice(
   }
 
   // 5. Apply stability & staggered turns.
-  const stabRes = applyStability(
-    ledger.chassis,
-    snapshot.stability,
-    snapshot.maxStability,
-    outcome.stabilityDelta,
-    snapshot.staggeredTurns
-  );
+  const stabRes = isDismounted
+    ? {
+        stability: snapshot.stability,
+        staggeredTurns: snapshot.staggeredTurns,
+        becameStaggered: false,
+        recovered: false,
+      }
+    : applyStability(
+        ledger.chassis,
+        snapshot.stability,
+        snapshot.maxStability,
+        outcome.stabilityDelta,
+        snapshot.staggeredTurns
+      );
   if (stabRes.becameStaggered) {
     newLogs.push({
       beatIndex: currentBeat.index,
@@ -580,8 +722,8 @@ export function applyChoice(
       }
       nextFlags[flag] = true;
       if (flag === 'AMMO_CACHE' || flag === 'AMMO_WRECK') {
-        const resupply = addResupplyRounds(nextRounds, snapshot.weaponRoundsMax, ledger.chassis, flag);
-        nextRounds = resupply.nextRounds;
+        const resupply = addResupplyMountRounds(nextMountRounds, nextMountRoundsMax, mounts, flag);
+        nextMountRounds = resupply.nextMountRounds;
         newLogs.push({
           beatIndex: currentBeat.index,
           source: 'RIG',
@@ -603,21 +745,31 @@ export function applyChoice(
   }
 
   // 7. Cycle autoloaders for next beat.
-  const nextCyclingIds = cycleAutoloaders(snapshot.cyclingWeaponIds, firedWeaponId);
-  if (nextCyclingIds.length > 0) {
-    const cDef = WEAPONS[nextCyclingIds[0]];
-    newLogs.push({
-      beatIndex: currentBeat.index,
-      source: 'RIG',
-      text: `${cDef?.hudLabel ?? 'CANNON'} cycling autoloader`,
-    });
+  const nextCyclingIds = isDismounted
+    ? [...snapshot.cyclingWeaponIds]
+    : choice.alphaStrike
+      ? alphaCyclingIds
+      : cycleAutoloaders(snapshot.cyclingWeaponIds, firedWeaponId);
+  if (!isDismounted && nextCyclingIds.length > 0) {
+    for (const cId of nextCyclingIds) {
+      const cDef = WEAPONS[cId];
+      newLogs.push({
+        beatIndex: currentBeat.index,
+        source: 'RIG',
+        text: `${cDef?.hudLabel ?? 'CANNON'} cycling autoloader`,
+      });
+    }
   }
 
-  // 8. Sync legacy ammo/maxAmmo.
-  const legacyAmmo = syncLegacyAmmoTotals(nextRounds, snapshot.weaponRoundsMax);
+  // 8. Sync legacy weaponRounds, weaponRoundsMax, weaponCooldowns, and ammo/maxAmmo.
+  const syncedWeaponTotals = syncWeaponTotalsFromMounts(mounts, nextMountRounds, nextMountRoundsMax);
+  const nextWeaponRounds = syncedWeaponTotals.weaponRounds;
+  const nextWeaponRoundsMax = syncedWeaponTotals.weaponRoundsMax;
+  const nextWeaponCooldowns = syncWeaponCooldownsFromMounts(mounts, nextMountCooldowns);
+  const legacyAmmo = syncLegacyAmmoTotals(nextWeaponRounds, nextWeaponRoundsMax);
 
-  // 9. Advance beat & seed destination beat's entry log (e.g. STATIC-4 warning).
-  const coreDestroyed = nextSections.core <= 0 || nextHull <= 0;
+  // 9. Advance beat & seed destination beat's entry log.
+  let coreDestroyed = nextSections.core <= 0 || nextHull <= 0;
   const finishes = Boolean(choice.finishesSortie || !choice.nextBeatId || coreDestroyed);
 
   let nextBeatIndex = snapshot.beatIndex;
@@ -625,6 +777,7 @@ export function applyChoice(
   let phase: 'SORTIE' | 'FINISHED' = 'SORTIE';
   let victory = false;
   let nextOpticsFlicker = false;
+  let targetBeat: SortieBeat | null = null;
 
   if (finishes) {
     phase = 'FINISHED';
@@ -632,7 +785,7 @@ export function applyChoice(
   } else if (choice.nextBeatId) {
     const targetIdx = script.beats.findIndex((b) => b.id === choice.nextBeatId);
     if (targetIdx >= 0) {
-      const targetBeat = script.beats[targetIdx];
+      targetBeat = script.beats[targetIdx];
       nextBeatIndex = targetIdx;
       nextBeatId = targetBeat.id;
       nextOpticsFlicker = Boolean(targetBeat.headOpticsFlicker);
@@ -704,6 +857,74 @@ export function applyChoice(
     return { ...w, heatPct: nextHeat, status: nextStatus };
   });
 
+  // 10. Arrival-beat PDAT interception (runs against post-choice state; logs pushed LAST).
+  if (
+    phase === 'SORTIE' &&
+    targetBeat &&
+    targetBeat.phase === 'COMBAT' &&
+    !targetBeat.dismounted &&
+    ((targetBeat.incomingDrones ?? 0) > 0 || (targetBeat.incomingRockets ?? 0) > 0)
+  ) {
+    const arrivalSnapshot: ActiveSortieSnapshot = {
+      ...snapshot,
+      phase,
+      beatIndex: nextBeatIndex,
+      currentBeatId: nextBeatId,
+      hull: nextHull,
+      heat: outcome.heat,
+      stability: stabRes.stability,
+      staggeredTurns: stabRes.staggeredTurns,
+      armorSections: nextSections,
+      pdat: workingPdat,
+      wingmen: workingWingmen,
+      rollCount,
+    };
+
+    const pdatRes = runPointDefense(
+      arrivalSnapshot,
+      targetBeat.incomingDrones ?? 0,
+      targetBeat.incomingRockets ?? 0,
+      targetBeat.index
+    );
+    workingPdat = pdatRes.pdat;
+    workingWingmen = pdatRes.wingmen;
+    workingDronesIntercepted += pdatRes.intercepted;
+    outcome.heat = clamp(outcome.heat + pdatRes.heatAdded, 0, snapshot.heatCap);
+
+    if (pdatRes.droneDamage > 0) {
+      const droneHit = routeSectionDamage(nextSections, pdatRes.droneDamage, 'drone');
+      nextSections = droneHit.nextSections;
+      if (droneHit.damagedNotes.length > 0) {
+        newLogs.push({
+          beatIndex: targetBeat.index,
+          source: 'RIG',
+          text: `SECTION OUT: ${droneHit.damagedNotes.join(', ')}`,
+        });
+      }
+    }
+    if (pdatRes.rocketDamage > 0) {
+      const rocketHit = routeSectionDamage(nextSections, pdatRes.rocketDamage, 'standard');
+      nextSections = rocketHit.nextSections;
+      if (rocketHit.damagedNotes.length > 0) {
+        newLogs.push({
+          beatIndex: targetBeat.index,
+          source: 'RIG',
+          text: `SECTION OUT: ${rocketHit.damagedNotes.join(', ')}`,
+        });
+      }
+    }
+
+    nextHull = computeHullFromSections(nextSections, snapshot.maxHull);
+    coreDestroyed = nextSections.core <= 0 || nextHull <= 0;
+    if (coreDestroyed) {
+      phase = 'FINISHED';
+      victory = false;
+    }
+
+    // Push PDAT log entries last so they appear as the newest visible lines.
+    newLogs.push(...pdatRes.logs);
+  }
+
   const nextSnapshot: ActiveSortieSnapshot = {
     ...snapshot,
     phase,
@@ -728,9 +949,12 @@ export function applyChoice(
     victory,
     armorSections: nextSections,
     staggeredTurns: stabRes.staggeredTurns,
-    weaponRounds: nextRounds,
-    weaponRoundsMax: snapshot.weaponRoundsMax,
-    weaponCooldowns: nextCooldowns,
+    weaponRounds: nextWeaponRounds,
+    weaponRoundsMax: nextWeaponRoundsMax,
+    weaponCooldowns: nextWeaponCooldowns,
+    mountRounds: nextMountRounds,
+    mountRoundsMax: nextMountRoundsMax,
+    mountCooldowns: nextMountCooldowns,
     cyclingWeaponIds: nextCyclingIds,
     jettisonedWeaponIds: nextJettisoned,
     pdat: workingPdat,

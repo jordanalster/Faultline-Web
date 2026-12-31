@@ -233,6 +233,7 @@ export const INTRO_DROZ: SortieScript = {
       imageOrientation: 'landscape',
       imageBadge: 'BARRAGE',
       contacts: ['MORTAR-APC-1', 'MORTAR-APC-2', 'RANGE-BUNKER'],
+      incomingRockets: 2,
       entryLogSource: 'RIG',
       entryLogLine: 'INCOMING: 120mm mortar salvo + ridge AT rockets on current grid.',
       narration: [

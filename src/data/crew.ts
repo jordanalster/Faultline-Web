@@ -128,6 +128,25 @@ export const CREW_DEFS: Record<CrewId, CrewMemberDef> = {
       CASHIERED_REGULAR: 'You hold a firing lane without twitching. Good enough for me.',
     },
   },
+  sato: {
+    id: 'sato',
+    name: 'Kenji Sato',
+    callsign: 'NEEDLE-3',
+    role: 'Scout · Marksman',
+    bio: 'Long-range Scout marksman, careful with his own skin. Quiet, surgical, and private; keeps a notebook of fuel burn, ammo weight and repair hours.',
+    portraitSrc: '',
+    accent: 'green',
+    originAttitudeBase: {
+      LEASE_BOUND: 48,
+      RIM_SCAVENGER: 50,
+      CASHIERED_REGULAR: 52,
+    },
+    originAttitudeLine: {
+      LEASE_BOUND: "Another name on somebody's ledger. Keep your exits clear and we'll get along.",
+      RIM_SCAVENGER: 'You count what things cost. So do I.',
+      CASHIERED_REGULAR: 'You hold a weapon like you were taught. Good.',
+    },
+  },
 };
 
 export const LOCKED_CREW_DEFS: LockedCrewDef[] = [
@@ -619,6 +638,23 @@ export const CREW_TALKS: CrewTalk[] = [
         replyText: 'Already marked. Yellow grease pencil by the drain grate. Good habit.',
         respectDelta: 1,
       },
+    ],
+  },
+
+  // KENJI SATO (post-recruit talk + Romance Gate 1)
+  {
+    id: 'sato_talk_1_exit_count',
+    crewId: 'sato',
+    requiresFlag: 'recruited_sato',
+    title: 'EXITS AND MARGINS',
+    openingLines: [
+      { speaker: 'Kenji Sato', text: "Berth Four has two ways out, {name}. Fire door, and the gap behind the parts crib if the fire door sticks. I checked both before I unpacked." },
+      { speaker: 'Kenji Sato', text: "People call that paranoia. It's why I'm still on a roster. The last stable trusted its broker's locks, and K-Trust walked in with a liquidation order.", flagText: [{ flag: 'sato_talked_bailiffs', text: "People call that paranoia. You talked those bailiffs down instead of rushing them. That's the first time in a while somebody else in a room was careful." }] },
+    ],
+    choices: [
+      { id: 'sato_t1_understand', label: "You're not cold. You just don't spend yourself on a room you can't leave.", replySpeaker: 'Kenji Sato', replyText: "Most people hear cold. ...Yes. Careful is how I stay alive, {name}. I'd like it if you stayed careful too.", respectDelta: 3, romanceInterest: 'sato', romanceGate: { who: 'sato', gate: 1 }, setFlags: ['rom_sato_interest', 'sato_talk1_understood'] },
+      { id: 'sato_t1_flatter', label: "Best marksman in the Sinks. You don't need to worry about exits with me around.", replySpeaker: 'Kenji Sato', replyText: "That's how people get killed, {name}. Nobody covers every angle. I'll keep checking my own.", respectDelta: -1, romanceInterest: 'sato', flattery: true },
+      { id: 'sato_t1_practical', label: "Mark the crib gap on the bay map so the night crew doesn't block it.", replySpeaker: 'Kenji Sato', replyText: "Already marked. Pencil, low on the doorframe. Good habit.", respectDelta: 1 },
     ],
   },
 ];

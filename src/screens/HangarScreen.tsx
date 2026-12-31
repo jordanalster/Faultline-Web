@@ -86,8 +86,9 @@ export function HangarScreen() {
   const origin = ORIGINS[activeCampaign.origin];
   const unlockedOps = OPS_LIST.filter(
     (op) =>
-      !op.requiresCompleted ||
-      op.requiresCompleted.every((req) => activeCampaign.completedContractIds.includes(req))
+      op.beats.length > 0 &&
+      (!op.requiresCompleted ||
+        op.requiresCompleted.every((req) => activeCampaign.completedContractIds.includes(req)))
   ).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
   const completedCount = unlockedOps.filter((op) =>
     activeCampaign.completedContractIds.includes(op.contractId)
