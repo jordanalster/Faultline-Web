@@ -17,17 +17,17 @@ export const INTRO_DROZ: SortieScript = {
   order: 5,
   payoutCredits: 19500,
   enemyMix: [
-    'Dug-In Mortar APCs',
-    'Quarry Light Tank',
-    'Manned Range Bunker',
-    'Tethered FPV Kamikaze Drones',
+    'Dug-In 120mm Mortar APCs',
+    'Manned Range Bunker (Spotter)',
+    'Quarry Light Tank (40mm)',
+    'East-Ridge Drone Crew (Wired FPV)',
+    'Ridge Rocket Teams (AT)',
   ],
   briefingSummary:
-    'Pull Piotr Droz (ANVIL-4) and his 54-ton QS-51 Anvil out of a collapsed Sector 05 basalt quarry after the brokerage K-Trust hired him through cut his comms and abandoned him under mortar fire.',
+    'Pull an abandoned 54-ton QS-51 Anvil Heavy-class rig (beacon ANVIL-4) out of a collapsed Sector 05 basalt quarry after the brokerage holding its K-Trust contract cut its transponder and left it under mortar fire for nine hours.',
   completionText: {
-    victory:
-      'Piotr Droz and ANVIL-4 are inside Bay 2 and off the quarry floor. Bay 2 logbook is ready for debrief.',
-    defeat: 'Torso armor failed in the Sector 05 quarry cut. Return to Bay 2 for recovery.',
+    victory: 'ANVIL-4 is off the quarry floor and inside Bay 2. Logbook is ready for debrief.',
+    defeat: 'Torso armor failed in the Sector 05 quarry cut. Sortie ended in recovery; return to Bay 2.',
   },
   beats: [
     // B0 — UNION TIP // SECTOR 05
@@ -42,70 +42,70 @@ export const INTRO_DROZ: SortieScript = {
       imageOrientation: 'portrait',
       imageBadge: 'BRIEFING',
       narration: [
-        "Gunther West spreads a rain-warped survey map of Sector 05's flooded basalt terraces across the steel table. A Rimline rail-union organizer named Ruth Okafor slipped the coordinates under Bay 2's side door at 04:00, along with a torn K-Trust abandonment notice.",
-        "Down at the bottom of the north pit, a fifty-four-ton QS-51 Anvil Heavy sits half-buried in wet scree. Its driver—Piotr Droz, callsign ANVIL-4—used to run demolitions for the quarry authority before the brokerage that held his K-Trust contract cut his transponder and left him to the mortar crews.",
+        "Gunther West spreads a rain-warped survey chart of Sector 05's flooded basalt terraces across the steel table. At 04:00, a Rimline rail-union rep named Ruth Okafor slipped the coordinates under Bay 2's side door along with a torn K-Trust abandonment slip.",
+        "Down in the flooded north crusher pit, a fifty-four-ton QS-51 Anvil Heavy-class rig sits half-buried in wet scree. Its beacon has been pinging ANVIL-4 for nine hours since the brokerage holding its K-Trust contract cut its transponder and walked. John Ross sets three brass markers on the rim around the pit without asking for votes: the concrete bunker spotter, the east-bench mortar APCs, and the ridge hands above them.",
       ],
       dialogue: [
         {
           speaker: 'GUNTHER_WEST',
           name: 'Gunther West',
           callsign: 'BROKER · BAY 2',
-          text: "The outfit K-Trust hired walked off Droz's contract when the upper bench slid. Now they're shelling the pit to bury what's left of him. Get him out, and he signs with us.",
+          text: "The brokerage K-Trust hired walked off the contract when the upper bench slid. Nine hours ago. Now K-Trust's contract crews are shelling the pit to bury the rig and the slide report. Pull ANVIL-4 out and offer him a bay slot—we need fifty-four tons on the roster.",
         },
         {
           speaker: 'ROSSI',
           name: 'John Ross',
           callsign: 'ROSS-02',
-          text: "I worked a rail cut with Droz two winters back. Slow rig, doesn't panic. Leaving him in that pit would be a waste.",
+          text: "Worked a rail cut alongside ANVIL-4 two winters back. Slow rig, doesn't panic. We don't trade with a quarry full of guns—we break their fire net piece by piece. Burner, take the drainage cut on point and blind that bunker spotter. Tig, hold the west lip and watch the ridge. I'll trail the ramp with both PDATs.",
         },
         {
           speaker: 'TIG',
           name: "Teague 'Tig'",
           callsign: 'TIG-09',
-          text: "Fifty-four tons buried in wet shale, and a bunker dropping 105s on it. Don't freeze on the ramp, Burner—Ross's not dragging two of you out.",
+          text: "Fifty-four tons buried in wet shale, 120mm mortars walking shells onto it, and ridge hands with rocket tubes. Don't freeze on the ramp, Burner—Ross isn't dragging two of you out.",
         },
       ],
       choices: [
         {
           id: 'droz_b0_study',
           actionTag: 'OBSERVE',
-          label: 'Mark the drainage culvert and rock lips on the contour map.',
-          subtext: 'Plan cover lanes against mortar fire',
+          label: "HOLD ROSS'S PLAN — MARK THE DRAINAGE CUT",
+          subtext: "Trace the basalt overhangs and dead ground under the bunker's rangefinder.",
           risky: false,
           tactic: 'dialogue',
           setFlags: ['droz_checked_contour'],
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Ross taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
+            CRIT: "Ross taps the lower basalt shelf with a blunt fingernail. “Good. Blind the spotter and the mortars go wide. Move when I say.”",
             SUCCESS:
-              "Ross taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
+              "Ross taps the lower basalt shelf with a blunt fingernail. “Good. Blind the spotter and the mortars go wide. Move when I say.”",
             PARTIAL:
-              "Ross taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
-            FAIL: "Ross taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
+              "Ross taps the lower basalt shelf with a blunt fingernail. “Good. Blind the spotter and the mortars go wide. Move when I say.”",
+            FAIL: "Ross taps the lower basalt shelf with a blunt fingernail. “Good. Blind the spotter and the mortars go wide. Move when I say.”",
           },
           nonRiskyResolutionLine:
-            "Ross taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
+            "Ross taps the lower basalt shelf with a blunt fingernail. “Good. Blind the spotter and the mortars go wide. Move when I say.”",
           nextBeatId: 'droz_b1_approach',
         },
         {
           id: 'droz_b0_ask_okafor',
           actionTag: 'COMMS',
-          label: 'Ask why a Rimline union rep cares about an independent Heavy.',
-          subtext: "Question Okafor's angle",
+          label: "PUSH BACK — QUESTION OKAFOR'S ANGLE",
+          subtext: 'Ask Gunther why a Rimline union rep cares about an independent Heavy-class rig.',
           risky: false,
           tactic: 'dialogue',
           setFlags: ['droz_asked_okafor'],
           resolutionSpeaker: 'GUNTHER_WEST',
           resolutionLines: {
-            CRIT: "Gunther folds the abandonment slip. 'Droz kept Okafor's rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
+            CRIT: "Gunther folds the abandonment slip. “ANVIL-4 kept Okafor's rail crews from getting buried when the north wall cracked last winter. She pays her debts. You'll meet her at the gate if you bring him back.”",
             SUCCESS:
-              "Gunther folds the abandonment slip. 'Droz kept Okafor's rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
+              "Gunther folds the abandonment slip. “ANVIL-4 kept Okafor's rail crews from getting buried when the north wall cracked last winter. She pays her debts. You'll meet her at the gate if you bring him back.”",
             PARTIAL:
-              "Gunther folds the abandonment slip. 'Droz kept Okafor's rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
-            FAIL: "Gunther folds the abandonment slip. 'Droz kept Okafor's rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
+              "Gunther folds the abandonment slip. “ANVIL-4 kept Okafor's rail crews from getting buried when the north wall cracked last winter. She pays her debts. You'll meet her at the gate if you bring him back.”",
+            FAIL: "Gunther folds the abandonment slip. “ANVIL-4 kept Okafor's rail crews from getting buried when the north wall cracked last winter. She pays her debts. You'll meet her at the gate if you bring him back.”",
           },
           nonRiskyResolutionLine:
-            "Gunther folds the abandonment slip. 'Droz kept Okafor's rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
+            "Gunther folds the abandonment slip. “ANVIL-4 kept Okafor's rail crews from getting buried when the north wall cracked last winter. She pays her debts. You'll meet her at the gate if you bring him back.”",
           nextBeatId: 'droz_b1_approach',
         },
       ],
@@ -126,31 +126,31 @@ export const INTRO_DROZ: SortieScript = {
       contacts: ['MORTAR-APC-1', 'RANGE-BUNKER'],
       entryLogSource: 'STATIC-4',
       entryLogLine:
-        'Acoustic sweep: two mortar carriers on the east bench and one manned bunker at the lip.',
+        'Telemetry sweep: range bunker on the rim, two 120mm mortar APCs on the east bench, ridge scavs with AT tubes and reels.',
       narration: [
-        'Inside your sealed armored torso, the helmet foam smells of stale sweat and cold hydraulic fluid as your rig steps down the slick quarry ramp. Rain streaks diagonally across the forward optic camera feed, turning black basalt terraces into wet slate stairs.',
-        "Two hundred meters below in the flooded crusher pit, three dim green optics blink steadily out of a mound of broken rock—ANVIL-4's head unit, still powered, refusing to go dark. Above the rim, a concrete range bunker's steel shutter grinds open.",
+        'Inside your sealed armored torso, rain pelts the exterior plating and streaks across the forward camera feeds as your rig steps down the wet quarry ramp. Two hundred meters below in the flooded crusher pit, a ten-meter Heavy-class hull sits tilted into a mound of broken basalt, dwarfing the crusher footings around it, three dim green optics still powered through the mud.',
+        "Above the rim, a concrete range bunker's steel shutter grinds open, its rangefinder sweeping the ramp. Up on the east ridge above the dug-in 120mm mortar APCs, K-Trust's day-rate scavs in soaked rain ponchos crouch behind wooden reels and shoulder ballistic AT rocket tubes.",
       ],
       dialogue: [
         {
           speaker: 'STATIC',
           name: 'Priya Nair',
           callsign: 'STATIC-4',
-          text: "Burner, the bunker's watching the ramp. Two mortar carriers are dug in on the east bench. Light your thrusters out there and they'll have you bracketed in seconds.",
+          text: "Burner, thermal and video show the whole rim's working together—bunker spotter on the shutter, two 120mm mortar APCs on the east bench, and scavs with AT tubes on the ridge above them. I've got the spotter's radio net on my waterfall. Light your thrusters out there and everything on the rim fires at once.",
         },
         {
           speaker: 'ROSSI',
           name: 'John Ross',
           callsign: 'ROSS-02',
-          text: "Stay off the loose shale, Burner. You slip on that ramp, we're both stuck down there with him.",
+          text: "Stay off the loose shale, Burner. Blind that spotter or stay under his rangefinder—don't give the whole rim a target.",
         },
       ],
       choices: [
         {
           id: 'droz_b1_creep',
           actionTag: 'STEALTH',
-          label: 'Kill thrusters and creep down the flooded drainage cut.',
-          subtext: 'Thermal Discipline · Stay below bunker sightlines · Cool approach',
+          label: "FOLLOW ROSS'S CUT — STARVE THE SPOTTER",
+          subtext: 'Thermal Discipline · Stay below bunker sightlines · Keeps the fire net blind',
           risky: true,
           stat: 'thermalDiscipline',
           baseProfile: 'disciplined',
@@ -160,20 +160,20 @@ export const INTRO_DROZ: SortieScript = {
           setFlags: ['droz_quiet_descent'],
           resolutionSpeaker: 'STATIC',
           resolutionLines: {
-            CRIT: "Your heat signature flattens into the cold runoff. The bunker's spotting shutter sweeps right past your helmet line without pausing.",
+            CRIT: "Your heat signature flattens into the cold runoff. The bunker's rangefinder sweeps right past your head unit; the mortar tubes stay quiet and the ridge rocket teams never get a bearing.",
             SUCCESS:
               'Cold water swallows your footfalls as you ease behind the lower crusher wall before the spotter paints the ramp.',
             PARTIAL:
-              'Wet shale slips under your left ankle—a mortar round splashes thirty meters short and peppers your torso plate with jagged basalt.',
-            FAIL: "A loose boulder cracks loud under your heel. The bunker flashes once and a 105mm airburst bursts right over you—the frame shudders like it's been hit by a wall, the screens wash white, and every alarm in the cab screams while you hang in the harness.",
+              'Wet shale slips under your left ankle—the spotter catches the splash and a 120mm round bursts thirty meters short, rattling jagged basalt off your torso plate. Nothing punches through, and you let out a shaky breath.',
+            FAIL: "A loose boulder cracks under your heel. The bunker spotter calls your grid—a 120mm airburst detonates overhead as a ridge AT rocket streaks past your shoulder. Your frame shudders hard, screens wash white, and every alarm on the board screams.",
           },
           nextBeatId: 'droz_b2_howitzer',
         },
         {
           id: 'droz_b1_brace_fire',
           actionTag: 'PRIMARY',
-          label: "Plant legs on solid basalt and rake the bunker's spotting slit.",
-          subtext: 'Gunnery · Braced primary burst · Forces spotters down',
+          label: 'WEDGE BEHIND BASALT & BLIND THE SPOTTER',
+          subtext: 'Gunnery · Covered primary burst · Breaks the bunker node so mortars go wide',
           risky: true,
           stat: 'gunnery',
           baseProfile: 'standard',
@@ -184,20 +184,20 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -9, heat: 14, stability: -10 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Inside the sealed torso, your cannon thumps like a sledgehammer against an oil drum. Dashed tracers chew straight through the bunker's concrete lip and the shutter slams shut.",
+            CRIT: 'You tuck tight behind a basalt outcrop and open up. Your cannon thuds heavy inside the sealed torso as tracers chew the concrete lip and slam the steel shutter shut—the spotter goes blind and the next mortar salvo lands wide on empty rock.',
             SUCCESS:
-              'Clean braced bursts walk across the embrasure, driving the spotter back from his optics long enough for Ross to close.',
+              'Clean bursts from cover walk across the embrasure, driving the spotter back from his rangefinder long enough for Ross to close.',
             PARTIAL:
-              'Your tracers spark off the steel lintel, but the east mortar APC still lobs a ranging round across your flank.',
-            FAIL: 'Shale shifts mid-burst and your rounds go high; return machine-gun fire and shrapnel scar your shoulder armor.',
+              'Your tracers spark off the steel lintel; the spotter ducks late, and a ranging 120mm shell hammers the basalt beside your flank.',
+            FAIL: 'Wet shale shifts under your heels mid-burst and your rounds go high; a ridge AT rocket and mortar shrapnel gouge your shoulder armor while warning lamps flare.',
           },
           nextBeatId: 'droz_b2_howitzer',
         },
         {
           id: 'droz_b1_flank',
           actionTag: 'THRUSTER',
-          label: 'Burn a ground-locked dash across the shale terrace to cut distance.',
-          subtext: 'Reflexes · Fast flank · Spikes heat & throws orange soot',
+          label: 'PUSH BACK — DASH UNDER THE RIDGE DEAD GROUND',
+          subtext: "Reflexes · Ground-locked flank · Beats the spotter's lock · Spikes heat",
           risky: true,
           stat: 'reflexes',
           baseProfile: 'aggressive',
@@ -208,12 +208,12 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -10, heat: 20, stability: -12, thrusterConditionPct: -10 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: "Orange thruster soot rips across the rain as you slam into dead ground under the bench before the bunker's mortar crew finishes dialing.",
+            CRIT: 'Orange thruster soot rips across the rain as you slam into dead ground under the bench before the spotter finishes ranging and the scared ridge hands can settle their AT tubes.',
             SUCCESS:
-              'You skid across wet gravel and tuck under the quarry lip just as the first shell hammers empty stone behind you.',
+              'You skid across wet gravel and tuck under the quarry lip just as a 120mm shell hammers the empty rock behind you.',
             PARTIAL:
-              'You make the terrace, but hot exhaust lights up your flank and concussive blast waves rock your stability gauge.',
-            FAIL: 'Thrusters sputter in wet grit halfway across the shelf—a close mortar impact slams your frame sideways into a concrete pier.',
+              'You make the terrace, though hot exhaust lights your flank and a close blast wave slams your rig sideways until the gyros fight it upright.',
+            FAIL: 'Thrusters sputter in wet grit halfway across the shelf—a 120mm shell and a ridge rocket bracket your lane, hurling your frame into a concrete pier while the board floods red.',
           },
           nextBeatId: 'droz_b2_howitzer',
         },
@@ -234,23 +234,23 @@ export const INTRO_DROZ: SortieScript = {
       imageBadge: 'BARRAGE',
       contacts: ['MORTAR-APC-1', 'MORTAR-APC-2', 'RANGE-BUNKER'],
       entryLogSource: 'RIG',
-      entryLogLine: 'INCOMING: 105mm high-angle barrage on current grid.',
+      entryLogLine: 'INCOMING: 120mm mortar salvo + ridge AT rockets on current grid.',
       narration: [
-        'For two seconds the rain goes quiet except for the rhythmic ticking of your cooling fan—then the high, wet whistle of a 105mm mortar shell tears straight down through the fog. Your threat receiver screams as the bunker walks its bracket onto the crusher terrace.',
-        'You have maybe two seconds before the shell lands. Your hands tighten on the sticks—move wrong on wet shale and the blast will roll thirty tons of steel straight into the pit.',
+        'Two seconds of rain pelting the hull—then the high, wet whistle of 120mm mortar shells tearing down from the east bench. Mortar flight time gives you seconds you can count. Up on the ridge, twin white smoke trails snap off as day-rate scavs loose shoulder-fired AT rockets straight down into the terrace.',
+        'The warning board screams. Everything on the rim is firing together—shells landing all around, rockets streaking through the fog, wet shale under your heels. Your hands tighten on the twin sticks. Move wrong and the barrage rolls your rig straight into the pit.',
       ],
       dialogue: [
         {
           speaker: 'DROZ',
-          name: 'Piotr Droz',
+          name: 'ANVIL-4',
           callsign: 'ANVIL-4',
-          text: "Hey—whoever just came down that ramp, get off the fill! That gravel's hollow! Get under the north lip or lock into the crusher concrete—now!",
+          text: "Hey—whoever just came down that ramp, get off the fill! That gravel's hollow! Get under the north lip or behind the crusher concrete—now!",
         },
         {
           speaker: 'TIG',
           name: "Teague 'Tig'",
           callsign: 'TIG-09',
-          text: "He's right, the ground's gone soft—moving!",
+          text: "Rockets off the ridge too—ground's gone soft, moving!",
         },
       ],
       choices: [
@@ -258,8 +258,8 @@ export const INTRO_DROZ: SortieScript = {
           id: 'droz_b2_scout_skip',
           actionTag: 'THRUSTER',
           onlyChassis: ['SCOUT'],
-          label: '[SCOUT] Two-second horizontal skip-hop clear of the basalt lip.',
-          subtext: 'Reflexes · Scout ground-locked skip-hop · Beats the 105mm impact',
+          label: '[SCOUT] TIME THE SALVO & SKIP-HOP CLEAR',
+          subtext: 'Reflexes · Scout ground-locked skip-hop · Beats the 120mm impact & rockets',
           risky: true,
           stat: 'reflexes',
           baseProfile: 'disciplined',
@@ -271,12 +271,12 @@ export const INTRO_DROZ: SortieScript = {
           setFlags: ['droz_howitzer_skipped'],
           resolutionSpeaker: 'DROZ',
           resolutionLines: {
-            CRIT: "Your rig clears twelve meters of wet shale in one flat horizontal burst. The 105mm shell erupts harmlessly behind your heels. 'Clean timing,' Droz grunts.",
+            CRIT: 'You count the whistle down and clear twelve meters of wet shale in one flat horizontal burst. The shells tear up the empty rock behind your heels. “Clean timing,” ANVIL-4 grunts.',
             SUCCESS:
-              'You skate low over the drainage trench and plant behind the rock lip as black mud rains over the empty spot you left.',
+              'You skate low over the drainage trench between impacts and tuck behind the rock lip as black mud rains over the spot you left.',
             PARTIAL:
-              'You clear the crater rim, though flying slate rattles across your calf plates and spikes your cockpit heat.',
-            FAIL: 'A wet boulder clips your toe actuator on landing—the shockwave knocks your stability needle red.',
+              'You clear the crater rim, though flying slate and rocket splinters rattle across your calf plates and spike your cab heat.',
+            FAIL: 'A wet boulder clips your toe actuator on landing—the shockwave slams your frame hard and lights every stability alarm on the board.',
           },
           nextBeatId: 'droz_b3_contact',
         },
@@ -284,8 +284,8 @@ export const INTRO_DROZ: SortieScript = {
           id: 'droz_b2_quad_roll',
           actionTag: 'PRIMARY',
           onlyChassis: ['HEAVY_QUAD'],
-          label: '[HEAVY QUAD] Keep walking on four legs and return heavy fire on the move.',
-          subtext: 'Gunnery · Quad chassis advantage (fires big guns moving, slight penalty)',
+          label: '[HEAVY QUAD] WALK THE SALVO & HIT AN APC',
+          subtext: 'Gunnery · Quad chassis advantage · Breaks a mortar node on the move',
           risky: true,
           stat: 'gunnery',
           baseProfile: 'standard',
@@ -298,20 +298,20 @@ export const INTRO_DROZ: SortieScript = {
           setFlags: ['droz_quad_showcase'],
           resolutionSpeaker: 'DROZ',
           resolutionLines: {
-            CRIT: 'Four hydraulic legs claw straight through the shale while your big cannon thumps twice on the roll. One mortar APC erupts in dirty orange smoke.',
+            CRIT: 'Four hydraulic legs claw straight through the shale while your big cannon thumps twice on the roll. One east-bench mortar APC erupts in dirty orange smoke, and the barrage thins by half.',
             SUCCESS:
-              'The quad stance absorbs recoil without stopping to brace; you clear the blast zone and put rounds right over the east berm.',
+              'The quad stance absorbs recoil without stopping; you clear the blast zone and put heavy rounds over the east berm, forcing the mortar crew down.',
             PARTIAL:
               "Moving fire drifts wide by two meters, and the shell bursts just outside the kill ring. Shrapnel rattles across the hull and you flinch hard in the harness, then let out a breath you didn't know you were holding. Two meters closer and you'd be scrap.",
-            FAIL: 'Recoil on wet rock throws your aim off the berm while the mortar shockwave hammers your flank plating.',
+            FAIL: 'Recoil on wet rock drags your aim off the berm while a 120mm shockwave hammers your flank plating and washes the cameras in mud.',
           },
           nextBeatId: 'droz_b3_contact',
         },
         {
           id: 'droz_b2_dash_lip',
           actionTag: 'THRUSTER',
-          label: 'Burn a single thruster dash to get under the quarry rock lip.',
-          subtext: 'Reflexes · Ground-locked dash · Leaves open ground fast',
+          label: 'COUNT FLIGHT TIME & DASH UNDER THE LIP',
+          subtext: 'Reflexes · Ground-locked dash · Uses the pause between salvos',
           risky: true,
           stat: 'reflexes',
           baseProfile: 'standard',
@@ -322,20 +322,20 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -9, heat: 18, stability: -10, thrusterConditionPct: -8 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'One hard lateral burst shoves your frame beneath the basalt overhang a full second before the 105mm cracks the terrace.',
+            CRIT: 'You read the mortar flight time and burn a hard lateral burst beneath the basalt overhang a full second before the 120mm shells crack the terrace.',
             SUCCESS:
-              'You slide under the stone shelf as mud and crushed gravel cascade past your forward optic feed.',
+              'You slide under the stone shelf as mud, crushed gravel, and rocket exhaust cascade past your forward camera feed.',
             PARTIAL:
-              'You reach the overhang late—blast pressure slams your shoulder into the cliff face and bruises your ribs against the harness.',
-            FAIL: 'Your dash stalls in ankle-deep sludge; the mortar detonates ten meters off your hip and shakes every warning lamp lit.',
+              'You reach the overhang late—blast pressure slams your shoulder into the cliff face and drives the breath out of you against the harness.',
+            FAIL: 'Your dash stalls in ankle-deep sludge; a 120mm shell detonates ten meters off your hip, slamming you in the harness and lighting every warning lamp on the board.',
           },
           nextBeatId: 'droz_b3_contact',
         },
         {
           id: 'droz_b2_brace_ride',
           actionTag: 'BRACE',
-          label: 'Lock knees into the concrete crusher footing and return steady fire.',
-          subtext: 'Nerve · Braced biped discipline · High stability & clean small-arms aim',
+          label: 'DROP BEHIND CRUSHER CONCRETE & COUNTER-FIRE',
+          subtext: 'Nerve · Hard cover between salvos · Punches back at the bunker & east APC',
           risky: true,
           stat: 'nerve',
           baseProfile: 'disciplined',
@@ -346,12 +346,12 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -8, heat: 10, stability: -8 },
           resolutionSpeaker: 'DROZ',
           resolutionLines: {
-            CRIT: "Your heels bite concrete and hold. When the shell blows thirty meters wide, your crosshairs barely quiver and your counter-burst chews up the APC's mortar tube.",
+            CRIT: "You wedge tight behind the concrete footing as the salvo hits thirty meters wide, then pop out in the pause—your counter-burst chews straight into the east APC's mortar tube and forces the ridge hands flat.",
             SUCCESS:
-              'Braced joints soak the concussion; you walk short, accurate bursts into the bunker wall while dust pours across your cameras.',
+              'The concrete lip soaks the concussion; you walk short, clean bursts into the bunker embrasure while dust pours across your cameras.',
             PARTIAL:
-              'Your stance holds, though hot splinters score your left arm plating and force your heat gauge up.',
-            FAIL: 'The blast wave catches your torso off-angle—your frame stays upright, but the shock leaves your jaw locked and your ears ringing.',
+              'Your cover holds, though hot splinters and a glancing AT rocket score your left arm plating and push your heat bar up.',
+            FAIL: 'The blast wave catches your torso off-angle—your frame stays upright behind the concrete, but the shock rattles your helmet hard and fills the board with amber.',
           },
           nextBeatId: 'droz_b3_contact',
         },
@@ -373,37 +373,37 @@ export const INTRO_DROZ: SortieScript = {
       contacts: ['MORTAR-APC-1', 'MORTAR-APC-2', 'FPV-DRONE-1'],
       incomingDrones: 2,
       entryLogSource: 'PDAT',
-      entryLogLine: 'Tethered FPV drones launching off the east quarry lip.',
+      entryLogLine: 'Wired FPV drones launching off the east ridge.',
       narration: [
-        'Up close, the fifty-four-ton QS-51 Anvil sounds like a dying ship. Wet basalt groans against its tilted left hip, hydraulic fluid rainbows across the rainwater pooling around its buried shin, and three green head-optics blink slow and steady through the mud.',
-        "Two tethered FPV drones unspool off the east ridge, fiber-optic filaments glinting in the mist as they dive toward the pit. Inside your cab, the smell of burnt copper sharpens as Ross's roof turrets swing up.",
+        'Up close, the fifty-four-ton QS-51 Anvil is monstrous—towering over your frame even half-buried on one knee, wet basalt groaning against its pinned left hip. Hydraulic fluid rainbows across the rainwater pooling around its shin, and three green head-optics track you slow and steady through the mist.',
+        "Up on the east ridge above the APCs, K-Trust's scared day-rate scavs crouch behind wooden spools and sandbags—half reloading AT rocket tubes, half flying drones. Two drones lift off and dive toward the pit, trailing hair-thin fiber-optic wire back to the operators. No jammer can touch a wired line. Another 120mm whistle falls through the fog as Ross's roof turrets swing up.",
       ],
       dialogue: [
         {
           speaker: 'DROZ',
           name: 'Piotr Droz',
           callsign: 'ANVIL-4',
-          text: "Say again—who's on this net? Wait, I see your lights on the ramp, don't stop there! Left leg's pinned under the slide, roof racks are dry, if you can just keep those tubes off my back for ninety—",
+          text: "Droz—ANVIL-4. I see your lights on the ramp, don't stop there! Left leg's pinned under the slide nine hours now, roof racks are dry. Break that east bench or blind their spotter—give me ninety seconds!",
         },
         {
           speaker: 'ROSSI',
           name: 'John Ross',
           callsign: 'ROSS-02',
-          text: "Wire drones off the east lip! Burner, east APC—shut that mortar up before it walks into the hole! I've got the lead pair—",
+          text: "Wired drones off the east ridge! Burner, break a node—kill that east APC or scatter the ridge crew! I've got the lead drones on my PDATs!",
         },
         {
           speaker: 'DROZ',
           name: 'Piotr Droz',
           callsign: 'ANVIL-4',
-          text: 'Winch clutch is live, Burner, just—give me ninety seconds without dirt coming through the hatch!',
+          text: 'Winch clutch is live, Burner—just give me ninety seconds without shells and rockets coming through my hatch!',
         },
       ],
       choices: [
         {
           id: 'droz_b3_pin_apc',
           actionTag: 'PRIMARY',
-          label: 'Walk sustained ballistic bursts straight into the east mortar APC.',
-          subtext: 'Gunnery · Suppress & kill the mortar carrier · Uses 2 ammo',
+          label: 'KILL THE EAST MORTAR APC & RIDGE LINE',
+          subtext: 'Gunnery · Breaks the mortar node & scatters the rocket scavs · Uses 2 ammo',
           risky: true,
           stat: 'gunnery',
           baseProfile: 'standard',
@@ -414,20 +414,20 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -9, heat: 14, stability: -8 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Your cannon hammers through the APC's thin roof plate. Secondary mortar charges cook off in a dull wet thump that clears the berm.",
+            CRIT: "Your cannon hammers through the APC's thin roof plate. Secondary 120mm charges cook off in a dull wet thump, and the day-rate scavs on the ridge above drop their rocket tubes and run. Half the fire net goes dead at once.",
             SUCCESS:
-              "Dashed tracers punch through the carrier's wheel wells; the crew bails into the shale and the mortar tube goes cold.",
+              "Tracers punch through the carrier's wheel wells; the mortar crew bails into the shale and the ridge rocket hands scatter for cover.",
             PARTIAL:
-              "You force the APC behind the gravel bank, though a tethered drone clips your shoulder guard before Ross's PDAT shreds it.",
-            FAIL: "Rain blurs the berm line and your burst kicks dirt. The APC answers with a shrapnel round that bursts against your legs—the rig lurches, leg warnings flash red, and for a moment you can't feel your feet on the pedals.",
+              "You drive the APC behind the gravel bank and pin the rocket scavs flat, though a drone clips your shoulder guard before Ross's PDAT shreds the second.",
+            FAIL: "Rain blurs the berm line and your burst kicks dirt. The APC answers with a 120mm shrapnel round against your legs—your rig lurches, leg warnings flash red, and for a beat the legs don't answer.",
           },
           nextBeatId: 'droz_b4_bunker',
         },
         {
           id: 'droz_b3_screen_cab',
           actionTag: 'BRACE',
-          label: "Step between the pit and the ridge to screen ANVIL-4's cab.",
-          subtext: "Nerve · Shield Droz while Ross's PDAT shreds the drones · Droz +respect",
+          label: 'HOLD COVER & SCATTER THE DRONE OPERATORS',
+          subtext: "Nerve · Screen Droz while Ross's PDATs clear the drones & you break the ridge post · Droz +respect",
           risky: true,
           stat: 'nerve',
           baseProfile: 'disciplined',
@@ -438,20 +438,20 @@ export const INTRO_DROZ: SortieScript = {
           respectDelta: { droz: 1 },
           resolutionSpeaker: 'DROZ',
           resolutionLines: {
-            CRIT: "You plant your shoulder slab across the firing lane. Ross's twin PDAT turrets chew both tethered drones into sparks overhead while Droz locks his tow hooks undisturbed.",
+            CRIT: "You plant behind the pit lip while Ross's twin PDATs chew both drones into sparks overhead and your bursts rip the ridge sandbags. The drone operators bolt into the mist, leaving their spools dead while Droz locks his tow rings undisturbed.",
             SUCCESS:
-              'Shrapnel rings off your chest plate like hail on sheet tin, buying Droz the clean minute he needs.',
+              'Shrapnel and a glancing rocket splinter clatter off your chest plate—nothing through, one shaky breath—as the ridge operators duck and Droz gets his clean minute.',
             PARTIAL:
-              "You keep splinters off ANVIL-4's optics, though a heavy burst chews deep into your outer arm armor.",
-            FAIL: 'A tethered drone slips past the screen and detonates against your knee plate, rattling every bone in your legs.',
+              "You keep splinters off ANVIL-4's optics, though a mortar fragment chews deep into your outer arm armor.",
+            FAIL: 'One drone slips past the screen and detonates against your knee actuator; the frame buckles sideways and red leg alarms flood the board.',
           },
           nextBeatId: 'droz_b4_bunker',
         },
         {
           id: 'droz_b3_jam_wire',
           actionTag: 'COMMS',
-          label: "Hold low heat and feed Priya acoustic bearings on the bunker's relay.",
-          subtext: 'Thermal Discipline · Lets STATIC-4 scramble the mortar spotter',
+          label: "HOLD COOL & FLOOD THE SPOTTER'S RADIO NET",
+          subtext: 'Thermal Discipline · Priya blinds the bunker spotter on her waterfall · Mortars go wide',
           risky: true,
           stat: 'thermalDiscipline',
           baseProfile: 'standard',
@@ -460,12 +460,12 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -8, heat: 14, stability: -8 },
           resolutionSpeaker: 'STATIC',
           resolutionLines: {
-            CRIT: "You sit dead cool in the runoff while Priya floods the bunker's acoustic net—the next mortar salvo lands sixty meters wide on empty rock.",
+            CRIT: "You sit dead cool in the runoff while Priya locks onto the bunker spotter's radio net on her waterfall and floods it with static—the east-bench mortars lose their eyes and drop the next salvo sixty meters wide on empty rock.",
             SUCCESS:
-              "Priya's static burst scrambles their spotting callouts; Ross's PDAT clears both drones cleanly.",
+              "Priya's static burst breaks the spotter's radio callouts on her waterfall; Ross's PDATs clear both drones cleanly.",
             PARTIAL:
-              'Priya breaks their second salvo, but the first shell still showers your torso with wet stone.',
-            FAIL: 'Your radiator fan spikes right as you transmit—the bunker reads the plume and lands a shell across your lane.',
+              'Priya breaks their second salvo, though the first 120mm shell still showers your torso with wet basalt.',
+            FAIL: 'Your radiator fan spikes right as you transmit—the bunker spotter tracks the thermal plume and walks a shell straight across your lane.',
           },
           nextBeatId: 'droz_b4_bunker',
         },
@@ -488,29 +488,29 @@ export const INTRO_DROZ: SortieScript = {
       entryLogSource: 'RIG',
       entryLogLine: 'Tracked contact cresting upper bench: K-Trust light tank with 40mm gun.',
       narration: [
-        'A tracked K-Trust light tank grinds onto the upper rim beside the range bunker, its 40mm turret swinging down toward the crusher pit. Behind you, ANVIL-4\'s right hydraulic arm shrieks as Droz clears the jammed breech of his heavy cannon.',
-        "Even half-buried, Droz jams his good foot into bedrock until the hydraulics whine. On the crew net his breathing barely rises—the flat, stubborn focus of a man who refuses to die in someone else's ditch.",
+        "The rim fire thins for one shaky breath—then a tracked K-Trust light tank grinds onto the upper bench beside the range bunker, hull down behind a berm, its 40mm turret swinging down to lock the pit back in. Your first burst sparks off its sloped front plate and does nothing. Behind you, ANVIL-4's massive right arm shrieks as Droz clears the jammed breech of his heavy cannon.",
+        "Even half-buried, ANVIL-4 is a fifty-four-ton weapon. Droz slams his free right leg into bedrock—bracing until the basalt cracks under his heel and the shockwave vibrates up through your pedals. Ross calls it from the ramp: “Tank's just one piece of their net, front's too thick for us. Turret's slow. Droz cracks the nose, we take the bunker or its back deck. Go.”",
       ],
       dialogue: [
         {
           speaker: 'DROZ',
           name: 'Piotr Droz',
           callsign: 'ANVIL-4',
-          text: "My good foot's anchored. I'll put one through that tank's nose—you shut up the bunker or get behind its turret, Burner!",
+          text: "Right leg's braced in bedrock. My cannon's the only gun here that'll crack that tank—you blind the bunker or get behind its turret, Burner!",
         },
         {
           speaker: 'TIG',
           name: "Teague 'Tig'",
           callsign: 'TIG-09',
-          text: "I've got the west switchback if someone keeps that 40mm busy!",
+          text: "West switchback. Keep that 40mm looking at you and I'll get behind its deck.",
         },
       ],
       choices: [
         {
           id: 'droz_b4_trade_bunker',
           actionTag: 'BRACE',
-          label: "Brace alongside Droz's volley and hammer the range bunker.",
-          subtext: 'Gunnery · Braced cannon exchange · Silences the bunker',
+          label: 'HOLD COVER BESIDE DROZ & BREAK THE BUNKER',
+          subtext: 'Gunnery · Droz cracks the tank while you blind the spotter bunker for good',
           risky: true,
           stat: 'gunnery',
           baseProfile: 'disciplined',
@@ -521,20 +521,20 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -10, heat: 16, stability: -8 },
           resolutionSpeaker: 'DROZ',
           resolutionLines: {
-            CRIT: "ANVIL-4's heavy shell splits the tank's track while your braced burst collapses the bunker's steel shutter inward. The upper bench goes silent.",
+            CRIT: "ANVIL-4's heavy cannon goes off and the blast shakes your seat. The shell splits the tank's track while your volley caves in the bunker's steel shutter—the spotter's done, and the tank can't move, though its turret is still turning.",
             SUCCESS:
-              'Both volleys land together—concrete dust swallows the bunker slit and the light tank backs off the rim.',
+              "Concrete dust swallows the bunker slit and silences the spotter. Droz's shell glances off the tank's nose, and it backs down behind the berm, still in the fight.",
             PARTIAL:
-              "The bunker crew ducks for cover, but the tank's 40mm skips a round off your chest plate before Droz drives it back.",
-            FAIL: 'Your brace slips on wet moss and the shot goes low; 40mm tracers rake across your torso and spike cockpit heat.',
+              "The bunker crew ducks for cover, though the tank's 40mm skips a round off your chest plate before Droz drives it back.",
+            FAIL: 'Wet moss steals your footing behind cover and your shot goes low; 40mm tracers hammer your torso, alarms scream, and heat climbs red across the board.',
           },
           nextBeatId: 'droz_b5_pull',
         },
         {
           id: 'droz_b4_flank_tank',
           actionTag: 'THRUSTER',
-          label: "Dash up the east ramp with Tig to hit the tank's thin side skirt.",
-          subtext: 'Reflexes · High-heat flank · Breaks the tank fast',
+          label: "DASH THE EAST RAMP INTO THE TANK'S BLIND ARC",
+          subtext: 'Reflexes · High-heat flank with Tig · Outruns the slow 40mm turret',
           risky: true,
           stat: 'reflexes',
           baseProfile: 'aggressive',
@@ -547,20 +547,20 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -12, heat: 20, stability: -12, thrusterConditionPct: -10 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: "You and Tig hit the bench from opposite angles. Your 25mm tracers punch straight into the tank's engine deck before its turret completes half a turn.",
+            CRIT: 'You and Tig come over the bench from opposite sides. The turret can only chase one of you. It picks Tig, and your burst goes into the thin engine deck behind it. Black smoke, then the gun stops turning.',
             SUCCESS:
-              "The tank slews sideways trying to track both frames; Droz finishes its drive sprocket from the pit.",
+              "The tank slews sideways trying to track both rigs and shows Droz its flank. His shell cracks the drive sprocket. It's stuck, but the 40mm keeps firing.",
             PARTIAL:
-              'You disable the tank\'s turret ring, but the climb leaves your radiator fins glowing orange and your thruster seals scorched.',
-            FAIL: 'Loose gravel stalls your dash halfway up the ramp; the 40mm catches your left shoulder square and throws your stability red.',
+              "You get behind it long enough to jam the turret ring. The climb has your heat in the red, and the tank's still crawling for cover with its gun stuck facing the pit.",
+            FAIL: 'Loose gravel stalls your dash halfway up the ramp; the 40mm catches your left shoulder square, spinning your rig half-around while stability alarms howl.',
           },
           nextBeatId: 'droz_b5_pull',
         },
         {
           id: 'droz_b4_suppress',
           actionTag: 'DISCIPLINE',
-          label: 'Meter cool, steady bursts across the rim so Tig can clear the mortar crew.',
-          subtext: 'Thermal Discipline · Controlled heat · Keeps your frame intact',
+          label: 'METER COOL BURSTS ACROSS THE RIM FOR TIG',
+          subtext: 'Thermal Discipline · Pins the rim & holds the 40mm so Tig hits the back deck',
           risky: true,
           stat: 'thermalDiscipline',
           baseProfile: 'standard',
@@ -571,12 +571,12 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -8, heat: 12, stability: -8 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Measured two-second bursts keep every head down on the rim while Tig's rig sweeps the mortar pit clean. Your heat bar barely twitches.",
+            CRIT: "Measured two-second bursts keep the tank's gun on you while Tig slips in behind it and puts a burst into its back deck. Your heat bar barely moves.",
             SUCCESS:
-              "Steady fire pins the tank's commander hatch shut until Droz's follow-up round cracks its optics.",
+              "Steady fire keeps the tank's commander buttoned up and half-blind. Droz's shell cracks its sights, and it starts firing at where you were, not where you are.",
             PARTIAL:
-              "You hold the lane cool while bunker rounds crack off the rock around you and a few splinters skip off your outer plating. Each one makes you flinch, but nothing gets through, and you're quietly grateful for the armor.",
-            FAIL: 'A jammed feed cycle forces a pause—the tank snaps a 40mm shell into the rock beside your feet.',
+              'You hold the lane cool while bunker rounds and a wild ridge rocket crack off the rock around you and splinters skip off your outer plating. Each one makes you flinch, but nothing gets through, and you let out a shaky breath.',
+            FAIL: 'A jammed feed cycle forces a pause—the tank snaps a 40mm shell into the rock beside your feet and rocks your rig hard.',
           },
           nextBeatId: 'droz_b5_pull',
         },
@@ -599,29 +599,29 @@ export const INTRO_DROZ: SortieScript = {
       entryLogSource: 'STATIC-4',
       entryLogLine: 'WARNING: K-Trust relief convoy five minutes out on the north rim road.',
       narration: [
-        "Tow cables draw bar-tight between your frame's rear hitch and ANVIL-4's shoulder rings, humming like tuned piano wire under fifty-four tons of dead weight. Rainwater hisses off your radiator louvers while the trapped mech's left knee groans against the fractured basalt slab.",
-        'On the acoustic waterfall, Priya flags a fresh K-Trust relief column grinding down the north rim road. Droz has a demolitions satchel clamped to his belt rack—enough to bring the upper overhang down across the road, though the rockfall will bury his strapped ammo sled for good.',
+        "Tow cables draw bar-tight between your rear hitch and ANVIL-4's shoulder rings, groaning under fifty-four tons of dead Heavy iron. Rainwater hisses off your radiator louvers while the trapped rig's left knee grinds against the fractured basalt slab. Up on the rim, the fire net is ragged—one stray AT rocket skips wide across the mud—but not dead yet.",
+        'On her thermal and road feeds, Priya flags a fresh K-Trust relief convoy grinding down the north rim road. Droz has a demolitions satchel clamped to his belt rack—enough to drop the upper overhang across the switchback, though the rockfall will bury his strapped ammo sled for good.',
       ],
       dialogue: [
         {
           speaker: 'DROZ',
           name: 'Piotr Droz',
           callsign: 'ANVIL-4',
-          text: "Give me forty seconds on the winch and I keep my ammo sled—that's everything I own. Say the word and I'll drop the overhang right now instead, seal the road and leave the sled under it. Your hull, Burner. Call it.",
+          text: "Forty more seconds on your winch and my ammo sled comes out with me—that's everything I own. Tell me to blow the overhang right now and I'll seal the rim road, leave the sled under it. You're holding the cable, Burner. Call it.",
         },
         {
           speaker: 'STATIC',
           name: 'Priya Nair',
           callsign: 'STATIC-4',
-          text: "Burner, that second mortar just dialed back in on your pit! Whatever you're doing, do it now!",
+          text: "Burner, thermal feed shows the second mortar crew on the east bench is back on their 120mm tube—and I've got a K-Trust relief convoy five minutes out on the north rim road. Move!",
         },
       ],
       choices: [
         {
           id: 'droz_b5_hold_clean',
           actionTag: 'BRACE',
-          label: 'Hold under mortar fire while Droz rigs the tow and saves his ammo sled.',
-          subtext: 'Nerve · High strain · +3,500 CR salvage bonus · Droz & Ross +respect',
+          label: 'HOLD COVER & WINCH DROZ WITH HIS SLED',
+          subtext: 'Nerve · Count the mortar salvos behind rock · +3,500 CR salvage · Droz & Ross +respect',
           risky: true,
           stat: 'nerve',
           baseProfile: 'standard',
@@ -633,20 +633,20 @@ export const INTRO_DROZ: SortieScript = {
           respectDelta: { droz: 2, rossi: 1 },
           resolutionSpeaker: 'DROZ',
           resolutionLines: {
-            CRIT: "Your heels dig ruts into wet gravel as the winch groans. With a wet crack of shearing stone, ANVIL-4's left leg pops free—ammo sled intact. 'Clean pull,' Droz says quietly.",
+            CRIT: 'Your heels dig deep ruts into wet gravel behind the lip as the winch screams between 120mm impacts. With a wet crack of shearing basalt, fifty-four tons of ANVIL-4 pop free—ammo sled intact. “Clean pull,” Droz says quietly.',
             SUCCESS:
               'Shrapnel rattles off your back plating while the cable hauls fifty-four tons up onto solid rock. Droz latches his ammo sled and racks his cannon.',
             PARTIAL:
-              'A close mortar burst dents your rear radiator baffle, but the cable holds and ANVIL-4 staggers free with the sled still chained on.',
-            FAIL: 'A shell clips the rim above you and slams your frame hard against the winch pin—you drag Droz and the sled clear, bleeding coolant all the way.',
+              'A close mortar burst dents your rear radiator baffle and spikes your heat, but the cable holds and ANVIL-4 staggers free with the sled still chained on.',
+            FAIL: 'A shell clips the rim above you and slams your frame hard against the winch pin—you drag Droz and the sled clear, alarms howling and coolant bleeding all the way.',
           },
           nextBeatId: 'droz_b6_extract',
         },
         {
           id: 'droz_b5_blow_overhang',
           actionTag: 'DISCIPLINE',
-          label: 'Tell Droz to blow the basalt overhang and seal the rim road.',
-          subtext: "Thermal Discipline · Safer hull · Buries Droz's ammo sled (no salvage bonus)",
+          label: 'TELL DROZ TO BLOW THE OVERHANG',
+          subtext: "Thermal Discipline · Seals the rim road · Buries Droz's ammo sled (no salvage bonus)",
           risky: true,
           stat: 'thermalDiscipline',
           baseProfile: 'disciplined',
@@ -657,20 +657,20 @@ export const INTRO_DROZ: SortieScript = {
           respectDelta: { droz: 1, west: -1 },
           resolutionSpeaker: 'DROZ',
           resolutionLines: {
-            CRIT: "Droz counts three seconds and thumbs his detonator. The north overhang shears clean across the rim road in a thunderous curtain of wet slate, burying the pursuers' lane.",
+            CRIT: "Droz counts three seconds and thumbs his detonator. The north overhang shears clean across the rim road in a thunderous curtain of wet slate, burying the convoy's lane.",
             SUCCESS:
               'The blast seals the switchback behind a wall of black rock. Your winch hauls ANVIL-4 free as the ammo sled vanishes under the slide.',
             PARTIAL:
-              'The overhang slides slower than planned—dust blinds your backup cams for five seconds while you haul Droz clear without his sled.',
-            FAIL: 'Concussion from the charge rocks your footing and showers your optics with mud, though the road behind you is still blocked.',
+              'The overhang slides slower than planned—dust blinds your backup cameras for five long seconds while you haul Droz clear without his sled.',
+            FAIL: 'Concussion from the charge rocks your footing and coats your cameras in mud, though the rim road behind you is still sealed.',
           },
           nextBeatId: 'droz_b6_extract',
         },
         {
           id: 'droz_b5_counter_ramp',
           actionTag: 'PRIMARY',
-          label: 'Charge the quarry ramp to scatter the mortar spotters yourself.',
-          subtext: 'Gunnery · Reckless counter-battery · Saves the sled (+3,500 CR) · Tig +respect',
+          label: 'CHARGE THE RAMP & BREAK THE LAST MORTAR CREW',
+          subtext: 'Gunnery · Reckless push to kill the final node · Ross winches the sled (+3,500 CR) · Tig +respect',
           risky: true,
           stat: 'gunnery',
           baseProfile: 'aggressive',
@@ -685,12 +685,12 @@ export const INTRO_DROZ: SortieScript = {
           respectDelta: { tig: 2, droz: 1 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: "You storm the wet ramp with tracers chewing straight across the east berm. The second mortar APC panics and rolls into a ditch while Ross's winch drags ANVIL-4 and the sled clear.",
+            CRIT: "You storm the wet ramp with tracers chewing straight across the east berm. The second mortar APC panics and rolls into a ditch, the last ridge scavs run, and Ross's winch drags ANVIL-4 and the sled clear.",
             SUCCESS:
-              "Your sudden push breaks the spotters' nerve long enough for Ross to winch ANVIL-4 and his sled out of the pit.",
+              "Your push breaks the mortar crew's nerve long enough for Ross's winch to haul ANVIL-4 and his sled out of the pit.",
             PARTIAL:
-              'You drive the mortar crew off the lip, taking heavy 25mm hits across your torso before Droz links up.',
-            FAIL: 'The ramp turns into a kill box—return fire shreds your arm plating before Ross drags you and Droz back under cover.',
+              'You drive the mortar crew off the lip, taking a rocket and a spray of shrapnel across your torso before Droz links up.',
+            FAIL: 'The ramp turns into a kill box—return fire and a ridge rocket chew through your arm plating and flood the board red before Ross drags you and Droz back under cover.',
           },
           nextBeatId: 'droz_b6_extract',
         },
@@ -714,29 +714,29 @@ export const INTRO_DROZ: SortieScript = {
       entryLogSource: 'RIG',
       entryLogLine: 'ANVIL-4 upright on damaged left actuator. Maximum column pace: slow.',
       narration: [
-        "ANVIL-4 climbs the service ramp with a heavy, rhythmic limp—fifty-four tons of scarred steel groaning at every step. On the crew net, you can hear Droz's breathing steady and slow inside his cab, watching the rusted drainage culvert's stamped weight limit before putting a boot down.",
-        'Two last tethered drones spill out of the low mist behind the column while a K-Trust picket truck tries to block the south quarry gate.',
+        'ANVIL-4 climbs the service ramp at a grinding, rhythmic limp—fifty-four tons of scarred steel shaking the gravel under every step on a weeping left actuator. Ahead sits the rusted drainage culvert, stamped fifty tons dry and soaked to the footings.',
+        'Two last drones lift out of the low mist behind the column—one stubborn ridge operator still trying to earn his K-Trust day rate—while a picket truck pulls across the south quarry gate to stall ANVIL-4 right on the culvert.',
       ],
       dialogue: [
         {
           speaker: 'DROZ',
           name: 'Piotr Droz',
           callsign: 'ANVIL-4',
-          text: "My single PDAT mount's loaded and hot. Keep the gate clear—don't make me stop on that culvert. It's rated for fifty tons dry, and it's soaked.",
+          text: "My single PDAT's loaded and hot. Keep that gate clear—don't make me stop on this culvert. It's rated for fifty tons dry, and it's soaked.",
         },
         {
           speaker: 'ROSSI',
           name: 'John Ross',
           callsign: 'ROSS-02',
-          text: 'Copy. Both my PDATs on the trailing wire. Burner, open that gate.',
+          text: 'Copy. Both my PDATs on the trailing drones. Burner, open that gate.',
         },
       ],
       choices: [
         {
           id: 'droz_b6_clear_gate',
           actionTag: 'PRIMARY',
-          label: "Put a clean burst through the picket truck's engine block and open the gate.",
-          subtext: 'Gunnery · Keeps Droz moving across the weak culvert',
+          label: 'PUT A BURST THROUGH THE PICKET TRUCK',
+          subtext: 'Gunnery · Opens the gate so ANVIL-4 never stops on the culvert',
           risky: true,
           stat: 'gunnery',
           baseProfile: 'standard',
@@ -747,19 +747,19 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -7, heat: 12, stability: -6 },
           resolutionSpeaker: 'DROZ',
           resolutionLines: {
-            CRIT: "One short burst rips the picket's radiator apart and sends its crew scrambling into the ditch. ANVIL-4 crosses the culvert without pausing.",
+            CRIT: "One short burst rips the picket truck's engine block apart and sends its crew scrambling into the ditch. ANVIL-4 crosses the culvert without pausing.",
             SUCCESS:
-              'Tracers scatter the picket off the gravel spur; ANVIL-4 lumbers through the rusted gate intact.',
+              'Tracers scatter the picket off the gravel spur; fifty-four tons of ANVIL-4 lumber through the rusted gate intact.',
             PARTIAL:
-              'The picket backs off, though stray rifle and autocannon rounds ping across your leg guards.',
-            FAIL: 'Your burst clips the gate post instead—Droz has to halt for two agonizing seconds while concrete cracks under his heels.',
+              'The picket backs off, though stray autocannon rounds ping across your leg guards—glancing, nothing through.',
+            FAIL: 'Your burst clips the gate post instead—Droz has to halt for two agonizing seconds while wet concrete cracks under his heels.',
           },
           nextBeatId: 'droz_b7_gate_okafor',
         },
         {
           id: 'droz_b6_pace_culvert',
           actionTag: 'DISCIPLINE',
-          label: "Match Droz's slow braced pace and let the PDAT turrets sweep the drones.",
+          label: "MATCH DROZ'S PACE & LET PDATS CLEAR DRONES",
           subtext: 'Thermal Discipline · Cools your rig · Relies on Ross (2 PDAT) & Droz (1 PDAT)',
           risky: true,
           stat: 'thermalDiscipline',
@@ -769,20 +769,20 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -6, heat: 8, stability: -6 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Ross's twin turrets and Droz's single roof mount shred both tethered drones into wet sparks before they reach twenty meters. Clean extraction.",
+            CRIT: "Ross's twin turrets and Droz's single roof mount shred both drones into wet sparks before they reach twenty meters. Clean extraction.",
             SUCCESS:
               'The PDAT screen holds steady while you bleed heat and guide the limping ANVIL-4 out onto the Rimline gravel.',
             PARTIAL:
-              'One drone bursts close enough to shower your optics in static, but the whole column clears the quarry lip.',
-            FAIL: "A tethered spool tangles near your flank before Droz's PDAT pops it—shrapnel dents your side plate.",
+              'One drone bursts close enough to wash your cameras in static, but the whole column clears the quarry lip.',
+            FAIL: "One drone slips past the screen before Droz's PDAT pops it close—shrapnel chews across your side plate and warning lamps flare red.",
           },
           nextBeatId: 'droz_b7_gate_okafor',
         },
         {
           id: 'droz_b6_burn_exit',
           actionTag: 'THRUSTER',
-          label: 'Burst ahead to shove the rusted gate frame flat for ANVIL-4.',
-          subtext: 'Reflexes · Fast clearance · Spikes heat',
+          label: 'DASH AHEAD & FOLD THE GATE FRAME FLAT',
+          subtext: 'Reflexes · Fast clearance for ANVIL-4 · Spikes heat',
           risky: true,
           stat: 'reflexes',
           baseProfile: 'aggressive',
@@ -793,11 +793,11 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -9, heat: 18, stability: -10 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: 'You hit the iron gate at a low dash and fold the hinge post flat into the mud. Droz walks straight out without losing a stride.',
+            CRIT: 'You hit the iron gate at a low dash and fold the hinge post flat into the mud. ANVIL-4 walks straight out without losing a stride.',
             SUCCESS:
               'The gate gives way under your shoulder plate, opening a wide lane onto the rail bed.',
             PARTIAL:
-              'You clear the gate, though twisted steel scrapes loud across your arm armor and runs your heat gauge up.',
+              'You clear the gate, though twisted steel scrapes loud across your arm armor and pushes your heat bar up.',
             FAIL: 'Your dash hits a slick tie-plate and wrenches your ankle joint hard before the gate finally folds.',
           },
           nextBeatId: 'droz_b7_gate_okafor',
@@ -817,8 +817,8 @@ export const INTRO_DROZ: SortieScript = {
       imageOrientation: 'landscape',
       imageBadge: 'CONTACT',
       narration: [
-        "Outside Bay 2's perimeter fence, a woman in a soaked wool coat stands beside a dead Rimline boxcar with a tin clipboard tucked under her arm. Rain runs off her hood as ANVIL-4's heavy footsteps shake the gravel apron behind her.",
-        "Ruth Okafor doesn't flinch at fifty-four tons of wet iron. She watches Droz's three green optics power down through the steam, then looks straight up at your torso hatch.",
+        "Outside Bay 2's perimeter fence, a woman in a soaked wool coat stands beside a dead Rimline boxcar with a tin clipboard tucked under her arm. Rain runs off her hood as ANVIL-4's heavy footsteps rattle the boxcar behind her.",
+        "Ruth Okafor doesn't take a step back as ten meters of wet, steaming Heavy-class iron powers down right over her. She watches ANVIL-4's three green optics go dark, then looks straight up at your torso hatch.",
       ],
       dialogue: [
         {
@@ -831,71 +831,71 @@ export const INTRO_DROZ: SortieScript = {
           speaker: 'OKAFOR',
           name: 'Ruth Okafor',
           callsign: 'RIMLINE UNION',
-          text: "Ruth Okafor, Rimline. Gunther swore you'd actually go down there. Didn't think he was telling the truth.",
+          text: "Ruth Okafor, Rimline. Didn't think Gunther'd actually send rigs down there. Good to know his door still opens.",
         },
       ],
       choices: [
         {
           id: 'droz_b7_thank',
           actionTag: 'COMMS',
-          label: 'Thank her for the coordinates and tell her Bay 2 owes her one.',
+          label: 'THANK HER FOR THE COORDINATES',
           subtext: 'Meets Ruth Okafor (unlocks Codex) · Warm start',
           risky: false,
           tactic: 'dialogue',
           setFlags: ['okafor_met', 'okafor_cordial'],
           resolutionSpeaker: 'OKAFOR',
           resolutionLines: {
-            CRIT: "Okafor offers one tired, sharp nod. 'Keep your radio open on the lower rail band, Burner. K-Trust isn't done squeezing this sector.'",
+            CRIT: "Okafor gives one tired, sharp nod. “Keep your radio open on the lower rail band, Burner. K-Trust isn't done squeezing this sector.”",
             SUCCESS:
-              "Okafor offers one tired, sharp nod. 'Keep your radio open on the lower rail band, Burner. K-Trust isn't done squeezing this sector.'",
+              "Okafor gives one tired, sharp nod. “Keep your radio open on the lower rail band, Burner. K-Trust isn't done squeezing this sector.”",
             PARTIAL:
-              "Okafor offers one tired, sharp nod. 'Keep your radio open on the lower rail band, Burner. K-Trust isn't done squeezing this sector.'",
-            FAIL: "Okafor offers one tired, sharp nod. 'Keep your radio open on the lower rail band, Burner. K-Trust isn't done squeezing this sector.'",
+              "Okafor gives one tired, sharp nod. “Keep your radio open on the lower rail band, Burner. K-Trust isn't done squeezing this sector.”",
+            FAIL: "Okafor gives one tired, sharp nod. “Keep your radio open on the lower rail band, Burner. K-Trust isn't done squeezing this sector.”",
           },
           nonRiskyResolutionLine:
-            "Okafor offers one tired, sharp nod. 'Keep your radio open on the lower rail band, Burner. K-Trust isn't done squeezing this sector.'",
+            "Okafor gives one tired, sharp nod. “Keep your radio open on the lower rail band, Burner. K-Trust isn't done squeezing this sector.”",
           nextBeatId: 'droz_b8_bay2_recruit',
         },
         {
           id: 'droz_b7_business',
           actionTag: 'DISCIPLINE',
-          label: 'Remind her Bay 2 is a brokerage, not a charity.',
+          label: 'REMIND HER BAY 2 IS A BROKERAGE',
           subtext: 'Meets Ruth Okafor (unlocks Codex) · Strictly business',
           risky: false,
           tactic: 'dialogue',
           setFlags: ['okafor_met'],
           resolutionSpeaker: 'OKAFOR',
           resolutionLines: {
-            CRIT: "Okafor's mouth twitches without smiling. 'I know what a brokerage is. Most of them still would've taken the K-Trust buyout and left him in the mud.'",
+            CRIT: "Okafor's mouth twitches without smiling. “I know what a brokerage is. Most of them still would've taken the K-Trust buyout and left him in the mud.”",
             SUCCESS:
-              "Okafor's mouth twitches without smiling. 'I know what a brokerage is. Most of them still would've taken the K-Trust buyout and left him in the mud.'",
+              "Okafor's mouth twitches without smiling. “I know what a brokerage is. Most of them still would've taken the K-Trust buyout and left him in the mud.”",
             PARTIAL:
-              "Okafor's mouth twitches without smiling. 'I know what a brokerage is. Most of them still would've taken the K-Trust buyout and left him in the mud.'",
-            FAIL: "Okafor's mouth twitches without smiling. 'I know what a brokerage is. Most of them still would've taken the K-Trust buyout and left him in the mud.'",
+              "Okafor's mouth twitches without smiling. “I know what a brokerage is. Most of them still would've taken the K-Trust buyout and left him in the mud.”",
+            FAIL: "Okafor's mouth twitches without smiling. “I know what a brokerage is. Most of them still would've taken the K-Trust buyout and left him in the mud.”",
           },
           nonRiskyResolutionLine:
-            "Okafor's mouth twitches without smiling. 'I know what a brokerage is. Most of them still would've taken the K-Trust buyout and left him in the mud.'",
+            "Okafor's mouth twitches without smiling. “I know what a brokerage is. Most of them still would've taken the K-Trust buyout and left him in the mud.”",
           nextBeatId: 'droz_b8_bay2_recruit',
         },
         {
           id: 'droz_b7_ask_survey',
           actionTag: 'OBSERVE',
-          label: 'Ask what K-Trust and Helios are really moving under Sector 05 and 06.',
-          subtext: 'Meets Ruth Okafor (unlocks Codex) · Early intel on OP-1C',
+          label: 'ASK WHAT K-TRUST & HELIOS ARE MOVING',
+          subtext: 'Meets Ruth Okafor (unlocks Codex) · Early intel on Sector 06',
           risky: false,
           tactic: 'dialogue',
           setFlags: ['okafor_met', 'okafor_warned_sector06'],
           resolutionSpeaker: 'OKAFOR',
           resolutionLines: {
-            CRIT: "Okafor steps closer out of the wind. 'My switchmen in Sector 06 are melting boot soles off the rail ties. Helios is pushing something way too hot through an unlicensed ash-pipe down there. Tell Gunther to think twice before he bids it.'",
+            CRIT: "Okafor steps closer out of the wind. “My switchmen in Sector 06 are melting boot soles off the rail ties. Helios is pushing something way too hot through an unlicensed ash-pipe down there. Tell Gunther to think twice before he bids it.”",
             SUCCESS:
-              "Okafor steps closer out of the wind. 'My switchmen in Sector 06 are melting boot soles off the rail ties. Helios is pushing something way too hot through an unlicensed ash-pipe down there. Tell Gunther to think twice before he bids it.'",
+              "Okafor steps closer out of the wind. “My switchmen in Sector 06 are melting boot soles off the rail ties. Helios is pushing something way too hot through an unlicensed ash-pipe down there. Tell Gunther to think twice before he bids it.”",
             PARTIAL:
-              "Okafor steps closer out of the wind. 'My switchmen in Sector 06 are melting boot soles off the rail ties. Helios is pushing something way too hot through an unlicensed ash-pipe down there. Tell Gunther to think twice before he bids it.'",
-            FAIL: "Okafor steps closer out of the wind. 'My switchmen in Sector 06 are melting boot soles off the rail ties. Helios is pushing something way too hot through an unlicensed ash-pipe down there. Tell Gunther to think twice before he bids it.'",
+              "Okafor steps closer out of the wind. “My switchmen in Sector 06 are melting boot soles off the rail ties. Helios is pushing something way too hot through an unlicensed ash-pipe down there. Tell Gunther to think twice before he bids it.”",
+            FAIL: "Okafor steps closer out of the wind. “My switchmen in Sector 06 are melting boot soles off the rail ties. Helios is pushing something way too hot through an unlicensed ash-pipe down there. Tell Gunther to think twice before he bids it.”",
           },
           nonRiskyResolutionLine:
-            "Okafor steps closer out of the wind. 'My switchmen in Sector 06 are melting boot soles off the rail ties. Helios is pushing something way too hot through an unlicensed ash-pipe down there. Tell Gunther to think twice before he bids it.'",
+            "Okafor steps closer out of the wind. “My switchmen in Sector 06 are melting boot soles off the rail ties. Helios is pushing something way too hot through an unlicensed ash-pipe down there. Tell Gunther to think twice before he bids it.”",
           nextBeatId: 'droz_b8_bay2_recruit',
         },
       ],
@@ -909,19 +909,19 @@ export const INTRO_DROZ: SortieScript = {
       location: 'BAY 2 // MORNING',
       title: 'ANVIL-4 ON THE SHEET',
       imageSrc: HANGAR_IMG,
-      imageAlt: 'ANVIL-4 standing beneath sodium lamps inside Bay 2 hangar',
+      imageAlt: 'ANVIL-4 standing beneath sodium lamps inside Bay 2',
       imageOrientation: 'landscape',
       imageBadge: 'RECRUIT',
       narration: [
-        "Inside Bay 2, sodium lamps buzz over wet concrete as Droz climbs down ANVIL-4's boarding ladder with a greasy wrench in one hand. Before shaking anyone's hand, he taps the bay's steel deck plate twice with his boot heel to test the weld seam beneath it.",
-        'Gunther slides a fresh roster line across the counter. For the first time since you signed on, Bay 2 has real Heavy tonnage standing in the shadows.',
+        "Inside Bay 2, sodium lamps buzz over wet concrete as ANVIL-4 towers in the shadows beside the smaller rigs. Droz climbs down the boarding ladder with a greasy wrench in one hand, and before shaking anyone's hand he taps the bay's steel deck plate twice with his boot heel to test the weld seam beneath it.",
+        'Gunther slides a fresh roster line across the counter. For the first time since you signed on, Bay 2 has fifty-four tons of Heavy iron standing on the floor.',
       ],
       dialogue: [
         {
           speaker: 'DROZ',
           name: 'Piotr Droz',
           callsign: 'ANVIL-4',
-          text: "Floor holds. Left knee needs a seal kit and two hours with a torch, then she walks. You didn't leave me in that hole, {name}.",
+          text: "Floor holds. Left knee needs a seal kit and two hours with a torch, then ANVIL-4 walks. My own broker cut my comms and left me nine hours in that hole. You didn't, {name}.",
         },
         {
           speaker: 'GUNTHER_WEST',
@@ -934,7 +934,7 @@ export const INTRO_DROZ: SortieScript = {
         {
           id: 'droz_b8_finish',
           actionTag: 'BRIEFING',
-          label: 'Welcome Droz to Bay 2 and head for War Room debrief.',
+          label: 'WELCOME DROZ TO BAY 2',
           subtext: 'Recruits Piotr Droz (ANVIL-4) · Unlocks Roster, Codex, Squad Pair & Bay Talk',
           risky: false,
           tactic: 'dialogue',
@@ -943,15 +943,15 @@ export const INTRO_DROZ: SortieScript = {
           victoryOnFinish: true,
           resolutionSpeaker: 'DROZ',
           resolutionLines: {
-            CRIT: "Droz chalks his frame's gross weight beside Bay 2's winch hook. 'Fifty-four tons biped, fifty-five-four on quads. Don't let anyone stack crates over my drain line.'",
+            CRIT: "Droz chalks his frame's gross weight beside Bay 2's winch hook. “Fifty-four tons biped, fifty-five-four on quads. Don't let anyone stack crates over my drain line.”",
             SUCCESS:
-              "Droz chalks his frame's gross weight beside Bay 2's winch hook. 'Fifty-four tons biped, fifty-five-four on quads. Don't let anyone stack crates over my drain line.'",
+              "Droz chalks his frame's gross weight beside Bay 2's winch hook. “Fifty-four tons biped, fifty-five-four on quads. Don't let anyone stack crates over my drain line.”",
             PARTIAL:
-              "Droz chalks his frame's gross weight beside Bay 2's winch hook. 'Fifty-four tons biped, fifty-five-four on quads. Don't let anyone stack crates over my drain line.'",
-            FAIL: "Droz chalks his frame's gross weight beside Bay 2's winch hook. 'Fifty-four tons biped, fifty-five-four on quads. Don't let anyone stack crates over my drain line.'",
+              "Droz chalks his frame's gross weight beside Bay 2's winch hook. “Fifty-four tons biped, fifty-five-four on quads. Don't let anyone stack crates over my drain line.”",
+            FAIL: "Droz chalks his frame's gross weight beside Bay 2's winch hook. “Fifty-four tons biped, fifty-five-four on quads. Don't let anyone stack crates over my drain line.”",
           },
           nonRiskyResolutionLine:
-            "Droz chalks his frame's gross weight beside Bay 2's winch hook. 'Fifty-four tons biped, fifty-five-four on quads. Don't let anyone stack crates over my drain line.'",
+            "Droz chalks his frame's gross weight beside Bay 2's winch hook. “Fifty-four tons biped, fifty-five-four on quads. Don't let anyone stack crates over my drain line.”",
           nextBeatId: null,
         },
       ],

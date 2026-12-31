@@ -44,10 +44,14 @@ export function getClosingReplies(
   flags: Record<string, boolean>,
   seed: string
 ): ClosingReplyOption[] {
+  if (outcome === 'KIA') return [];
+
   const group = getOutcomeGroup(outcome);
-  const contractPool = (CONTRACT_CLOSING_REPLIES[contractId]?.[group] ?? []).filter((opt) =>
+  const contractEligible = (CONTRACT_CLOSING_REPLIES[contractId]?.[group] ?? []).filter((opt) =>
     isOptionEligible(opt, flags)
   );
+  const contractFlaggedPool = contractEligible.filter((opt) => Boolean(opt.requiresFlag));
+  const contractBasePool = contractEligible.filter((opt) => !opt.requiresFlag);
   const genericPool = (GENERIC_CLOSING_REPLIES[group] ?? []).filter((opt) =>
     isOptionEligible(opt, flags)
   );
@@ -57,7 +61,12 @@ export function getClosingReplies(
   for (const tone of TONE_ORDER) {
     const choice =
       pickForTone(
-        contractPool.filter((opt) => opt.flag === tone),
+        contractFlaggedPool.filter((opt) => opt.flag === tone),
+        seed,
+        tone
+      ) ??
+      pickForTone(
+        contractBasePool.filter((opt) => opt.flag === tone),
         seed,
         tone
       ) ??

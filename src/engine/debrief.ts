@@ -302,7 +302,8 @@ export function buildWarRoomDebrief(
     { ...campaign.storyFlags, ...snapshot.pendingFlags },
     settlementKey
   );
-  const closingReplyId: ClosingReplyId | null = snapshot.debrief?.closingReplyId ?? null;
+  const closingReplyId: ClosingReplyId | null =
+    outcome === 'KIA' ? null : (snapshot.debrief?.closingReplyId ?? null);
   const closingReply = closingReplyId ? findClosingReplyById(closingReplyId) : null;
 
   return {

@@ -321,76 +321,86 @@ export function WarRoomDebriefScreen() {
           </div>
         </section>
 
-        {/* Panel D: Closing Reply */}
-        <section
-          aria-label="Closing response"
-          className="mt-4 rounded-sm border border-[#4E5B45] bg-[#151914] p-4"
-        >
-          <div className="border-b border-[#343B32] pb-2">
-            <h2 className="font-stencil text-sm font-bold tracking-[0.14em] text-[#D69A3A]">
-              YOUR RESPONSE
-            </h2>
-          </div>
-
-          <div className="mt-3 space-y-2">
-            {debrief.closingOptions.map((option) => {
-              const isSelected = debrief.closingReplyId === option.id;
-              const isLockedOut = hasReplied && !isSelected;
-
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  disabled={hasReplied}
-                  onClick={() => submitClosingReply(option.id)}
-                  className={`min-h-[52px] w-full rounded-sm border px-3.5 py-2.5 text-left transition-colors ${
-                    isSelected
-                      ? 'border-[#D69A3A] bg-[#2D3628]'
-                      : isLockedOut
-                        ? 'cursor-not-allowed border-[#343B32] bg-[#151914] opacity-45'
-                        : 'border-[#4E5B45] bg-[#1F251C] hover:border-[#D69A3A] hover:bg-[#2D3628]'
-                  }`}
-                >
-                  <div className="font-stencil text-xs font-bold tracking-[0.12em] text-[#D69A3A]">
-                    {option.label}
-                  </div>
-                  <p className="mt-0.5 text-xs leading-snug text-[#D8D7C8]">
-                    {fillPlayerPronouns(option.playerLine, activeCampaign.playerSex, playerName)}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-
-          {pickedReply ? (
-            <div className="mt-3 rounded-sm border border-[#7DA36B]/60 bg-[#1F251C] p-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-stencil text-xs font-bold tracking-[0.1em] text-[#7DA36B]">
-                  {pickedReply.speakerName}
-                </span>
-                <span className="tabular-telemetry text-[10px] text-[#8C9187]">
-                  {pickedReply.speakerCallsign}
-                </span>
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#D8D7C8]">
-                {fillPlayerPronouns(pickedReply.replyText, activeCampaign.playerSex, playerName)}
-              </p>
-            </div>
-          ) : null}
-
+        {/* Panel D: Closing Reply (omitted on KIA) */}
+        {debrief.outcome === 'KIA' ? (
           <button
             type="button"
-            disabled={!hasReplied}
             onClick={completeDebriefToHangar}
-            className={`mt-4 min-h-[50px] w-full rounded-sm border px-4 font-stencil text-base font-bold tracking-[0.12em] transition-opacity ${
-              hasReplied
-                ? 'border-[#D69A3A] bg-[#D69A3A] text-[#0E110E] hover:opacity-90'
-                : 'cursor-not-allowed border-[#343B32] bg-[#1F251C] text-[#8C9187] opacity-65'
-            }`}
+            className="mt-4 min-h-[50px] w-full rounded-sm border border-[#D69A3A] bg-[#D69A3A] px-4 font-stencil text-base font-bold tracking-[0.12em] text-[#0E110E] transition-opacity hover:opacity-90"
           >
             RETURN TO BAY 2
           </button>
-        </section>
+        ) : (
+          <section
+            aria-label="Closing response"
+            className="mt-4 rounded-sm border border-[#4E5B45] bg-[#151914] p-4"
+          >
+            <div className="border-b border-[#343B32] pb-2">
+              <h2 className="font-stencil text-sm font-bold tracking-[0.14em] text-[#D69A3A]">
+                YOUR RESPONSE
+              </h2>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {debrief.closingOptions.map((option) => {
+                const isSelected = debrief.closingReplyId === option.id;
+                const isLockedOut = hasReplied && !isSelected;
+
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    disabled={hasReplied}
+                    onClick={() => submitClosingReply(option.id)}
+                    className={`min-h-[52px] w-full rounded-sm border px-3.5 py-2.5 text-left transition-colors ${
+                      isSelected
+                        ? 'border-[#D69A3A] bg-[#2D3628]'
+                        : isLockedOut
+                          ? 'cursor-not-allowed border-[#343B32] bg-[#151914] opacity-45'
+                          : 'border-[#4E5B45] bg-[#1F251C] hover:border-[#D69A3A] hover:bg-[#2D3628]'
+                    }`}
+                  >
+                    <div className="font-stencil text-xs font-bold tracking-[0.12em] text-[#D69A3A]">
+                      {option.label}
+                    </div>
+                    <p className="mt-0.5 text-xs leading-snug text-[#D8D7C8]">
+                      {fillPlayerPronouns(option.playerLine, activeCampaign.playerSex, playerName)}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            {pickedReply ? (
+              <div className="mt-3 rounded-sm border border-[#7DA36B]/60 bg-[#1F251C] p-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="font-stencil text-xs font-bold tracking-[0.1em] text-[#7DA36B]">
+                    {pickedReply.speakerName}
+                  </span>
+                  <span className="tabular-telemetry text-[10px] text-[#8C9187]">
+                    {pickedReply.speakerCallsign}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#D8D7C8]">
+                  {fillPlayerPronouns(pickedReply.replyText, activeCampaign.playerSex, playerName)}
+                </p>
+              </div>
+            ) : null}
+
+            <button
+              type="button"
+              disabled={!hasReplied}
+              onClick={completeDebriefToHangar}
+              className={`mt-4 min-h-[50px] w-full rounded-sm border px-4 font-stencil text-base font-bold tracking-[0.12em] transition-opacity ${
+                hasReplied
+                  ? 'border-[#D69A3A] bg-[#D69A3A] text-[#0E110E] hover:opacity-90'
+                  : 'cursor-not-allowed border-[#343B32] bg-[#1F251C] text-[#8C9187] opacity-65'
+              }`}
+            >
+              RETURN TO BAY 2
+            </button>
+          </section>
+        )}
       </main>
 
       <PauseModal
