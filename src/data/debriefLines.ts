@@ -6,8 +6,8 @@ export const CLOSING_REPLIES: ClosingReplyOption[] = [
     label: 'CREW FIRST',
     playerLine: "Everybody walked back in. That's all I care about.",
     speaker: 'ROSSI',
-    speakerName: 'Sgt. John Rossi',
-    speakerCallsign: 'ROSSI-02',
+    speakerName: 'John Ross',
+    speakerCallsign: 'ROSS-02',
     replyText: 'Good. Go lie down.',
     flag: 'wr_crew_first',
   },
@@ -123,7 +123,7 @@ export const PILOT_DEBRIEF_LINES: Record<CombatPilotId, VariantSet> = {
   teague: {
     victory: [
       "Told you we'd roll them. Somebody owes me a drink.",
-      "That one shot just grazed my shoulder—thought I was cooked for a second. Rossi, you're helping me pull panels tomorrow.",
+      "That one shot just grazed my shoulder—thought I was cooked for a second. Ross, you're helping me pull panels tomorrow.",
       'Not bad, rookie. Next time let me take point so we finish before midnight.',
     ],
     retreatOrEject: [
@@ -131,12 +131,12 @@ export const PILOT_DEBRIEF_LINES: Record<CombatPilotId, VariantSet> = {
       "Screw the ticket. I saw your left side go dark and my stomach dropped. Glad you're here, rookie.",
     ],
     kia: [
-      "Pass the bottle, Rossi. I can't look at that empty rack.",
+      "Pass the bottle, Ross. I can't look at that empty rack.",
     ],
     byContract: {
       OP_1A: {
         VICTORY:
-          "I would have had Rourke if you two had done anything to draw his fire. Rossi, you never wanna play rough! Rourke wouldn't be so big and bad with a pile spike to the face.",
+          "I would have had Rourke if you two had done anything to draw his fire. Ross, you never wanna play rough! Rourke wouldn't be so big and bad with a pile spike to the face.",
       },
     },
     byFlag: {

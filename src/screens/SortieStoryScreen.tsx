@@ -29,7 +29,7 @@ import { CombatHud } from '../components/hud/CombatHud';
 import { OpticsScreenFrame } from '../components/hud/OpticsScreenFrame';
 import { WarRoomDebriefScreen } from './WarRoomDebriefScreen';
 import type { WeaponFireMode } from '../types/combat';
-import type { ChoiceOption, OddsTier, SpeakerId } from '../types/story';
+import type { ChoiceOption, OddsTier, SortieBeat, SpeakerId } from '../types/story';
 
 function oddsBadgeStyle(tier: OddsTier): string {
   if (tier === 'LIKELY') {
@@ -60,6 +60,18 @@ function isBraceChoice(choice: ChoiceOption): boolean {
 
 function softenBraceText(text: string): string {
   return text.replace(/\bBracing\b/g, 'Holding').replace(/\bbracing\b/g, 'holding').replace(/\bBrace\b/g, 'Hold').replace(/\bbrace\b/g, 'hold');
+}
+
+function isDirectCombatActionAllowed(beat: SortieBeat, choices: ChoiceOption[]): boolean {
+  if (!beat.contacts || beat.contacts.length === 0) return false;
+  if (beat.imageBadge === 'EXFIL' || /extract|exfil|disengage/i.test(beat.id)) return false;
+  if (choices.length === 0) return false;
+  if (!choices.some((c) => c.risky)) return false;
+  if (!choices.some((c) => isAttackChoice(c))) return false;
+  if (choices.some((c) => c.actionTag === 'STEALTH' && Boolean(c.setFlags?.length))) return false;
+  if (choices.every((c) => Boolean(c.setFlags?.length || c.outcomeFlags || c.respectDelta))) return false;
+  if (choices.some((c) => Boolean(c.setFlags?.length)) && choices.some((c) => Boolean(c.respectDelta))) return false;
+  return true;
 }
 
 export function SortieStoryScreen() {
@@ -185,7 +197,7 @@ export function SortieStoryScreen() {
   }
 
   const directWeaponChoices: ChoiceOption[] = [];
-  if (showCombatHud) {
+  if (showCombatHud && isDirectCombatActionAllowed(beat, filteredBeatChoices)) {
     const existingChoices = [...filteredBeatChoices, ...dryWeaponChoices];
     const hasDedicatedMelee = existingChoices.some(
       (c) => c.fireKind === 'MELEE' || c.actionTag === 'MELEE' || c.tactic === 'melee'
@@ -725,7 +737,7 @@ export function SortieStoryScreen() {
         returnNote={
           isFinished
             ? isCrewScene
-              ? 'Records this Bay 2 scene and returns to the hangar.'
+              ? 'Records this Bay 2 scene and returns to the Bay.'
               : 'Opens the Bay 2 War Room debrief to settle payout, repairs, refill, and points.'
             : undefined
         }

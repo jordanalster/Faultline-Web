@@ -65,8 +65,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Stay on my forty-meter spacing. If the pipe's running hot, your radiator won't bleed heat fast down there.",
         },
       ],
@@ -140,12 +140,12 @@ export const OP_1C_ASHPIPE: SortieScript = {
           speaker: 'TIG',
           name: "Teague 'Tig'",
           callsign: 'TIG-09',
-          text: 'Rossi, I can barely see your tail lights twenty meters out. Whole trench tastes like a dead battery.',
+          text: 'Ross, I can barely see your tail lights twenty meters out. Whole trench tastes like a dead battery.',
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Keep your voice flat and your thrusters off unless I call it. Something's scraping metal down by the first culvert.",
         },
       ],
@@ -188,7 +188,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           resolutionLines: {
             CRIT: "Priya catches three fiber-optic spool reflections inside the east drain before they launch. 'Culvert two—drones stacked inside!'",
             SUCCESS:
-              "The acoustic return paints the drainage grating clearly, giving Rossi's PDAT turrets a clean firing arc.",
+              "The acoustic return paints the drainage grating clearly, giving Ross's PDAT turrets a clean firing arc.",
             PARTIAL:
               'The ping marks the culvert, though sulfur static scrambles half the return and warns whatever is downrange.',
             FAIL: "Feedback screams through your headset and alerts the ambush nest a full second before you're ready.",
@@ -198,7 +198,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
         {
           id: 'op1c_b1_pace_center',
           actionTag: 'BRACE',
-          label: "Hold center silt behind Rossi's twin amber optics, weapons raised.",
+          label: "Hold center silt behind Ross's twin amber optics, weapons raised.",
           subtext: 'Reflexes · Ready for sudden contact',
           risky: true,
           stat: 'reflexes',
@@ -208,7 +208,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           failDeltas: { hull: -8, heat: 12, stability: -10 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "You lock onto Rossi's forty-meter pace without drifting an inch; your crosshairs are already tracking the culvert lip when the grating blows.",
+            CRIT: "You lock onto Ross's forty-meter pace without drifting an inch; your crosshairs are already tracking the culvert lip when the grating blows.",
             SUCCESS:
               'Solid footing in the center silt keeps your frame balanced and ready for the first rush.',
             PARTIAL:
@@ -238,13 +238,13 @@ export const OP_1C_ASHPIPE: SortieScript = {
       entryLogLine: 'THREE tethered FPV kamikaze drones emerging from east culvert!',
       narration: [
         "The rusted grate on the east drainage culvert pops outward and three tethered FPV kamikaze drones spill into the yellow fog, their trailing fiber-optic spools glinting like wet spiderwebs. They don't carry guns—just shaped charges strapped to cheap plastic frames diving straight for your head-optic mast.",
-        "Inside your cab, the muffled thump of Rossi's twin PDAT turrets starts chewing the air above your left shoulder as the lead drone banks hard through the steam.",
+        "Inside your cab, the muffled thump of Ross's twin PDAT turrets starts chewing the air above your left shoulder as the lead drone banks hard through the steam.",
       ],
       dialogue: [
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Three on wire! My PDAT's taking the high pair—watch the low skinner hugging the pipe!",
         },
         {
@@ -258,8 +258,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
         {
           id: 'op1c_b2_pdat_hold',
           actionTag: 'BRACE',
-          label: "Hold tight on Rossi's PDAT umbrella and angle your shoulder slab.",
-          subtext: "Nerve · Lets Rossi's twin PDATs shred the dive · Low ammo use",
+          label: "Hold tight on Ross's PDAT umbrella and angle your shoulder slab.",
+          subtext: "Nerve · Lets Ross's twin PDATs shred the dive · Low ammo use",
           risky: true,
           stat: 'nerve',
           baseProfile: 'disciplined',
@@ -268,7 +268,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           failDeltas: { hull: -9, heat: 10, stability: -8 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Rossi's twin turrets bark in crisp bursts and turn all three tethered drones into wet sparks twenty meters out. Not a scratch on your optics.",
+            CRIT: "Ross's twin turrets bark in crisp bursts and turn all three tethered drones into wet sparks twenty meters out. Not a scratch on your optics.",
             SUCCESS:
               'Two drones disintegrate in mid-air and the third bounces harmlessly off your angled shoulder plate.',
             PARTIAL:
@@ -294,7 +294,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           resolutionLines: {
             CRIT: 'Inside the torso, your cannon thumps like a hammer on an oil drum. Dashed tracers detonate the third drone inside the concrete mouth, collapsing the nest.',
             SUCCESS:
-              "Your burst clips the low skinner cleanly while Rossi's PDAT sweeps the upper pair out of the fog.",
+              "Your burst clips the low skinner cleanly while Ross's PDAT sweeps the upper pair out of the fog.",
             PARTIAL:
               'You pop the lead drone, but its blast wave splashes hot sulfur mud across your forward camera lenses.',
             FAIL: 'Your burst chews empty concrete while the low drone slams straight into your forearm guard.',
@@ -316,7 +316,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           failDeltas: { hull: -10, heat: 20, stability: -12 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: 'Orange exhaust flares through the yellow mist as you sidestep clean; the drone buries its charge in empty silt and Rossi clears the rest.',
+            CRIT: 'Orange exhaust flares through the yellow mist as you sidestep clean; the drone buries its charge in empty silt and Ross clears the rest.',
             SUCCESS:
               'You clear the blast cone cleanly, though your heat gauge jumps from the ambient trench warmth.',
             PARTIAL:
@@ -356,8 +356,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: 'Your call, Burner. Clear sightlines or cool iron.',
         },
       ],
@@ -366,7 +366,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           id: 'op1c_b3_vent',
           actionTag: 'PRIMARY',
           label: 'Shoot the relief collar to blow the sulfur fog clear.',
-          subtext: 'Gunnery · Sets 1c_vented_pipe · Clear optics, steep heat spike',
+          subtext: 'Gunnery · Vent the pipe · Clear optics, steep heat spike',
           risky: true,
           stat: 'gunnery',
           baseProfile: 'standard',
@@ -424,7 +424,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           resolutionLines: {
             CRIT: 'You count their flat ninety-second patrol cycle down to the second and mark the exact dead gap on the crew net.',
             SUCCESS:
-              'Their mechanical sensor hoods turn in predictable notches, giving you and Rossi the opening shot.',
+              'Their mechanical sensor hoods turn in predictable notches, giving you and Ross the opening shot.',
             PARTIAL:
               "You read the lead walker's rhythm, though the second warden catches your silhouette with a glancing burst.",
             FAIL: 'Thermal wash off the pipe masks the second walker completely until its 25mm tracers rake your shoulder.',
@@ -456,8 +456,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
       dialogue: [
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Automated drums can't adapt once you break a knee joint. Put lead low and don't trade straight-up in the steam!",
         },
         {
@@ -511,7 +511,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           resolutionLines: {
             CRIT: "You skate past the optical drum's slow traverse and punch straight through the unarmored rear vents—the warden locks up in a shower of black oil.",
             SUCCESS:
-              'Your flank forces the walker into a slow pivot, letting you and Rossi tear its back plate open.',
+              'Your flank forces the walker into a slow pivot, letting you and Ross tear its back plate open.',
             PARTIAL:
               'You wreck the lead drum, but running thrusters next to the hot pipe pushes your cab dangerously warm.',
             FAIL: 'The second warden tracks your orange exhaust plume and hammers your flank with 25mm rounds mid-dash.',
@@ -535,7 +535,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           resolutionLines: {
             CRIT: "Measured bursts chew through the lead warden's optic housing while keeping your radiator well below redline.",
             SUCCESS:
-              'You and Rossi pin both automated walkers in a clean crossfire until the first one collapses.',
+              'You and Ross pin both automated walkers in a clean crossfire until the first one collapses.',
             PARTIAL:
               'Your brace holds, though 25mm splinters chip concrete and steel across your shoulder guard.',
             FAIL: 'Overlapping bursts from both drums force you behind the stanchion with bruised armor.',
@@ -562,7 +562,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
       entryLogLine: 'MAYDAY: Crust gave way! TIG-09 ten meters down in a slag sinkhole!',
       narration: [
         "A hollow crack splits the north shelf. The thin sulfur crust shears out from under Tig's rig, and TIG-09 slides ten meters down into a steaming slag sinkhole with sparks spitting from her jammed left thruster baffle. Above the pit, the second Helios pipe-warden pivots its twin 25mm barrels straight down toward her trapped frame.",
-        "Forty meters south, Rossi is pinned behind a cracked concrete saddle taking sustained bursts from the same warden's flank arc. You cannot reach both lanes at once.",
+        "Forty meters south, Ross is pinned behind a cracked concrete saddle taking sustained bursts from the same warden's flank arc. You cannot reach both lanes at once.",
       ],
       dialogue: [
         {
@@ -573,8 +573,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Hold spacing, Burner! If you burn thrusters across that open gap you'll light up the whole trench—stay on the pipe and I'll walk fire onto its drum!",
         },
       ],
@@ -584,7 +584,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           actionTag: 'THRUSTER',
           label: 'Burst across the sinkhole gap to kill the warden and pull Tig out.',
           subtext:
-            'Reflexes · Orange thruster soot gives away your flank · Saves Tig (Tig +2, Rossi -1)',
+            'Reflexes · Orange thruster soot gives away your flank · Saves Tig (Tig +2, Ross -1)',
           risky: true,
           stat: 'reflexes',
           baseProfile: 'aggressive',
@@ -603,7 +603,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
             SUCCESS:
               'You break formation, wreck the warden over the pit lip, and drag TIG-09 back onto solid rock while your heat gauge screams.',
             PARTIAL:
-              'You fell the warden before it can fire down into the hole, though your reckless burst leaves your radiator glowing and Rossi cursing on the net.',
+              'You fell the warden before it can fire down into the hole, though your reckless burst leaves your radiator glowing and Ross cursing on the net.',
             FAIL: 'Your dash eats a heavy 25mm burst across the ribs before you finish the walker and haul Tig clear.',
           },
           nextBeatId: 'op1c_b6_ridge_silhouette',
@@ -611,9 +611,9 @@ export const OP_1C_ASHPIPE: SortieScript = {
         {
           id: 'op1c_b5_hold_rossi',
           actionTag: 'STEALTH',
-          label: "Kill thrusters and creep along the hot pipe to hold Rossi's firing line.",
+          label: "Kill thrusters and creep along the hot pipe to hold Ross's firing line.",
           subtext:
-            'Thermal Discipline · Keeps spacing & cool heat · Tig climbs out bruised (Rossi +2, Tig -1)',
+            'Thermal Discipline · Keeps spacing & cool heat · Tig climbs out bruised (Ross +2, Tig -1)',
           risky: true,
           stat: 'thermalDiscipline',
           baseProfile: 'disciplined',
@@ -626,12 +626,12 @@ export const OP_1C_ASHPIPE: SortieScript = {
           respectDelta: { rossi: 2, tig: -1 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: 'You stay dead quiet along the iron cradle and catch the warden clean in a crossfire with Rossi. It folds into the silt before firing down; Tig scrambles out cursing.',
+            CRIT: 'You stay dead quiet along the iron cradle and catch the warden clean in a crossfire with Ross. It folds into the silt before firing down; Tig scrambles out cursing.',
             SUCCESS:
               "Disciplined crossfire scraps the second warden without lighting up the trench, though Tig's rig takes slag burns climbing free alone.",
             PARTIAL:
-              'You and Rossi break the walker, but Tig takes a glancing 25mm burst in the pit before dragging herself onto the lip.',
-            FAIL: "The warden's return fire pins both you and Rossi for three long seconds while Tig claws out of the slag on redline thrusters.",
+              'You and Ross break the walker, but Tig takes a glancing 25mm burst in the pit before dragging herself onto the lip.',
+            FAIL: "The warden's return fire pins both you and Ross for three long seconds while Tig claws out of the slag on redline thrusters.",
           },
           nextBeatId: 'op1c_b6_ridge_silhouette',
         },
@@ -655,7 +655,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           respectDelta: { tig: 2 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: "Your rig skates flat over the boiling fissure in two clean seconds and shears the warden's sensor drum off its collar. Tig hauls herself over the lip, breathing hard. 'Christ, Burner—thought I was cooked. Don't tell Rossi I said thanks.'",
+            CRIT: "Your rig skates flat over the boiling fissure in two clean seconds and shears the warden's sensor drum off its collar. Tig hauls herself over the lip, breathing hard. 'Christ, Burner—thought I was cooked. Don't tell Ross I said thanks.'",
             SUCCESS:
               'Clean horizontal skip-hop puts you right over the rim in time to scrap the walker before it shoots.',
             PARTIAL:
@@ -699,7 +699,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
             },
             {
               flag: '1c_held_hale_line',
-              text: "You held your sergeant's line and let the Scout eat slag to stay alive. Cold math. John Rossi taught you fast.",
+              text: "You held Ross's line and let the Scout eat slag to stay alive. Cold math. John Ross taught you fast.",
             },
           ],
         },
@@ -719,8 +719,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Burner, ease off the trigger—now. That's Rourke. Don't give him an excuse.",
         },
       ],
@@ -750,7 +750,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           id: 'op1c_b6_reckless_charge',
           actionTag: 'THRUSTER',
           label: "Burn straight up the sulfur scree—don't give him the high ground.",
-          subtext: 'Reckless charge · +12 heat entering the 3-beat duel · Tig +1, Rossi -1',
+          subtext: 'Reckless charge · +12 heat entering the 3-beat duel · Tig +1, Ross -1',
           risky: false,
           tactic: 'flank',
           deltas: { heat: 12 },
@@ -773,7 +773,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           id: 'op1c_b6_let_walk',
           actionTag: 'DISCIPLINE',
           label: "Hold fire and demand why Helios's coolant pipe is running forty degrees hot.",
-          subtext: "Avoids the duel · Sets 1c_let_rourke_walk · Hear Rourke's warning",
+          subtext: 'Avoids the duel · Let Rourke walk · Hear his warning',
           risky: false,
           tactic: 'dialogue',
           setFlags: ['1c_let_rourke_walk'],
@@ -916,8 +916,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
       dialogue: [
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Burner—left, your left! He's circling your dead side, give me two seconds to get an angle—",
         },
         {
@@ -928,8 +928,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Don't listen to him—keep your chest square, Burner!",
         },
       ],
@@ -962,7 +962,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           id: 'op1c_b8_wingman_cross',
           actionTag: 'COMMS',
           label: "Pivot hard right to drag ASHHOUND into your wingmen's crossfire.",
-          subtext: 'Reflexes · Uses Rossi/Tig/Droz cover to break his circling',
+          subtext: "Reflexes · Uses Ross and Tig's cover to break his circling",
           risky: true,
           stat: 'reflexes',
           baseProfile: 'standard',
@@ -972,11 +972,11 @@ export const OP_1C_ASHPIPE: SortieScript = {
           failDeltas: { hull: -12, heat: 14, stability: -10 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Rossi's rotary tracers slash straight across Rourke's left flank, forcing ASHHOUND to halt his circle and raise his shield arm.",
+            CRIT: "Ross's rotary tracers slash straight across Rourke's left flank, forcing ASHHOUND to halt his circle and raise his shield arm.",
             SUCCESS:
               "Your wingmen's crossfire breaks Rourke's rhythm before he can finish your knee joint.",
             PARTIAL:
-              "Rossi drives him back, though on the way out Rourke clips your cooling louvers and steam hisses off the flank. You flinch at the sound, then check the heat gauge and find it still climbing slowly. A hand's width over and that round would have gone into the torso.",
+              "Ross drives him back, though on the way out Rourke clips your cooling louvers and steam hisses off the flank. You flinch at the sound, then check the heat gauge and find it still climbing slowly. A hand's width over and that round would have gone into the torso.",
             FAIL: 'Rourke reads the trap before you finish pivoting and puts a dart into your exposed flank. The frame lurches sideways, alarms shriek, and the side screens go dark while you fight to bring the rig back around.',
           },
           nextBeatId: 'op1c_b9_rourke_verdict',
@@ -1024,7 +1024,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
       entryLogLine: 'Final exchange. Knee actuator warning amber; backup cams holding.',
       narration: [
         "Both frames stand thirty meters apart in swirling yellow haze, heat shimmering off scarred armor. Rourke's railgun capacitor winds up for one decisive shot aimed squarely at your lower leg joint—the exact hit that ends a sortie without killing the driver.",
-        "Every warning lamp on your left panel glows amber. You can stake your hull on holding a draw against a ten-year Pilot, or execute a controlled fighting pull-back behind Rossi's screen before he cripples your frame completely.",
+        "Every warning lamp on your left panel glows amber. You can stake your hull on holding a draw against a ten-year Pilot, or execute a controlled fighting pull-back behind Ross's screen before he cripples your frame completely.",
       ],
       dialogue: [
         {
@@ -1035,8 +1035,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Burner, forget pride! If that armor's cracked, get behind me—now!",
         },
       ],
@@ -1046,7 +1046,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           actionTag: 'PRIMARY',
           label: 'Stand your ground through the static and trade dead-center for a draw.',
           subtext:
-            "Gunnery · Long shot · Holding earns Rourke's respect (1c_held_rourke); failing hurts",
+            "Gunnery · Long shot · Holding earns Rourke's respect; failing hurts",
           risky: true,
           stat: 'gunnery',
           baseProfile: 'aggressive',
@@ -1056,6 +1056,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           deltas: { heat: 14, enemyProgress: 22 },
           failDeltas: { hull: -18, heat: 18, stability: -16 },
           setFlags: ['1c_held_rourke'],
+          flagsOnSuccessOnly: true,
           respectDelta: { rossi: 2, tig: 2 },
           resolutionSpeaker: 'ASHHOUND',
           resolutionLines: {
@@ -1071,8 +1072,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
         {
           id: 'op1c_b9_fighting_withdraw',
           actionTag: 'DISCIPLINE',
-          label: "Execute a controlled fighting withdrawal behind Rossi's smoke and PDAT screen.",
-          subtext: 'Survivable loss (1c_lost_to_rourke) · Limits repair bill · Rossi +respect',
+          label: "Execute a controlled fighting withdrawal behind Ross's smoke and PDAT screen.",
+          subtext: 'Survivable loss · Limits repair bill · Ross +respect',
           risky: false,
           tactic: 'dialogue',
           deltas: { hull: -8, heat: -4 },
@@ -1080,13 +1081,13 @@ export const OP_1C_ASHPIPE: SortieScript = {
           respectDelta: { rossi: 1 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "You fall back behind Rossi's cover, alarms still howling in your ears.",
-            SUCCESS: "You fall back behind Rossi's cover, alarms still howling in your ears.",
-            PARTIAL: "You fall back behind Rossi's cover, alarms still howling in your ears.",
-            FAIL: "You fall back behind Rossi's cover, alarms still howling in your ears.",
+            CRIT: "You fall back behind Ross's cover, alarms still howling in your ears.",
+            SUCCESS: "You fall back behind Ross's cover, alarms still howling in your ears.",
+            PARTIAL: "You fall back behind Ross's cover, alarms still howling in your ears.",
+            FAIL: "You fall back behind Ross's cover, alarms still howling in your ears.",
           },
           nonRiskyResolutionLine:
-            "Rourke's last dart clips your shin as you clear Rossi's flank. Your helmet cracks back against the headrest hard enough to taste copper, and the leg warnings flash amber, but the torso holds. 'Good call,' Rossi mutters. 'You're still walking.'",
+            "Rourke's last dart clips your shin as you clear Ross's flank. Your helmet cracks back against the headrest hard enough to taste copper, and the leg warnings flash amber, but the torso holds. 'Good call,' Ross mutters. 'You're still walking.'",
           nextBeatId: 'op1c_b10_rourke_warning',
         },
         {
@@ -1148,7 +1149,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           speaker: 'ASHHOUND',
           name: 'Kael Rourke',
           callsign: 'ASHHOUND · REDLINE',
-          text: "Tell John Rossi to read the temperature gauge on the north manifold before he signs Helios's receipt.",
+          text: "Tell John Ross to read the temperature gauge on the north manifold before he signs Helios's receipt.",
           flagText: [
             {
               flag: '1c_held_rourke',
@@ -1201,15 +1202,15 @@ export const OP_1C_ASHPIPE: SortieScript = {
           tactic: 'dialogue',
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "ASHHOUND fades into the yellow haze without another word. For two seconds there's only the rain on your hull. 'Ten years shooting at him,' Rossi says quietly, 'and he's never given me a free tip before.'",
+            CRIT: "ASHHOUND fades into the yellow haze without another word. For two seconds there's only the rain on your hull. 'Ten years shooting at him,' Ross says quietly, 'and he's never given me a free tip before.'",
             SUCCESS:
-              "ASHHOUND fades into the yellow haze without another word. For two seconds there's only the rain on your hull. 'Ten years shooting at him,' Rossi says quietly, 'and he's never given me a free tip before.'",
+              "ASHHOUND fades into the yellow haze without another word. For two seconds there's only the rain on your hull. 'Ten years shooting at him,' Ross says quietly, 'and he's never given me a free tip before.'",
             PARTIAL:
-              "ASHHOUND fades into the yellow haze without another word. For two seconds there's only the rain on your hull. 'Ten years shooting at him,' Rossi says quietly, 'and he's never given me a free tip before.'",
-            FAIL: "ASHHOUND fades into the yellow haze without another word. For two seconds there's only the rain on your hull. 'Ten years shooting at him,' Rossi says quietly, 'and he's never given me a free tip before.'",
+              "ASHHOUND fades into the yellow haze without another word. For two seconds there's only the rain on your hull. 'Ten years shooting at him,' Ross says quietly, 'and he's never given me a free tip before.'",
+            FAIL: "ASHHOUND fades into the yellow haze without another word. For two seconds there's only the rain on your hull. 'Ten years shooting at him,' Ross says quietly, 'and he's never given me a free tip before.'",
           },
           nonRiskyResolutionLine:
-            "ASHHOUND fades into the yellow haze without another word. For two seconds there's only the rain on your hull. 'Ten years shooting at him,' Rossi says quietly, 'and he's never given me a free tip before.'",
+            "ASHHOUND fades into the yellow haze without another word. For two seconds there's only the rain on your hull. 'Ten years shooting at him,' Ross says quietly, 'and he's never given me a free tip before.'",
           nextBeatId: 'op1c_b11_pumphouse',
         },
       ],
@@ -1259,7 +1260,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           failDeltas: { hull: -8, heat: 14, stability: -6 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Heavy cannon thumps shake the floorboards as dashed tracers shear the turret pedestal clean off the corrugated roof. Rossi's PDAT pops both drones overhead.",
+            CRIT: "Heavy cannon thumps shake the floorboards as dashed tracers shear the turret pedestal clean off the corrugated roof. Ross's PDAT pops both drones overhead.",
             SUCCESS: 'The roof turret sparks and slumps dead; the north gate lock clunks open.',
             PARTIAL: 'You scrap the turret, though 20mm rounds chew paint off your shoulder guard first.',
             FAIL: 'Steam bends your burst wide and a tethered drone clips your calf plating before the turret finally dies.',
@@ -1279,7 +1280,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
           failDeltas: { hull: -7, heat: 10, stability: -6 },
           resolutionSpeaker: 'STATIC',
           resolutionLines: {
-            CRIT: 'Priya floods the old relay loop—the turret slews harmlessly into the concrete wall while Rossi shreds both trailing drones.',
+            CRIT: 'Priya floods the old relay loop—the turret slews harmlessly into the concrete wall while Ross shreds both trailing drones.',
             SUCCESS: 'The turret locks up in fault mode and the gate opens without burning another shell.',
             PARTIAL: 'Priya freezes the turret late; stray 20mm rounds rattle off your torso plate.',
             FAIL: "Sulfur static breaks Priya's spoof—you have to sprint under live 20mm fire to reach the gate.",
@@ -1333,8 +1334,8 @@ export const OP_1C_ASHPIPE: SortieScript = {
       dialogue: [
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "That's it. Log it. Let's get off Helios ground.",
           flagText: [
             {
@@ -1388,15 +1389,15 @@ export const OP_1C_ASHPIPE: SortieScript = {
           setFlags: ['1c_logged_manifold', '1c_pulled_valve_seal'],
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Your manipulator fingers snap the brass inspection seal clean off the flange. 'Keep that quiet till Gunther sees it,' Rossi says.",
+            CRIT: "Your manipulator fingers snap the brass inspection seal clean off the flange. 'Keep that quiet till Gunther sees it,' Ross says.",
             SUCCESS:
-              "Your manipulator fingers snap the brass inspection seal clean off the flange. 'Keep that quiet till Gunther sees it,' Rossi says.",
+              "Your manipulator fingers snap the brass inspection seal clean off the flange. 'Keep that quiet till Gunther sees it,' Ross says.",
             PARTIAL:
-              "Your manipulator fingers snap the brass inspection seal clean off the flange. 'Keep that quiet till Gunther sees it,' Rossi says.",
-            FAIL: "Your manipulator fingers snap the brass inspection seal clean off the flange. 'Keep that quiet till Gunther sees it,' Rossi says.",
+              "Your manipulator fingers snap the brass inspection seal clean off the flange. 'Keep that quiet till Gunther sees it,' Ross says.",
+            FAIL: "Your manipulator fingers snap the brass inspection seal clean off the flange. 'Keep that quiet till Gunther sees it,' Ross says.",
           },
           nonRiskyResolutionLine:
-            "Your manipulator fingers snap the brass inspection seal clean off the flange. 'Keep that quiet till Gunther sees it,' Rossi says.",
+            "Your manipulator fingers snap the brass inspection seal clean off the flange. 'Keep that quiet till Gunther sees it,' Ross says.",
           nextBeatId: 'op1c_b13_medbay_check',
         },
         {
@@ -1408,15 +1409,15 @@ export const OP_1C_ASHPIPE: SortieScript = {
           tactic: 'dialogue',
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Rossi gives one short nod. 'Nothing left behind for them to find. Let's get out of the yellow.'",
+            CRIT: "Ross gives one short nod. 'Nothing left behind for them to find. Let's get out of the yellow.'",
             SUCCESS:
-              "Rossi gives one short nod. 'Nothing left behind for them to find. Let's get out of the yellow.'",
+              "Ross gives one short nod. 'Nothing left behind for them to find. Let's get out of the yellow.'",
             PARTIAL:
-              "Rossi gives one short nod. 'Nothing left behind for them to find. Let's get out of the yellow.'",
-            FAIL: "Rossi gives one short nod. 'Nothing left behind for them to find. Let's get out of the yellow.'",
+              "Ross gives one short nod. 'Nothing left behind for them to find. Let's get out of the yellow.'",
+            FAIL: "Ross gives one short nod. 'Nothing left behind for them to find. Let's get out of the yellow.'",
           },
           nonRiskyResolutionLine:
-            "Rossi gives one short nod. 'Nothing left behind for them to find. Let's get out of the yellow.'",
+            "Ross gives one short nod. 'Nothing left behind for them to find. Let's get out of the yellow.'",
           nextBeatId: 'op1c_b13_medbay_check',
         },
       ],
@@ -1427,7 +1428,7 @@ export const OP_1C_ASHPIPE: SortieScript = {
       id: 'op1c_b13_medbay_check',
       index: 13,
       phase: 'POST_SORTIE',
-      location: 'BAY 2 HANGAR // MED-BAY',
+      location: 'BAY 2 // MED-BAY',
       title: 'MED-BAY // COLD HANDS',
       imageSrc: HANGAR_IMG,
       imageAlt: 'Doc waiting beneath the Bay 2 gantry ladder with a penlight and paper cup of water',

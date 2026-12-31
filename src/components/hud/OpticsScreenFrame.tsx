@@ -88,7 +88,7 @@ export function OpticsScreenFrame({
         {contacts.length > 0 ? (
           <div className="pointer-events-none absolute right-2 bottom-2.5 z-30 flex flex-col items-end gap-0.5">
             {contacts.map((contact) => {
-              const isFriendly = contact === 'ROSSI-02' || contact === 'TIG-09';
+              const isFriendly = contact === 'ROSS-02' || contact === 'ROSSI-02' || contact === 'TIG-09';
               return (
                 <span
                   key={contact}

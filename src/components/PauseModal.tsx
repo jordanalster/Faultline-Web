@@ -28,7 +28,7 @@ export function PauseModal({
   onCloseCodex,
   onOpenCodexEntry,
   onReturnToHangar,
-  returnLabel = 'RETURN TO HANGAR',
+  returnLabel = 'RETURN TO BAY',
   returnNote = 'Returning early abandons this active sortie and restores Bay 2.',
 }: PauseModalProps) {
   if (!isOpen) return null;

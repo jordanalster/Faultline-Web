@@ -77,7 +77,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
     sections: [
       {
         heading: 'Scout & Assault',
-        body: 'ROSSI-02 RANGE CARD, BACK — Scout-class rigs run reverse-joint legs. They balance fast and can make a short skip-hop to clear a gap. Keep them light and keep them moving. Assault-class rigs run welded biped legs, with even armor and a steady firing stance. They are the middle road: slower than a Scout-class rig, tougher than one, and easier to keep on its feet than a Heavy-class rig.',
+        body: 'ROSS-02 RANGE CARD, BACK — Scout-class rigs run reverse-joint legs. They balance fast and can make a short skip-hop to clear a gap. Keep them light and keep them moving. Assault-class rigs run welded biped legs, with even armor and a steady firing stance. They are the middle road: slower than a Scout-class rig, tougher than one, and easier to keep on its feet than a Heavy-class rig.',
       },
       {
         heading: 'Heavy Biped vs Quad',
@@ -99,7 +99,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
       },
       {
         heading: 'By Frame & Stealth',
-        body: 'ROSSI-02 RANGE CARD, BACK — Scout-class rigs alone get a short horizontal skip-hop, about two seconds, to clear a rail gap, vault a wall or reach a ledge. Assault-class rigs skid and dash along the ground. Heavy-class rigs get at most one short ground dash to clear a firing line or change cover. Cutting the thrusters lets any rig creep quietly, past radar and heat checks. If something is listening for your exhaust, walk.',
+        body: 'ROSS-02 RANGE CARD, BACK — Scout-class rigs alone get a short horizontal skip-hop, about two seconds, to clear a rail gap, vault a wall or reach a ledge. Assault-class rigs skid and dash along the ground. Heavy-class rigs get at most one short ground dash to clear a firing line or change cover. Cutting the thrusters lets any rig creep quietly, past radar and heat checks. If something is listening for your exhaust, walk.',
       },
     ],
   },
@@ -117,7 +117,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
       },
       {
         heading: 'Ballistic Cover',
-        body: 'BAY 2 TECH SHEET 5 — Each intercept burns 30 rounds and adds 3 heat, so a long drone fight eats ammo and heat together. Rossi (ROSSI-02) flies an Assault-class rig with 2 turrets, and his turrets can knock down drones diving on you. Keep him where his turrets can see the approach. Drones come in low and fast and blow up on contact. They do not shoot, so do not waste a burst trading fire with one.',
+        body: 'BAY 2 TECH SHEET 5 — Each intercept burns 30 rounds and adds 3 heat, so a long drone fight eats ammo and heat together. Ross (ROSS-02) flies an Assault-class rig with 2 turrets, and his turrets can knock down drones diving on you. Keep him where his turrets can see the approach. Drones come in low and fast and blow up on contact. They do not shoot, so do not waste a burst trading fire with one.',
       },
     ],
   },
@@ -134,7 +134,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
         body: 'BAY 2 ARMORER STENCIL — Count your rounds before you roll out and count them again after every fight. Heavy cannons and howitzers need one beat for the autoloader to cycle after each shot, so do not plan a follow-up shot on the next beat. Extra racks add belts or shells, and they add weight. Past the leg limit that weight costs you speed and dodge. Pack extra only if the job will burn it. If a gun runs dry, switch to melee, jettison it to shed weight, or let a wingman cover you.',
       },
       {
-        heading: 'Hangar Refill Rates',
+        heading: 'Bay Refill Rates',
         body: 'WEST BROKERAGE LEDGER, AMMO PAGE — Rounds left unfired carry over, and rounds fired stay gone until the rig is back in Bay 2. Refill is billed at 3 CR per round, 60 CR per shell and 90 CR per rocket. If the cash is not there, the bill goes on your debt line, where it draws interest. Short bursts save rounds and heat both.',
       },
     ],
@@ -155,7 +155,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
       },
       {
         heading: 'Word-Tier Odds Only',
-        body: 'ROSSI-02 RANGE CARD — Nobody gets a clean percentage in sleet. A risky call is marked LIKELY, RISKY or LONG SHOT, with a short reason such as "hot rig" or "bad angle". Read the reason. It usually tells you what to fix first: cool off, find cover, or wait for a wingman.',
+        body: 'ROSS-02 RANGE CARD — Nobody gets a clean percentage in sleet. A risky call is marked LIKELY, RISKY or LONG SHOT, with a short reason such as "hot rig" or "bad angle". Read the reason. It usually tells you what to fix first: cool off, find cover, or wait for a wingman.',
       },
       {
         heading: 'Heat Redline (75% / 90%)',
@@ -199,7 +199,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
     sections: [
       {
         heading: 'Three Stakes Modes',
-        body: 'WEST BROKERAGE, CONTRACT TERMS SHEET — Contractor: the log is written at sortie start, after every beat, when the War Room opens and on return to the hangar. If the rig goes down, the pod ejects you and you live. Manual-Eject: the log is written at sortie start, once in the middle of the sortie, when the War Room opens and at the finish. Lose ground between those points and you go back to the last entry. A downed rig still ejects you. Ironman: one live record, overwritten after every beat, when the War Room opens and right after your closing reply there. If the hull is lost, you are dead, and there is no earlier entry to go back to. Nobody writes the log by hand. Know your terms before you sign.',
+        body: 'WEST BROKERAGE, CONTRACT TERMS SHEET — Contractor: the log is written at sortie start, after every beat, when the War Room opens and on return to the Bay. If the rig goes down, the pod ejects you and you live. Manual-Eject: the log is written at sortie start, once in the middle of the sortie, when the War Room opens and at the finish. Lose ground between those points and you go back to the last entry. A downed rig still ejects you. Ironman: one live record, overwritten after every beat, when the War Room opens and right after your closing reply there. If the hull is lost, you are dead, and there is no earlier entry to go back to. Nobody writes the log by hand. Know your terms before you sign.',
       },
     ],
   },
@@ -219,11 +219,11 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
       },
       {
         heading: 'Conventional Armor, Turrets & Bunkers',
-        body: 'ROSSI-02 RANGE CARD — Stalled ore crawlers plated with scrap, fixed gun nests and manned concrete bunkers hold the bridge lanes and chew up anyone who walks them. Do not take the open lane. Use cover, flank, or pin the nest while someone moves. Manned bunkers shift their fire and call for help, so finish them or leave them behind you.',
+        body: 'ROSS-02 RANGE CARD — Stalled ore crawlers plated with scrap, fixed gun nests and manned concrete bunkers hold the bridge lanes and chew up anyone who walks them. Do not take the open lane. Use cover, flank, or pin the nest while someone moves. Manned bunkers shift their fire and call for help, so finish them or leave them behind you.',
       },
       {
         heading: 'Automated Corp Mechs & Rival Pilots',
-        body: 'ROSSI-02 RANGE CARD — Corporate security rigs follow a fixed patrol pattern and do not panic. Watch the pattern, then hit the knee actuators or the rear vents. Piloted rigs from rival stables, like the Bay 9 contractors, read your spacing, test your angles and remember how you fought them last time. Change your approach, and do not expect them to stay once the fight stops being worth their repair bill.',
+        body: 'ROSS-02 RANGE CARD — Corporate security rigs follow a fixed patrol pattern and do not panic. Watch the pattern, then hit the knee actuators or the rear vents. Piloted rigs from rival stables, like the Bay 9 contractors, read your spacing, test your angles and remember how you fought them last time. Change your approach, and do not expect them to stay once the fight stops being worth their repair bill.',
       },
     ],
   },
@@ -267,7 +267,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
   },
   {
     id: 'crew_rossi',
-    title: 'SGT. JOHN ROSSI (ROSSI-02)',
+    title: 'JOHN ROSS (ROSS-02)',
     category: 'PILOTS & CREW',
     keywords: ['rossi', 'rossi-02', 'assault', 'pdat', 'squad lead', 'nco'],
     summary: 'Former regular-army NCO in a weathered Assault-class rig with two PDAT turrets. Steady, dry, and careful about spacing.',
@@ -275,7 +275,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
     sections: [
       {
         heading: 'Combat Doctrine',
-        body: 'ROSSI-02 RANGE CARD — Short ground dashes save heat better than long burns. My two PDAT turrets screen drones diving on the squad. Stay in my spacing and keep my turrets\' view of the approach clear. If I tell you to hold, the ground is telling me something.',
+        body: 'ROSS-02 RANGE CARD — Short ground dashes save heat better than long burns. My two PDAT turrets screen drones diving on the squad. Stay in my spacing and keep my turrets\' view of the approach clear. If I tell you to hold, the ground is telling me something.',
       },
     ],
   },
@@ -393,7 +393,7 @@ export const FIELD_CODEX_ENTRIES: FullCodexEntry[] = [
     sections: [
       {
         heading: 'Weapon & Brokerage',
-        body: "ROSSI-02, THREAT CARD (BAY 2 WAR ROOM WALL) — Kael Rourke, ASHHOUND. Carries a railgun that fires sabot-launched tungsten darts. From the receiving end you see a muzzle flash, then the impact. It is not a beam. He answers to Redline Brokerage (Bay 9). He aims for head optics and knee joints, so keep both out of his line and use hard cover. He cuts his transponder and leaves when the fight stops being worth his repair bill, or when the job isn't in his contract. Do not chase him into a shot he has already lined up.",
+        body: "ROSS-02, THREAT CARD (BAY 2 WAR ROOM WALL) — Kael Rourke, ASHHOUND. Carries a railgun that fires sabot-launched tungsten darts. From the receiving end you see a muzzle flash, then the impact. It is not a beam. He answers to Redline Brokerage (Bay 9). He aims for head optics and knee joints, so keep both out of his line and use hard cover. He cuts his transponder and leaves when the fight stops being worth his repair bill, or when the job isn't in his contract. Do not chase him into a shot he has already lined up.",
       },
     ],
   },

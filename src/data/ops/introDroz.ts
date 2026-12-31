@@ -54,15 +54,15 @@ export const INTRO_DROZ: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "I worked a rail cut with Droz two winters back. Slow rig, doesn't panic. Leaving him in that pit would be a waste.",
         },
         {
           speaker: 'TIG',
           name: "Teague 'Tig'",
           callsign: 'TIG-09',
-          text: "Fifty-four tons buried in wet shale, and a bunker dropping 105s on it. Don't freeze on the ramp, Burner—Rossi's not dragging two of you out.",
+          text: "Fifty-four tons buried in wet shale, and a bunker dropping 105s on it. Don't freeze on the ramp, Burner—Ross's not dragging two of you out.",
         },
       ],
       choices: [
@@ -76,15 +76,15 @@ export const INTRO_DROZ: SortieScript = {
           setFlags: ['droz_checked_contour'],
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Rossi taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
+            CRIT: "Ross taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
             SUCCESS:
-              "Rossi taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
+              "Ross taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
             PARTIAL:
-              "Rossi taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
-            FAIL: "Rossi taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
+              "Ross taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
+            FAIL: "Ross taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
           },
           nonRiskyResolutionLine:
-            "Rossi taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
+            "Ross taps the lower basalt shelf with a blunt fingernail. 'Good eye. Keep the rock overhang between your head optics and the bunker's rangefinder.'",
           nextBeatId: 'droz_b1_approach',
         },
         {
@@ -97,15 +97,15 @@ export const INTRO_DROZ: SortieScript = {
           setFlags: ['droz_asked_okafor'],
           resolutionSpeaker: 'GUNTHER_WEST',
           resolutionLines: {
-            CRIT: "Gunther folds the abandonment slip. 'Droz kept her rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
+            CRIT: "Gunther folds the abandonment slip. 'Droz kept Okafor's rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
             SUCCESS:
-              "Gunther folds the abandonment slip. 'Droz kept her rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
+              "Gunther folds the abandonment slip. 'Droz kept Okafor's rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
             PARTIAL:
-              "Gunther folds the abandonment slip. 'Droz kept her rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
-            FAIL: "Gunther folds the abandonment slip. 'Droz kept her rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
+              "Gunther folds the abandonment slip. 'Droz kept Okafor's rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
+            FAIL: "Gunther folds the abandonment slip. 'Droz kept Okafor's rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
           },
           nonRiskyResolutionLine:
-            "Gunther folds the abandonment slip. 'Droz kept her rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
+            "Gunther folds the abandonment slip. 'Droz kept Okafor's rail crews from getting buried when the north wall cracked last winter. Okafor pays her debts. You'll meet her at the gate.'",
           nextBeatId: 'droz_b1_approach',
         },
       ],
@@ -140,8 +140,8 @@ export const INTRO_DROZ: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Stay off the loose shale, Burner. You slip on that ramp, we're both stuck down there with him.",
         },
       ],
@@ -186,7 +186,7 @@ export const INTRO_DROZ: SortieScript = {
           resolutionLines: {
             CRIT: "Inside the sealed torso, your cannon thumps like a sledgehammer against an oil drum. Dashed tracers chew straight through the bunker's concrete lip and the shutter slams shut.",
             SUCCESS:
-              'Clean braced bursts walk across the embrasure, driving the spotter back from his optics long enough for Rossi to close.',
+              'Clean braced bursts walk across the embrasure, driving the spotter back from his optics long enough for Ross to close.',
             PARTIAL:
               'Your tracers spark off the steel lintel, but the east mortar APC still lobs a ranging round across your flank.',
             FAIL: 'Shale shifts mid-burst and your rounds go high; return machine-gun fire and shrapnel scar your shoulder armor.',
@@ -376,7 +376,7 @@ export const INTRO_DROZ: SortieScript = {
       entryLogLine: 'Tethered FPV drones launching off the east quarry lip.',
       narration: [
         'Up close, the fifty-four-ton QS-51 Anvil sounds like a dying ship. Wet basalt groans against its tilted left hip, hydraulic fluid rainbows across the rainwater pooling around its buried shin, and three green head-optics blink slow and steady through the mud.',
-        "Two tethered FPV drones unspool off the east ridge, fiber-optic filaments glinting in the mist as they dive toward the pit. Inside your cab, the smell of burnt copper sharpens as Rossi's roof turrets swing up.",
+        "Two tethered FPV drones unspool off the east ridge, fiber-optic filaments glinting in the mist as they dive toward the pit. Inside your cab, the smell of burnt copper sharpens as Ross's roof turrets swing up.",
       ],
       dialogue: [
         {
@@ -387,8 +387,8 @@ export const INTRO_DROZ: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Wire drones off the east lip! Burner, east APC—shut that mortar up before it walks into the hole! I've got the lead pair—",
         },
         {
@@ -418,7 +418,7 @@ export const INTRO_DROZ: SortieScript = {
             SUCCESS:
               "Dashed tracers punch through the carrier's wheel wells; the crew bails into the shale and the mortar tube goes cold.",
             PARTIAL:
-              "You force the APC behind the gravel bank, though a tethered drone clips your shoulder guard before Rossi's PDAT shreds it.",
+              "You force the APC behind the gravel bank, though a tethered drone clips your shoulder guard before Ross's PDAT shreds it.",
             FAIL: "Rain blurs the berm line and your burst kicks dirt. The APC answers with a shrapnel round that bursts against your legs—the rig lurches, leg warnings flash red, and for a moment you can't feel your feet on the pedals.",
           },
           nextBeatId: 'droz_b4_bunker',
@@ -427,7 +427,7 @@ export const INTRO_DROZ: SortieScript = {
           id: 'droz_b3_screen_cab',
           actionTag: 'BRACE',
           label: "Step between the pit and the ridge to screen ANVIL-4's cab.",
-          subtext: "Nerve · Shield Droz while Rossi's PDAT shreds the drones · Droz +respect",
+          subtext: "Nerve · Shield Droz while Ross's PDAT shreds the drones · Droz +respect",
           risky: true,
           stat: 'nerve',
           baseProfile: 'disciplined',
@@ -438,7 +438,7 @@ export const INTRO_DROZ: SortieScript = {
           respectDelta: { droz: 1 },
           resolutionSpeaker: 'DROZ',
           resolutionLines: {
-            CRIT: "You plant your shoulder slab across the firing lane. Rossi's twin PDAT turrets chew both tethered drones into sparks overhead while Droz locks his tow hooks undisturbed.",
+            CRIT: "You plant your shoulder slab across the firing lane. Ross's twin PDAT turrets chew both tethered drones into sparks overhead while Droz locks his tow hooks undisturbed.",
             SUCCESS:
               'Shrapnel rings off your chest plate like hail on sheet tin, buying Droz the clean minute he needs.',
             PARTIAL:
@@ -462,7 +462,7 @@ export const INTRO_DROZ: SortieScript = {
           resolutionLines: {
             CRIT: "You sit dead cool in the runoff while Priya floods the bunker's acoustic net—the next mortar salvo lands sixty meters wide on empty rock.",
             SUCCESS:
-              "Priya's static burst scrambles their spotting callouts; Rossi's PDAT clears both drones cleanly.",
+              "Priya's static burst scrambles their spotting callouts; Ross's PDAT clears both drones cleanly.",
             PARTIAL:
               'Priya breaks their second salvo, but the first shell still showers your torso with wet stone.',
             FAIL: 'Your radiator fan spikes right as you transmit—the bunker reads the plume and lands a shell across your lane.',
@@ -621,7 +621,7 @@ export const INTRO_DROZ: SortieScript = {
           id: 'droz_b5_hold_clean',
           actionTag: 'BRACE',
           label: 'Hold under mortar fire while Droz rigs the tow and saves his ammo sled.',
-          subtext: 'Nerve · High strain · +3,500 CR salvage bonus · Droz & Rossi +respect',
+          subtext: 'Nerve · High strain · +3,500 CR salvage bonus · Droz & Ross +respect',
           risky: true,
           stat: 'nerve',
           baseProfile: 'standard',
@@ -680,16 +680,17 @@ export const INTRO_DROZ: SortieScript = {
           deltas: { heat: 16, enemyProgress: 20, enemiesDown: 1 },
           failDeltas: { hull: -12, heat: 20, stability: -12 },
           setFlags: ['droz_pulled_clean'],
+          flagsOnSuccessOnly: true,
           bonusCredits: 3500,
           respectDelta: { tig: 2, droz: 1 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: "You storm the wet ramp with tracers chewing straight across the east berm. The second mortar APC panics and rolls into a ditch while Rossi's winch drags ANVIL-4 and the sled clear.",
+            CRIT: "You storm the wet ramp with tracers chewing straight across the east berm. The second mortar APC panics and rolls into a ditch while Ross's winch drags ANVIL-4 and the sled clear.",
             SUCCESS:
-              "Your sudden push breaks the spotters' nerve long enough for Rossi to winch ANVIL-4 and his sled out of the pit.",
+              "Your sudden push breaks the spotters' nerve long enough for Ross to winch ANVIL-4 and his sled out of the pit.",
             PARTIAL:
               'You drive the mortar crew off the lip, taking heavy 25mm hits across your torso before Droz links up.',
-            FAIL: 'The ramp turns into a kill box—return fire shreds your arm plating before Rossi drags you and Droz back under cover.',
+            FAIL: 'The ramp turns into a kill box—return fire shreds your arm plating before Ross drags you and Droz back under cover.',
           },
           nextBeatId: 'droz_b6_extract',
         },
@@ -725,8 +726,8 @@ export const INTRO_DROZ: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: 'Copy. Both my PDATs on the trailing wire. Burner, open that gate.',
         },
       ],
@@ -759,7 +760,7 @@ export const INTRO_DROZ: SortieScript = {
           id: 'droz_b6_pace_culvert',
           actionTag: 'DISCIPLINE',
           label: "Match Droz's slow braced pace and let the PDAT turrets sweep the drones.",
-          subtext: 'Thermal Discipline · Cools your rig · Relies on Rossi (2 PDAT) & Droz (1 PDAT)',
+          subtext: 'Thermal Discipline · Cools your rig · Relies on Ross (2 PDAT) & Droz (1 PDAT)',
           risky: true,
           stat: 'thermalDiscipline',
           baseProfile: 'disciplined',
@@ -768,7 +769,7 @@ export const INTRO_DROZ: SortieScript = {
           failDeltas: { hull: -6, heat: 8, stability: -6 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Rossi's twin turrets and Droz's single roof mount shred both tethered drones into wet sparks before they reach twenty meters. Clean extraction.",
+            CRIT: "Ross's twin turrets and Droz's single roof mount shred both tethered drones into wet sparks before they reach twenty meters. Clean extraction.",
             SUCCESS:
               'The PDAT screen holds steady while you bleed heat and guide the limping ANVIL-4 out onto the Rimline gravel.',
             PARTIAL:
@@ -905,7 +906,7 @@ export const INTRO_DROZ: SortieScript = {
       id: 'droz_b8_bay2_recruit',
       index: 8,
       phase: 'POST_SORTIE',
-      location: 'BAY 2 HANGAR // MORNING',
+      location: 'BAY 2 // MORNING',
       title: 'ANVIL-4 ON THE SHEET',
       imageSrc: HANGAR_IMG,
       imageAlt: 'ANVIL-4 standing beneath sodium lamps inside Bay 2 hangar',

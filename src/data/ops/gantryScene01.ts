@@ -35,7 +35,7 @@ export const GANTRY_SCENE_01: SortieScript = {
           speaker: 'TIG',
           name: 'Teague "Tig"',
           callsign: 'TIG-09',
-          text: "Bet Rossi fifty you'd cook your radiator before the switchhouse. Your cut.",
+          text: "Bet Ross fifty you'd cook your radiator before the switchhouse. Your cut.",
         },
       ],
       choices: [
@@ -82,7 +82,7 @@ export const GANTRY_SCENE_01: SortieScript = {
         {
           id: 'g01_next_bet',
           actionTag: 'CHALLENGE',
-          label: '"Tell Rossi I want in on the next bet."',
+          label: '"Tell Ross I want in on the next bet."',
           subtext: 'Pure banter before heading over to the crate.',
           risky: false,
           tactic: 'dialogue',
@@ -113,7 +113,7 @@ export const GANTRY_SCENE_01: SortieScript = {
       imageOrientation: 'landscape',
       imageBadge: 'BAY 2 SCENE',
       narration: [
-        "Doc ambles down the oil-stained walkway with a dented tin mug hooked in his fingers, trailing a faint smell of antiseptic and harsh rolled tobacco. Up on the high catwalk, Rossi mutters something dry about open liquor near live hydraulics and keeps walking into the dark.",
+        "Doc ambles down the oil-stained walkway with a dented tin mug hooked in his fingers, trailing a faint smell of antiseptic and harsh rolled tobacco. Up on the high catwalk, Ross mutters something dry about open liquor near live hydraulics and keeps walking into the dark.",
         "Doc lowers himself onto the ammo crate beside you with a soft grunt in his knees. Under the sodium lamp, the gray shadows under his eyes look older than the bay.",
       ],
       dialogue: [
@@ -240,7 +240,7 @@ export const GANTRY_SCENE_01: SortieScript = {
             FAIL: 'Passed.',
           },
           nonRiskyResolutionLine:
-            "Doc tips the mug back himself and wipes his mouth on his cuff. “Rossi's rubbing off on you. Probably keeps you alive longer.”",
+            "Doc tips the mug back himself and wipes his mouth on his cuff. “Ross's rubbing off on you. Probably keeps you alive longer.”",
           nextBeatId: 'gantry01_b3_lights_down',
         },
         {
@@ -269,7 +269,7 @@ export const GANTRY_SCENE_01: SortieScript = {
       id: 'gantry01_b3_lights_down',
       index: 3,
       phase: 'POST_SORTIE',
-      location: 'BAY 2 HANGAR · NIGHT AMBER',
+      location: 'BAY 2 · NIGHT AMBER',
       title: 'Lights Down',
       imageSrc: '/assets/aistudio/scene-gantry-downtime_a0e1d1e2.webp',
       fallbackImageSrc: '/assets/aistudio/hangar-bay_b7e123bf.webp',
@@ -286,7 +286,7 @@ export const GANTRY_SCENE_01: SortieScript = {
           id: 'g01_turn_in',
           actionTag: 'DISCIPLINE',
           label: 'Head back to the rack',
-          subtext: 'Return to Bay 2 Hangar.',
+          subtext: 'Return to Bay 2.',
           risky: false,
           tactic: 'dialogue',
           resolutionSpeaker: 'SYSTEM',

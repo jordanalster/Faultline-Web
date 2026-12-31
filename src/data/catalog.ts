@@ -30,7 +30,7 @@ export const ORIGINS: Record<OriginId, OriginSpec> = {
     startingDebt: 95000,
     startingCredits: 34000,
     bonuses: { gunnery: 0, reflexes: 2, thermalDiscipline: 1, nerve: 1 },
-    crewHook: 'Tig ribs you about prying copper off dead turbines, but Rossi trusts your ears.',
+    crewHook: 'Tig ribs you about prying copper off dead turbines, but Ross trusts your ears.',
     summary: 'Raised on rust spans outside the tariff line. Quick hands, lean ledger, scavenged rigs.',
   },
   CASHIERED_REGULAR: {
@@ -222,7 +222,7 @@ export const SPEAKER_META: Record<
     accentBorder: 'border-[#7DA36B]/50',
     accentText: 'text-[#7DA36B]',
     badgeBg: 'bg-[#7DA36B]/15 text-[#7DA36B]',
-    label: 'FLIGHT LEAD · ROSSI-02',
+    label: 'FLIGHT LEAD · ROSS-02',
   },
   TIG: {
     accentBorder: 'border-[#D69A3A]/45',
@@ -314,7 +314,7 @@ export const CODEX_ENTRIES: CodexEntry[] = [
       },
       {
         heading: 'PDAT Auto Turrets by Frame',
-        body: 'Point-defense 12.7mm turrets engage diving drones automatically before incoming damage lands, burning 30 rounds and +3 heat per burst. Scouts carry 0 mounts, Heavies carry 1, and Assault frames carry 2. ROSSI-02 may intercept incoming drones with normal rolls on every beat.',
+        body: 'Point-defense 12.7mm turrets engage diving drones automatically before incoming damage lands, burning 30 rounds and +3 heat per burst. Scouts carry 0 mounts, Heavies carry 1, and Assault frames carry 2. ROSS-02 may intercept incoming drones with normal rolls on every beat.',
       },
       {
         heading: 'Ballistic Weapons & Autoloaders',
@@ -337,7 +337,7 @@ export const CODEX_ENTRIES: CodexEntry[] = [
         body: 'Heavy chassis can swap between Braced Heavy Striders (BP-40, must brace for big guns, +4 small arms) and Quad Siege Carriage (QS-60, higher armor/stability, fires big guns on the move with mild recoil).',
       },
       {
-        heading: 'Ammo Racks & Hangar Refill',
+        heading: 'Ammo Racks & Bay Refill',
         body: 'There is no field resupply: rounds persist through every sortie. Back in Bay 2, Gunther bills 3 CR per round, 60 CR per shell, and 90 CR per rocket—unpaid balances roll onto your debt ledger.',
       },
       {
@@ -359,8 +359,8 @@ export const CREW_ROSTER = [
   },
   {
     id: 'rossi',
-    name: 'Sgt. John Rossi',
-    callsign: 'ROSSI-02',
+    name: 'John Ross',
+    callsign: 'ROSS-02',
     role: 'Field Lead',
     note: 'Measured voice on point. Enforces 40-meter viaduct spacing and carries a quiet scar from Kestrel Ridge.',
     accent: 'green' as const,

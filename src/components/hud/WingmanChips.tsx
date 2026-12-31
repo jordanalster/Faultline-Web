@@ -36,7 +36,7 @@ export function WingmanChips({ wingmen }: WingmanChipsProps) {
             key={w.companionId}
             className={`tabular-telemetry flex min-w-0 items-center gap-1 whitespace-nowrap rounded-sm border bg-[#0E110E] px-1.5 py-0.5 text-[10px] leading-tight ${statusClass(w.status)}`}
           >
-            <span className="font-semibold text-[#D8D7C8]">{w.callsign}</span>
+            <span className="font-semibold text-[#D8D7C8]">{w.callsign === 'ROSSI-02' ? 'ROSS-02' : w.callsign}</span>
             <span className="text-[#A2A496]">
               H{w.hullPct} T{w.heatPct}
             </span>

@@ -41,8 +41,8 @@ export const OP_1A_SAMPLE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "You're on point. Stay forty meters ahead of me. Watch that brick switchhouse on the north pier—if they've got wired drones up there, jamming won't touch them.",
         },
         {
@@ -54,7 +54,7 @@ export const OP_1A_SAMPLE: SortieScript = {
             LEASE_BOUND:
               "Look at that shiny bank seal on your hatch, Leash. Try not to cook your rig before we even hit the first pier.",
             RIM_SCAVENGER:
-              "Eyes up, scrapper. You can strip parts after Rossi's done clearing the track.",
+              "Eyes up, scrapper. You can strip parts after Ross's done clearing the track.",
             CASHIERED_REGULAR:
               "Loosen up, Textbook. Nobody out here cares how straight you march—being stiff gets you killed.",
           },
@@ -67,8 +67,8 @@ export const OP_1A_SAMPLE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: 'Haskel froze on the ridge, Doc. Go back to your bay.',
         },
         {
@@ -83,7 +83,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           id: 'b0_disciplined',
           actionTag: 'DISCIPLINE',
           label: 'Confirm forty-meter spacing and log the buoy cut',
-          subtext: 'Keep radio brevity tight and lock in Rossi’s march order.',
+          subtext: 'Keep radio brevity tight and lock in Ross’s march order.',
           risky: false,
           tactic: 'dialogue',
           setFlags: ['op1a_b0_disciplined'],
@@ -95,7 +95,7 @@ export const OP_1A_SAMPLE: SortieScript = {
             FAIL: 'Good copy. Stay boring and we all walk back into Bay 2 under our own power.',
           },
           nonRiskyResolutionLine:
-            'Rossi taps the viaduct map once. “Good. Keep your spacing and stay off the skyline. Let’s move.”',
+            'Ross taps the viaduct map once. “Good. Keep your spacing and stay off the skyline. Let’s move.”',
           nextBeatId: 'op1a_b0b_sealin',
         },
         {
@@ -157,8 +157,8 @@ export const OP_1A_SAMPLE: SortieScript = {
       dialogue: [
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: 'Comm check. Radio discipline starts at the ramp.',
           originText: {
             LEASE_BOUND:
@@ -238,8 +238,8 @@ export const OP_1A_SAMPLE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Get out of the fog lamps, Burner! Don't stand there—call your crossing!",
         },
       ],
@@ -310,8 +310,8 @@ export const OP_1A_SAMPLE: SortieScript = {
         {
           id: 'b1_brace_with_rossi',
           actionTag: 'BRACE',
-          label: 'Plant frame and brace with Rossi on the approach',
-          subtext: 'Set hydraulic locks, steady balance, let Rossi screen the angle.',
+          label: 'Plant frame and brace with Ross on the approach',
+          subtext: 'Set hydraulic locks, steady balance, let Ross screen the angle.',
           risky: false,
           tactic: 'brace',
           deltas: {
@@ -322,13 +322,13 @@ export const OP_1A_SAMPLE: SortieScript = {
           },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "You lock heels beside Rossi; his PDAT rips both diving drones apart in midair, raining wet plastic across your optics.",
-            SUCCESS: "Your rig settles heavy on wet rebar under Rossi's umbrella with no silhouette.",
+            CRIT: "You lock heels beside Ross; his PDAT rips both diving drones apart in midair, raining wet plastic across your optics.",
+            SUCCESS: "Your rig settles heavy on wet rebar under Ross's umbrella with no silhouette.",
             PARTIAL: "PDAT brass rains on deck, though a dying drone's shrapnel scores your forearm.",
             FAIL: "Your boot slips on slick iron, breaking cover as a charge hammers your flank.",
           },
           nonRiskyResolutionLine:
-            'Hydraulic rams bite into the bridge sleepers. Your stability gauge settles flat green while Rossi steps forward to rake the switchhouse lintel with warning bursts.',
+            'Hydraulic rams bite into the bridge sleepers. Your stability gauge settles flat green while Ross steps forward to rake the switchhouse lintel with warning bursts.',
           nextBeatId: 'op1a_b1b_fiber_swarm',
         },
       ],
@@ -345,27 +345,27 @@ export const OP_1A_SAMPLE: SortieScript = {
       imageAlt: 'Tethered FPV drones diving silently from the brick switchhouse in sleet',
       imageOrientation: 'landscape',
       imageBadge: 'DRONE INBOUND',
-      contacts: ['DRONE x3', 'ROSSI-02', 'TIG-09'],
+      contacts: ['DRONE x3', 'ROSS-02', 'TIG-09'],
       incomingDrones: 3,
       entryLogSource: 'STATIC-4',
       entryLogLine: 'three spools live · north louvres',
       narration: [
         "Comms hiss spikes as thin silver fiber filaments catch the sleet out of the north switchhouse louvres. Three tethered FPV kamikazes peel into silent dives—cheap hulls taped to shaped charges, never firing a shot, just a rising plastic whine through your external audio pickups.",
-        "Rossi's PDAT opens up in a dry mechanical chatter that rattles your jaw. Your palms go slick on the twin sticks while the seat harness bites hard into your collarbones.",
+        "Ross's PDAT opens up in a dry mechanical chatter that rattles your jaw. Your palms go slick on the twin sticks while the seat harness bites hard into your collarbones.",
       ],
       dialogue: [
         {
           speaker: 'STATIC',
           name: 'Priya Nair',
           callsign: 'STATIC-4',
-          text: "More wired drones out the north window—they're right on top of you! Shoot the window or get behind Rossi, now!",
+          text: "More wired drones out the north window—they're right on top of you! Shoot the window or get behind Ross, now!",
         },
       ],
       choices: [
         {
           id: 'b1b_pdat_umbrella',
           actionTag: 'BRACE',
-          label: "Hold under Rossi's PDAT umbrella",
+          label: "Hold under Ross's PDAT umbrella",
           subtext: 'Tight formation so twin 12.7mm turrets can chew down incoming spools.',
           risky: true,
           stat: 'nerve',
@@ -385,10 +385,10 @@ export const OP_1A_SAMPLE: SortieScript = {
           },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Rossi's PDAT draws a clean curtain; all three drones pop into smears forty meters short.",
-            SUCCESS: "You tuck behind chest armor while Rossi shreds two seekers and drives the third wide.",
+            CRIT: "Ross's PDAT draws a clean curtain; all three drones pop into smears forty meters short.",
+            SUCCESS: "You tuck behind chest armor while Ross shreds two seekers and drives the third wide.",
             PARTIAL: "Two seekers pop mid-dive; the third detonates close enough to bang your helmet back.",
-            FAIL: "One fiber line slips past Rossi and hits your shoulder, jerking your slick grip.",
+            FAIL: "One fiber line slips past Ross and hits your shoulder, jerking your slick grip.",
           },
           nextBeatId: 'op1a_b2_viaduct_clash',
         },
@@ -450,7 +450,7 @@ export const OP_1A_SAMPLE: SortieScript = {
           },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: "You kick soot sideways, dragging all three into Rossi's lane while Tig clears the pier.",
+            CRIT: "You kick soot sideways, dragging all three into Ross's lane while Tig clears the pier.",
             SUCCESS: "Orange exhaust flares off rebar as you pull the swarm off Tig behind a girder.",
             PARTIAL: "Tig makes the pier clean, but the skid spikes heat and a charge gouges your shin.",
             FAIL: "Your burst stalls on slick iron; the swarm hits your rear vents and jams the buckles.",
@@ -471,7 +471,7 @@ export const OP_1A_SAMPLE: SortieScript = {
       imageAlt: 'Mid-span firefight with burner salvagers and tethered drones in sleet',
       imageOrientation: 'landscape',
       imageBadge: 'WEAPONS LIVE',
-      contacts: ['DRONE x2', 'CRAWLER', 'APC', 'ROSSI-02'],
+      contacts: ['DRONE x2', 'CRAWLER', 'APC', 'ROSS-02'],
       incomingDrones: 2,
       entryLogSource: 'RIG',
       entryLogLine: 'crawler gun shield & dug-in APC ahead',
@@ -484,11 +484,11 @@ export const OP_1A_SAMPLE: SortieScript = {
           speaker: 'TIG',
           name: 'Teague "Tig"',
           callsign: 'TIG-09',
-          text: "Shit—autocannon on that crawler and an APC behind it! Rossi's getting chewed up, hit them before they pin us!",
+          text: "Shit—autocannon on that crawler and an APC behind it! Ross's getting chewed up, hit them before they pin us!",
           flagText: [
             {
               flag: 'op1a_thruster_crossed',
-              text: "Dammit, your thrusters lit us right up! That APC's swinging on us—break their line before they cook Rossi!",
+              text: "Dammit, your thrusters lit us right up! That APC's swinging on us—break their line before they cook Ross!",
             },
           ],
         },
@@ -523,8 +523,8 @@ export const OP_1A_SAMPLE: SortieScript = {
           },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Muffled recoil hammers through your boots; your burst splits the lead Burner's knee as Rossi silences the APC and Tig pins the second Burner.",
-            SUCCESS: "You breathe through ozone, squeeze on the beat, and split the lead Burner's knee while Rossi silences the APC and Tig pins the second Burner.",
+            CRIT: "Muffled recoil hammers through your boots; your burst splits the lead Burner's knee as Ross silences the APC and Tig pins the second Burner.",
+            SUCCESS: "You breathe through ozone, squeeze on the beat, and split the lead Burner's knee while Ross silences the APC and Tig pins the second Burner.",
             PARTIAL: "Your rounds chew through the crawler plate and force them back, but two heavy slugs slam your shoulder—the whole cab jerks sideways and your collar alarm starts screaming.",
             FAIL: "Your finger jerks early; the burst saws wide while the APC walks sparks on your chest.",
           },
@@ -860,7 +860,7 @@ export const OP_1A_SAMPLE: SortieScript = {
       imageBadge: 'RIVAL CONTACT',
       contacts: ['ASHHOUND'],
       narration: [
-        "You see the silhouette on the feed before sensors lock it—a dark, rain-slicked Assault-class mech standing motionless on the far pier, half-erased by fog, twin amber cameras fixed on the space between your torso and Rossi's.",
+        "You see the silhouette on the feed before sensors lock it—a dark, rain-slicked Assault-class mech standing motionless on the far pier, half-erased by fog, twin amber cameras fixed on the space between your torso and Ross's.",
         "For three seconds the gunfire noise falls away completely and nobody breathes. The only sounds in your helmet are the rhythmic ticking of your own cooling fan and a dead Rimline evacuation beacon looping softly three channels down: shelter in place until rail service resumes. Then an open band clicks live.",
       ],
       dialogue: [
@@ -872,8 +872,8 @@ export const OP_1A_SAMPLE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Easy—that's Rourke. Redline. Don't twitch, Burner. He could put a dart through your chest before you blink. Your call.",
         },
       ],
@@ -995,8 +995,8 @@ export const OP_1A_SAMPLE: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Tig, shut up! Burner, don't take the bait—he'll tear you open!",
         },
       ],
@@ -1102,9 +1102,9 @@ export const OP_1A_SAMPLE: SortieScript = {
       imageAlt: 'Fog closing back over the empty far pier of the viaduct',
       imageOrientation: 'landscape',
       imageBadge: 'DISENGAGE',
-      contacts: ['ROSSI-02', 'TIG-09'],
+      contacts: ['ROSS-02', 'TIG-09'],
       narration: [
-        "Before Rourke can cycle another tungsten dart, Priya floods his lock-on band with a brutal wall of white-noise static. Through the parting smoke, your frame and Rossi's hold a clean firing angle with Tig perched high along the rusted ore car.",
+        "Before Rourke can cycle another tungsten dart, Priya floods his lock-on band with a brutal wall of white-noise static. Through the parting smoke, your frame and Ross's hold a clean firing angle with Tig perched high along the rusted ore car.",
         "Rourke stands there for two long seconds, doing the repair-bill math in his head. 'That one's not yours to keep, Bay 2,' he says on open band. Then his transponder cuts flat and the dark mech eases backward into the wet slag mist without ever turning its back.",
       ],
       dialogue: [
@@ -1180,8 +1180,8 @@ export const OP_1A_SAMPLE: SortieScript = {
       dialogue: [
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Six minutes till the train. You're on point. Your call.",
         },
       ],
@@ -1269,8 +1269,8 @@ export const OP_1A_SAMPLE: SortieScript = {
       dialogue: [
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Stay quiet and keep forty meters back to the ramp. We're not home yet.",
           flagText: [
             {
@@ -1348,8 +1348,8 @@ export const OP_1A_SAMPLE: SortieScript = {
       dialogue: [
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: 'I want that left leg actuator rebuilt before you go out on another sortie with me. Understand?',
         },
         {

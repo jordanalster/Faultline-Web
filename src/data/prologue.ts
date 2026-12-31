@@ -71,7 +71,7 @@ export const PROLOGUE_SLIDES: PrologueSlide[] = [
     imageSrc: '/assets/aistudio/scene-war-room_26370edc.webp',
     imageAlt: 'War Room drafting table in Bay 2 under amber lamps',
     orientation: 'portrait',
-    body: 'You step off the rain-slicked siding into Bay 2. Sodium lamps buzz against corrugated iron. The air smells of cold axle grease, wet concrete, and cheap tobacco drifting from the med-bay doorway, where a former army medic everyone calls Doc leans with a dented tin mug. In the corner, Priya Nair\'s three green CRTs hiss with static. Sgt. John Rossi watches you cross the deck without a word. Teague "Tig" already has fifty credits riding on how long you last. Inside the War Room, Gunther West taps an amber map with a chewed pen. Your first sortie leaves in an hour.',
+    body: 'You step off the rain-slicked siding into Bay 2. Sodium lamps buzz against corrugated iron. The air smells of cold axle grease, wet concrete, and cheap tobacco drifting from the med-bay doorway, where a former army medic everyone calls Doc leans with a dented tin mug. In the corner, Priya Nair\'s three green CRTs hiss with static. John Ross watches you cross the deck without a word. Teague "Tig" already has fifty credits riding on how long you last. Inside the War Room, Gunther West taps an amber map with a chewed pen. Your first sortie leaves in an hour.',
     showCallsign: true,
   },
 ];

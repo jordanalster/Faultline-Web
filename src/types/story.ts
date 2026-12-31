@@ -112,6 +112,7 @@ export interface ChoiceOption {
   deltas?: ChoiceDeltas;
   failDeltas?: ChoiceDeltas;
   setFlags?: string[];
+  flagsOnSuccessOnly?: boolean;
   resolutionSpeaker: SpeakerId;
   resolutionLines: Record<RollOutcomeTier, string>;
   nonRiskyResolutionLine?: string;

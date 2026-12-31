@@ -115,7 +115,7 @@ export function createInitialWingmen(
     if (rawId === 'rossi') {
       chips.push({
         companionId: 'rossi',
-        callsign: 'ROSSI-02',
+        callsign: 'ROSS-02',
         frame: 'ASSAULT',
         hullPct: 96,
         heatPct: 16,
@@ -507,9 +507,9 @@ export function runPointDefense(
         if (roll <= interceptChance) {
           remainingDrones -= 1;
           intercepted += 1;
-          logs.push({ beatIndex, source: 'ROSSI-02', text: 'PDAT // ROSSI-02: burst, drone down' });
+          logs.push({ beatIndex, source: 'ROSSI-02', text: 'PDAT // ROSS-02: burst, drone down' });
         } else {
-          logs.push({ beatIndex, source: 'ROSSI-02', text: 'PDAT // ROSSI-02: covering burst missed' });
+          logs.push({ beatIndex, source: 'ROSSI-02', text: 'PDAT // ROSS-02: covering burst missed' });
         }
       }
       if (rossiFired) {
@@ -606,8 +606,7 @@ export function getChoiceDisabledReason(
   if (def.ammoClass === 'NONE') return null;
 
   if (snapshot.cyclingWeaponIds.includes(weaponId)) return 'CYCLING';
-  const isOverriding = Boolean(selectedWeaponId && selectedWeaponId !== choice.weaponId && !choice.weaponId && isAttackChoice(choice));
-  const neededUses = isOverriding ? 1 : (choice.ammoUses ?? 1);
+  const neededUses = choice.ammoUses ?? 1;
   const remaining = snapshot.weaponRounds[weaponId] ?? 0;
   if (remaining < neededUses * def.roundsPerUse) return 'DRY';
   return null;
@@ -679,7 +678,7 @@ export function buildDryWeaponOptions(
     {
       id: `dry_wingman_${snapshot.beatIndex}`,
       actionTag: 'COMMS',
-      label: `Call ${wingman?.callsign ?? 'ROSSI-02'} for covering fire`,
+      label: `Call ${wingman?.callsign === 'ROSSI-02' ? 'ROSS-02' : (wingman?.callsign ?? 'ROSS-02')} for covering fire`,
       subtext: 'Wingman burns ballistic bursts while you reposition safely.',
       risky: false,
       tactic: 'hold',
@@ -693,7 +692,7 @@ export function buildDryWeaponOptions(
         PARTIAL: 'Covering ballistic fire walks right across the span.',
         FAIL: 'Covering ballistic fire walks right across the span.',
       },
-      nonRiskyResolutionLine: `${wingman?.callsign ?? 'ROSSI-02'} cuts across the wire with steady autocannon bursts, pinning the lane while you clear your heat load.`,
+      nonRiskyResolutionLine: `${wingman?.callsign === 'ROSSI-02' ? 'ROSS-02' : (wingman?.callsign ?? 'ROSS-02')} cuts across the wire with steady autocannon bursts, pinning the lane while you clear your heat load.`,
       nextBeatId,
       finishesSortie,
       victoryOnFinish: true,

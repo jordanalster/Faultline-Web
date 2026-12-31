@@ -35,7 +35,7 @@ export function CombatLog({ entries }: CombatLogProps) {
         entries.map((entry, idx) => (
           <p key={`${entry.beatIndex}-${idx}-${entry.source}`} className="truncate">
             <span className={`font-semibold ${sourceColor(entry.source)}`}>
-              {entry.source}:
+              {entry.source === 'ROSSI-02' ? 'ROSS-02' : entry.source}:
             </span>{' '}
             <span className="text-[#D8D7C8]/80">{entry.text}</span>
           </p>

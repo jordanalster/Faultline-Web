@@ -189,7 +189,7 @@ export function WarRoomDebriefScreen() {
 
             <div className="border-t border-[#343B32]/80 pt-2">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[#D8D7C8]">Hangar Ammo Refill</span>
+                <span className="text-[#D8D7C8]">Bay Ammo Refill</span>
                 <span className={debrief.refillCostCr > 0 ? 'font-semibold text-[#E08A7E]' : 'text-[#8C9187]'}>
                   {debrief.refillCostCr > 0 ? `-${formatCredits(debrief.refillCostCr)}` : formatCredits(0)}
                 </span>
@@ -269,7 +269,7 @@ export function WarRoomDebriefScreen() {
 
               {debrief.debtAfterCr > 0 ? (
                 <p className="pt-1 font-sans text-[11px] text-[#8C9187]">
-                  Pay down principal anytime in Hangar → LEDGER.
+                  Pay down principal anytime in Bay → LEDGER.
                 </p>
               ) : null}
             </div>
@@ -389,7 +389,7 @@ export function WarRoomDebriefScreen() {
                 : 'cursor-not-allowed border-[#343B32] bg-[#1F251C] text-[#8C9187] opacity-65'
             }`}
           >
-            RETURN TO BAY 2 HANGAR
+            RETURN TO BAY 2
           </button>
         </section>
       </main>
@@ -403,8 +403,8 @@ export function WarRoomDebriefScreen() {
         onOpenCodex={() => setCodexOpen(true)}
         onCloseCodex={() => setCodexOpen(false)}
         onOpenCodexEntry={markCodexSeen}
-        returnLabel="RETURN TO BAY 2 HANGAR"
-        returnNote="Settles this sortie through Bay 2 once and returns to the hangar."
+        returnLabel="RETURN TO BAY 2"
+        returnNote="Settles this sortie through Bay 2 once and returns to the Bay."
         onReturnToHangar={() => {
           setPauseOpen(false);
           completeDebriefToHangar();

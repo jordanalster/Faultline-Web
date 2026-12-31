@@ -279,7 +279,7 @@ export const EVENT_DEBT_01: SortieScript = {
       id: 'debt1_b3_aftermath',
       index: 3,
       phase: 'POST_SORTIE',
-      location: 'BAY 2 HANGAR // DAWN',
+      location: 'BAY 2 // DAWN',
       title: 'PUMPS UNLOCKED',
       imageSrc: HANGAR_IMG,
       imageAlt: 'Bay 2 hangar deck coming back online under wet fluorescent light',
@@ -287,7 +287,7 @@ export const EVENT_DEBT_01: SortieScript = {
       imageBadge: 'AFTERMATH',
       narration: [
         "When the gray slicker vanishes into the rain outside the roll-up door, the fuel manifold relay clicks twice and the low hum of the bay pumps returns. Nobody celebrates. The red ink is still wet on the carbon copy pinned to Gunther's corkboard.",
-        "Down on the concrete deck, Rossi is already checking seals on the Assault-class frame's intake baffles for Sector 06's sulfur fog.",
+        "Down on the concrete deck, Ross is already checking seals on the Assault-class frame's intake baffles for Sector 06's sulfur fog.",
       ],
       dialogue: [
         {

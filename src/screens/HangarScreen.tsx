@@ -31,7 +31,7 @@ const TABS: { id: HangarTab; label: string; icon: typeof Briefcase }[] = [
 ];
 
 const SQUAD_OPTIONS: { id: string; label: string; short: string }[] = [
-  { id: 'rossi', label: 'ROSSI-02 (Assault)', short: 'ROSSI-02' },
+  { id: 'rossi', label: 'ROSS-02 (Assault)', short: 'ROSS-02' },
   { id: 'teague', label: 'TIG-09 (Scout)', short: 'TIG-09' },
   { id: 'droz', label: 'ANVIL-4 (Heavy)', short: 'ANVIL-4' },
 ];
@@ -126,7 +126,7 @@ export function HangarScreen() {
           alt="Bay 2 industrial gantry and maintenance bay in the Sinks"
           orientation="landscape"
           heightClass="h-36 sm:h-44"
-          badge="BAY 2 HANGAR"
+          badge="BAY 2"
         />
 
         <header className="mt-3 rounded-sm border border-[#343B32] bg-[#151914] p-3">
@@ -353,7 +353,7 @@ export function HangarScreen() {
       </main>
 
       <nav
-        aria-label="Hangar sections"
+        aria-label="Bay sections"
         className="fixed bottom-0 left-1/2 z-30 w-full max-w-xl -translate-x-1/2 border-t border-[#4E5B45] bg-[#151914]/98 pb-safe"
       >
         <div className="grid grid-cols-5">

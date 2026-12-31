@@ -101,7 +101,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            "Rossi sets two brass markers on the yellow sheet. “I'll watch your roof line. Call contact before you fire.”",
+            "Ross sets two brass markers on the yellow sheet. “I'll watch your roof line. Call contact before you fire.”",
           nextBeatId: 'op1b_b1_approach',
         },
         {
@@ -149,8 +149,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       dialogue: [
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: 'Quiet spacing. Turret nests sit high on the left rail; check roof corners every ten paces.',
         },
         {
@@ -179,7 +179,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             CRIT: "Dead quiet. Even your manifold ticks vanish under the sleet hammering corrugated iron.",
             SUCCESS: "You hug the blind container shadows and clear the first gantry junction before the sensor sweeps east.",
             PARTIAL: "A loose oil drum rolls under your heel and draws two quick sentry snaps off your calf guard.",
-            FAIL: "Greasy rail iron betrays your turn; an overhead turret tags your shoulder plate before Rossi pins it.",
+            FAIL: "Greasy rail iron betrays your turn; an overhead turret tags your shoulder plate before Ross pins it.",
           },
           nextBeatId: 'op1b_b2_drones',
         },
@@ -210,7 +210,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           id: 'op1b_b1_rossi_roofline',
           actionTag: 'PRIMARY',
           label: 'RAKE THE FREIGHT ROOFLINE',
-          subtext: 'Have Rossi sweep the corrugated roof lip while you crack the east sentry mount.',
+          subtext: 'Have Ross sweep the corrugated roof lip while you crack the east sentry mount.',
           risky: true,
           stat: 'gunnery',
           baseProfile: 'aggressive',
@@ -224,10 +224,10 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           respectDelta: { rossi: 1 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Rossi peels corrugated tin off the freight roof while your cannon thuds through the floorboards and snaps the east sentry mount dead.",
+            CRIT: "Ross peels corrugated tin off the freight roof while your cannon thuds through the floorboards and snaps the east sentry mount dead.",
             SUCCESS: "Dashed tracers chew the rain-slick gutter line; the sentry pod sparks out before it can track your boots.",
             PARTIAL: "You silence the mount, though a hurried return string rattles hard across your upper shoulder plate.",
-            FAIL: "Welder glare and sleet throw your lead wide—the east turret tags your chest before Rossi beats it dark.",
+            FAIL: "Welder glare and sleet throw your lead wide—the east turret tags your chest before Ross beats it dark.",
           },
           nextBeatId: 'op1b_b2_drones',
         },
@@ -252,7 +252,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       entryLogLine: 'ALERT · 4 FIBER-OPTIC SPOOLS DIVING',
       narration: [
         "Four kamikaze quad-rotors peel off the corrugated roof lip in tight formation, trailing glinting fiber-optic tethers behind them like wet spider wire. Their high-pitched rotor whine leaks straight through the armored hull and sets your molars on edge.",
-        "No jammer on earth can cut a wire. All you have is your trigger finger and Rossi's PDAT before those shaped charges hit your head-optic housing.",
+        "No jammer on earth can cut a wire. All you have is your trigger finger and Ross's PDAT before those shaped charges hit your head-optic housing.",
       ],
       dialogue: [
         {
@@ -263,8 +263,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: 'My turrets are tracking high pair. Watch your head housing!',
         },
       ],
@@ -307,10 +307,10 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           failDeltas: { hull: -10, stability: -8 },
           resolutionSpeaker: 'ROSSI',
           resolutionLines: {
-            CRIT: "Rossi's PDAT tracers chew the rain right above your chin guard; all four spools shred against the container walls.",
-            SUCCESS: "You keep the frame planted and cool while Rossi's turrets rake the alley ceiling clean.",
+            CRIT: "Ross's PDAT tracers chew the rain right above your chin guard; all four spools shred against the container walls.",
+            SUCCESS: "You keep the frame planted and cool while Ross's turrets rake the alley ceiling clean.",
             PARTIAL: "Most fragments bounce off your sloped chest plate, though one close blast still shakes the cab.",
-            FAIL: "One kamikaze slips beneath Rossi's traverse arc and detonates square against your braced shoulder.",
+            FAIL: "One kamikaze slips beneath Ross's traverse arc and detonates square against your braced shoulder.",
           },
           nextBeatId: 'op1b_b3_turrets_manifest',
         },
@@ -330,7 +330,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           failDeltas: { hull: -16, heat: 14, stability: -10 },
           resolutionSpeaker: 'TIG',
           resolutionLines: {
-            CRIT: "Your armored shoulder drives the light escort straight into a wet concrete slab—its frame folds with a sick metallic shriek while Rossi's PDAT shreds the overhead spools.",
+            CRIT: "Your armored shoulder drives the light escort straight into a wet concrete slab—its frame folds with a sick metallic shriek while Ross's PDAT shreds the overhead spools.",
             SUCCESS: "Iron grinds on concrete as you pin the escort dead, fouling two trailing fiber wires in the wreckage.",
             PARTIAL: "You smash the escort's knee lock, taking a close kamikaze blast off your upper vent grate as you back clear.",
             FAIL: "Greasy rail iron steals your footing mid-charge; the escort clips your hip while a low drone hammers your head-optic housing.",
@@ -472,8 +472,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: 'Independent subcontract. Steady hands—respect the cannon.',
         },
       ],
@@ -666,8 +666,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
         },
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: "Screen her blind side or break his gun arm—now, Burner!",
         },
       ],
@@ -692,7 +692,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
           resolutionSpeaker: 'TIG',
           resolutionLines: {
             CRIT: "Two flat seconds over the rail wall—you plant dead in front of Tig's mud-blind optics, soak Mercer's burst on your angled shoulder, and put two rounds straight through his hip hose.",
-            SUCCESS: "Your horizontal skip-hop clears the crater lip; you shoulder Tig clear of the sump while Rossi's follow-up cracks RIVET-8's cannon mount.",
+            SUCCESS: "Your horizontal skip-hop clears the crater lip; you shoulder Tig clear of the sump while Ross's follow-up cracks RIVET-8's cannon mount.",
             PARTIAL: "You make the screen and keep Tig upright, but Mercer's 35mm rounds hammer down your flank and throw the rig into the mud beside her. Alarms howl, your side screens flicker out, and you brace for the next burst until his weapon arm finally jams.",
             FAIL: "Crosswind twists your landing over the mud crater. You still get in front of Tig, and Mercer's point-blank burst hits you like a falling wall—the frame shudders, every alarm screams at once, and your screens strobe white before RIVET-8's hip line blows.",
           },
@@ -818,7 +818,7 @@ export const OP_1B_SCRAPYARD: SortieScript = {
             FAIL: '',
           },
           nonRiskyResolutionLine:
-            "Your round punches through the open torso hatch, and the crack rolls off the corrugated stacks and comes back. Mercer's channel stays open on a hiss of static, and nobody on the net says a word. Ten full seconds pass before Rossi speaks: “Move out. We're done here.”",
+            "Your round punches through the open torso hatch, and the crack rolls off the corrugated stacks and comes back. Mercer's channel stays open on a hiss of static, and nobody on the net says a word. Ten full seconds pass before Ross speaks: “Move out. We're done here.”",
           nextBeatId: 'op1b_b7_yard_exit',
         },
       ],
@@ -845,8 +845,8 @@ export const OP_1B_SCRAPYARD: SortieScript = {
       dialogue: [
         {
           speaker: 'ROSSI',
-          name: 'Sgt. John Rossi',
-          callsign: 'ROSSI-02',
+          name: 'John Ross',
+          callsign: 'ROSS-02',
           text: 'Yard is open and K-Trust logged the clearance stamp. Keep formation to the lower lift.',
           flagText: [
             {

@@ -327,8 +327,7 @@ export function applyChoice(
 
   if (firedWeaponId && !nextJettisoned.includes(firedWeaponId)) {
     const wDef = WEAPONS[firedWeaponId];
-    const isOverride = Boolean(selectedWeaponId && selectedWeaponId === firedWeaponId && !choice.weaponId);
-    const uses = isOverride ? 1 : (choice.ammoUses ?? 1);
+    const uses = choice.ammoUses ?? 1;
     if (wDef && wDef.ammoClass !== 'NONE') {
       const spentRes = spendRounds(nextRounds, firedWeaponId, uses);
       nextRounds = spentRes.nextRounds;
@@ -570,7 +569,8 @@ export function applyChoice(
       !isPartnerLost({ storyFlags: { ...ledger.storyFlags, ...nextFlags } }, interestWho) &&
       !ledger.romance?.[interestWho]?.closed
   );
-  if (choice.setFlags) {
+  const skipSuccessOnlyOnFail = Boolean(choice.flagsOnSuccessOnly && rolledTier === 'FAIL');
+  if (choice.setFlags && !skipSuccessOnlyOnFail) {
     for (const flag of choice.setFlags) {
       if (interestWho && !allowStoryInterest && flag === `rom_${interestWho}_interest`) {
         continue;
@@ -652,7 +652,9 @@ export function applyChoice(
   // Accumulate optional Phase 1/2A choice hooks
   const nextBonusCredits =
     (snapshot.pendingBonusCreditsCr ?? 0) +
-    (typeof choice.bonusCredits === 'number' && choice.bonusCredits > 0 ? Math.round(choice.bonusCredits) : 0);
+    (!skipSuccessOnlyOnFail && typeof choice.bonusCredits === 'number' && choice.bonusCredits > 0
+      ? Math.round(choice.bonusCredits)
+      : 0);
 
   const nextDebtDeltaCr =
     (snapshot.pendingDebtDeltaCr ?? 0) +

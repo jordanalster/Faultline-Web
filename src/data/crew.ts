@@ -33,8 +33,8 @@ export const CREW_DEFS: Record<CrewId, CrewMemberDef> = {
   },
   rossi: {
     id: 'rossi',
-    name: 'Sgt. John Rossi',
-    callsign: 'ROSSI-02',
+    name: 'John Ross',
+    callsign: 'ROSS-02',
     role: 'Field Lead · Assault',
     bio: 'Former regular NCO holding a weathered Assault frame with dual PDAT turrets. Keeps spacing tight and rarely talks about Kestrel Ridge.',
     portraitSrc: '/assets/aistudio/portrait-rossi_d46d7265.webp',
@@ -177,7 +177,7 @@ export const CREW_TALKS: CrewTalk[] = [
         playerLine: 'Which jobs do you push back across the desk?',
         replySpeaker: 'Gunther West',
         replyText:
-          "Evictions. Hush-jobs with unmarked crates. We take dirty rail work, not murder. Keeps the lights on and lets Rossi sleep.",
+          "Evictions. Hush-jobs with unmarked crates. We take dirty rail work, not murder. Keeps the lights on and lets Ross sleep.",
         respectDelta: 2,
       },
       {
@@ -233,14 +233,14 @@ export const CREW_TALKS: CrewTalk[] = [
     ],
   },
 
-  // SGT. JOHN ROSSI (2 talks)
+  // JOHN ROSS (2 talks)
   {
     id: 'talk_rossi_spacing',
     crewId: 'rossi',
     title: 'SPACING AND FOOTING',
     openingLines: [
       {
-        speaker: 'Sgt. John Rossi',
+        speaker: 'John Ross',
         text: "Check your leg pins before we roll out. One loose bolt on wet rail and you're flat on your face.",
       },
     ],
@@ -249,7 +249,7 @@ export const CREW_TALKS: CrewTalk[] = [
         id: 'rossi_spacing_point',
         label: 'Ask what he expects on point.',
         playerLine: 'What do you want from me on point?',
-        replySpeaker: 'Sgt. John Rossi',
+        replySpeaker: 'John Ross',
         replyText:
           "Forty meters between rigs. Call your heat before you cook, don't stop on a joint, and let the point-defense handle the wired drones.",
         respectDelta: 2,
@@ -258,7 +258,7 @@ export const CREW_TALKS: CrewTalk[] = [
         id: 'rossi_spacing_kestrel',
         label: 'Ask about Kestrel Ridge.',
         playerLine: 'Doc mentioned Kestrel Ridge once. What happened up there?',
-        replySpeaker: 'Sgt. John Rossi',
+        replySpeaker: 'John Ross',
         replyText: 'Not in the bay.',
         respectDelta: -1,
       },
@@ -266,7 +266,7 @@ export const CREW_TALKS: CrewTalk[] = [
         id: 'rossi_spacing_origin',
         label: 'Answer out of your own habits.',
         playerLine: 'You tell him how you kept rigs standing before Bay 2.',
-        replySpeaker: 'Sgt. John Rossi',
+        replySpeaker: 'John Ross',
         replyText: "Fair enough. Let's see how it holds up in sleet.",
         originReplyText: {
           LEASE_BOUND:
@@ -287,7 +287,7 @@ export const CREW_TALKS: CrewTalk[] = [
     requiresOp1aSettled: true,
     openingLines: [
       {
-        speaker: 'Sgt. John Rossi',
+        speaker: 'John Ross',
         text: "Doc tried to bench me for two days over a bad knee. Told him the bills don't wait for ice packs.",
       },
     ],
@@ -296,7 +296,7 @@ export const CREW_TALKS: CrewTalk[] = [
         id: 'rossi_doc_listen',
         label: 'Side with Doc.',
         playerLine: "He's just trying to keep you from locking up mid-fight.",
-        replySpeaker: 'Sgt. John Rossi',
+        replySpeaker: 'John Ross',
         replyText:
           "He's a pain. He's also why I'm walking. Don't tell him I said that.",
         respectDelta: 2,
@@ -305,7 +305,7 @@ export const CREW_TALKS: CrewTalk[] = [
         id: 'rossi_doc_laugh',
         label: 'Keep out of it.',
         playerLine: "Sounds like a fight you've both had ten times already.",
-        replySpeaker: 'Sgt. John Rossi',
+        replySpeaker: 'John Ross',
         replyText:
           "Closer to thirty. He's a pain. He's also why I'm walking.",
         respectDelta: 1,

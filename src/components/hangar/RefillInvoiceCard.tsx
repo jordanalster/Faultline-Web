@@ -41,7 +41,7 @@ export function RefillInvoiceCard({ invoice, onDismiss }: RefillInvoiceCardProps
         </div>
 
         <div className="flex justify-between gap-2">
-          <span className="text-[#A2A496]">Hangar Ammo Refill</span>
+          <span className="text-[#A2A496]">Bay Ammo Refill</span>
           <span className="font-semibold text-[#E08A7E]">
             −{formatCredits(invoice.refillCostCr)}
           </span>
