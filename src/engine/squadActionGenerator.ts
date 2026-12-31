@@ -11,8 +11,43 @@ import type { SortieBeat } from '../types/story';
 
 const EXPLICIT_BEAT_TAGS: Record<string, SquadTag[]> = {
   op1a_b1_approach: ['APPROACH'],
-  op1a_b2_viaduct_clash: ['DRONES', 'FIRST_CONTACT'],
-  op1a_b3_ashhound: ['RIVAL'],
+  op1a_b1b_fiber_swarm: ['DRONES'],
+  op1a_b2_viaduct_clash: ['DRONES', 'FIRST_CONTACT', 'ARMOR'],
+  op1a_b2b_shrapnel_blind: ['PINNED', 'TURRETS'],
+  op1a_b2c_downed_rig: ['TURRETS', 'ARMOR', 'HAZARD'],
+  op1a_b3_ashhound: ['RIVAL', 'ENEMY_MECH'],
+  op1a_b3b_pressure_test: ['RIVAL', 'ENEMY_MECH'],
+  op1a_b4_disengage: ['DISENGAGE', 'RIVAL'],
+  droz_b1_approach: ['APPROACH', 'ARTILLERY'],
+  droz_b2_howitzer: ['ARTILLERY', 'PINNED'],
+  droz_b3_contact: ['FIRST_CONTACT', 'DRONES', 'TURRETS', 'ARTILLERY'],
+  droz_b4_bunker: ['ARMOR', 'INFANTRY', 'TURRETS'],
+  droz_b5_pull: ['ARTILLERY', 'ARMOR', 'DISENGAGE'],
+  droz_b6_extract: ['DRONES', 'DISENGAGE'],
+  op1b_b1_approach: ['APPROACH', 'TURRETS', 'INFANTRY'],
+  op1b_b2_drones: ['DRONES', 'INFANTRY'],
+  op1b_b3_turrets_manifest: ['TURRETS', 'OBJECTIVE'],
+  op1b_b4_rivet_entry: ['ENEMY_MECH', 'INFANTRY'],
+  op1b_b5_rivet_clash: ['ENEMY_MECH', 'INFANTRY', 'FLANK_OPEN'],
+  op1b_b5b_counterweight: ['ENEMY_MECH', 'HAZARD'],
+  op1b_b6_rivet_resolution: ['AFTERMATH'],
+  op1c_b1_descent: ['APPROACH'],
+  op1c_b2_culvert_drones: ['DRONES'],
+  op1c_b3_pipe_vent: ['HAZARD', 'ENEMY_MECH'],
+  op1c_b4_wardens: ['ENEMY_MECH'],
+  op1c_b5_sinkhole_split: ['HAZARD', 'ENEMY_MECH'],
+  op1c_b6_ridge_silhouette: ['RIVAL'],
+  op1c_b7_rourke_clash1: ['RIVAL', 'ENEMY_MECH'],
+  op1c_b8_rourke_clash2: ['RIVAL', 'ENEMY_MECH'],
+  op1c_b9_rourke_verdict: ['RIVAL', 'ENEMY_MECH'],
+  op1c_b10_rourke_warning: ['RIVAL', 'DISENGAGE'],
+  op1c_b11_pumphouse: ['DRONES', 'TURRETS', 'OBJECTIVE'],
+  op1c_b12_thermal_anomaly: ['HAZARD', 'OBJECTIVE'],
+  side1_b1_approach: ['APPROACH', 'ENEMY_MECH'],
+  side1_b1b_culvert_run: ['HAZARD'],
+  side1_b2_turrets: ['TURRETS'],
+  side1_b3_second_walker: ['ENEMY_MECH'],
+  side1_b5_siren: ['DISENGAGE', 'TURRETS'],
 };
 
 function detectReactionKind(
@@ -50,10 +85,32 @@ export function deriveSituationTags(
     if (!tags.includes(t)) tags.push(t);
   };
 
-  // Explicit known OP-1A mappings take primary priority.
   const explicit = EXPLICIT_BEAT_TAGS[beat.id];
+  const pushLiveStateTags = () => {
+    if (snapshot.maxHull > 0 && snapshot.hull / snapshot.maxHull < 0.5) {
+      pushTag('HEAVY_DAMAGE');
+    }
+    const hasDryOrLowAmmo =
+      Object.entries(snapshot.weaponRoundsMax).some(([wId, max]) => {
+        if (max <= 0) return false;
+        const cur = snapshot.weaponRounds[wId] ?? max;
+        return cur / max <= 0.25;
+      });
+    if (hasDryOrLowAmmo) {
+      pushTag('LOW_AMMO');
+    }
+    if (snapshot.staggeredTurns > 0) {
+      pushTag('PINNED');
+    }
+  };
+
   if (explicit) {
     for (const t of explicit) pushTag(t);
+    pushLiveStateTags();
+    if (tags.length === 0) {
+      pushTag('OBJECTIVE');
+    }
+    return tags;
   }
 
   const haystack = [
@@ -66,7 +123,12 @@ export function deriveSituationTags(
     .join(' ')
     .toLowerCase();
 
-  if (haystack.includes('ashhound') || haystack.includes('rourke') || haystack.includes('rival')) {
+  if (
+    haystack.includes('ashhound') ||
+    haystack.includes('rourke') ||
+    haystack.includes('rivet-8') ||
+    haystack.includes('rival')
+  ) {
     pushTag('RIVAL');
   }
   if ((beat.incomingDrones && beat.incomingDrones > 0) || haystack.includes('drone') || haystack.includes('spool')) {
@@ -75,19 +137,8 @@ export function deriveSituationTags(
   if (beat.phase === 'POST_SORTIE' || haystack.includes('aftermath') || haystack.includes('wreck')) {
     pushTag('AFTERMATH');
   }
-  if (snapshot.maxHull > 0 && snapshot.hull / snapshot.maxHull < 0.5) {
-    pushTag('HEAVY_DAMAGE');
-  }
-  const hasDryOrLowAmmo =
-    Object.entries(snapshot.weaponRoundsMax).some(([wId, max]) => {
-      if (max <= 0) return false;
-      const cur = snapshot.weaponRounds[wId] ?? max;
-      return cur / max <= 0.25;
-    });
-  if (hasDryOrLowAmmo) {
-    pushTag('LOW_AMMO');
-  }
-  if (snapshot.staggeredTurns > 0 || haystack.includes('pinned')) {
+  pushLiveStateTags();
+  if (haystack.includes('pinned')) {
     pushTag('PINNED');
   }
   if (haystack.includes('flank') || haystack.includes('blind side')) {
@@ -148,7 +199,7 @@ export function generateSquadActions(
     const unused = notConsecutive.filter((a) => !recent.includes(a.id));
     const eligible = unused.length > 0 ? unused : notConsecutive.length > 0 ? notConsecutive : pool;
 
-    // 2. Treat "_gen_" actions as fallbacks; use them only when no non-fallback action is eligible.
+    // 2. Prefer tag-matched non-fallback actions, then "_gen_" fallbacks, then unrelated non-fallbacks.
     const nonFallbacks = eligible.filter((a) => !a.id.includes('_gen_'));
     const fallbacks = eligible.filter((a) => a.id.includes('_gen_'));
 
@@ -159,10 +210,10 @@ export function generateSquadActions(
     const candidatePool =
       matchingNonFallbacks.length > 0
         ? matchingNonFallbacks
-        : nonFallbacks.length > 0
-          ? nonFallbacks
-          : fallbacks.length > 0
-            ? fallbacks
+        : fallbacks.length > 0
+          ? fallbacks
+          : nonFallbacks.length > 0
+            ? nonFallbacks
             : eligible;
 
     // 3. Score candidates by tag specificity, flag hooks, and last-choice reaction.

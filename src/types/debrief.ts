@@ -86,7 +86,12 @@ export type SquadTag =
   | 'RIVAL'
   | 'CIVILIAN'
   | 'DISENGAGE'
-  | 'AFTERMATH';
+  | 'AFTERMATH'
+  | 'INFANTRY'
+  | 'TURRETS'
+  | 'ARMOR'
+  | 'ARTILLERY'
+  | 'ENEMY_MECH';
 
 export type CombatPilotId = 'rossi' | 'teague' | 'droz' | 'sato' | 'bram';
 
